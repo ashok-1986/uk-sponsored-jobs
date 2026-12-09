@@ -53,7 +53,7 @@ jobs:
           uv run python manage.py ship_ch_match $flag
       - name: Keep the hand-check sample
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ch-match-sample
           path: reports/*.csv
