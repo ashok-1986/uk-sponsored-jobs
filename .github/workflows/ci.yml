@@ -33,7 +33,7 @@ jobs:
         run: uv run manage.py makemigrations --check --dry-run
       - name: Tests
         run: uv run manage.py test --noinput
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: JavaScript tests
