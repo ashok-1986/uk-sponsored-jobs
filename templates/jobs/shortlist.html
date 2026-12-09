@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Your employer shortlist · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Your shortlist</p>
+      <h1 class="t-display">Ranked employers for your role families.</h1>
+      <p class="t-lead hero-lead">Each employer is ranked by match quality and location. Clean matches show a solid Companies House link; questionable matches need verification.</p>
+      <div class="hero-actions">
+        {% if selected_roles %}
+        <form method="get" action="{% url 'jobs:shortlist' %}" class="form-actions">
+          {% for role in selected_roles %}
+          <input type="hidden" name="role_code" value="{{ role.code }}">
+          {% endfor %}
+          <input type="hidden" name="location" value="{{ selected_location }}">
+          <input type="hidden" name="band" value="{{ selected_band }}">
+          <button type="submit" class="pill pill--primary">Update shortlist</button>
+        </form>
+        {% endif %}
+        <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Change role families</a>
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Shortlist"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+<section class="chapter">
+  <div class="container">
+    <form class="search-form" method="get" action="{% url 'jobs:shortlist' %}">
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_location">Location</label>
+        <input type="text" class="search-form__input" id="id_location" name="location" value="{{ selected_location }}" placeholder="e.g. London, Leeds" aria-label="Location">
+      </div>
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_band">Match quality</label>
+        <select class="search-form__select" id="id_band" name="band" aria-label="Match quality">
+          <option value="">All match qualities</option>
+          {% for value, label in bands %}
+          <option value="{{ value }}" {% if value == selected_band %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="search-form__actions">
+        <button type="submit" class="pill pill--primary">Filter</button>
+        {% if selected_location or selected_band %}
+        <a href="{% url 'jobs:shortlist' %}" class="pill pill--secondary">Clear filters</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+
+{% if selected_roles %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Selected role families</p>
+      <h2 class="t-heading section-head__title">{{ selected_roles|length }} role famil{{ selected_roles|pluralize:"y,ies" }} selected</h2>
+    </div>
+
+    <ul class="discipline-list">
+      {% for role in selected_roles %}
+      <li class="discipline-item">
+        <a href="#" class="discipline-item__link">
+          <span class="discipline-item__name t-body">{{ role.title }}</span>
+          <span class="discipline-item__code t-eyebrow">{{ role.code }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if shortlist_items or selected_roles %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Results</p>
+      <h2 class="t-heading section-head__title">{{ total }} sponsor{{ total|pluralize }} shown</h2>
+      {% if selected_roles or selected_location or selected_band %}
+      <p class="section-head__support">
+        {% if selected_roles %}Role families: {% for role in selected_roles %}{{ role.title }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+        {% if selected_location %}{% if selected_roles %} · {% endif %}Location: {{ selected_location }}{% endif %}
+        {% if selected_band %}{% if selected_roles or selected_location %} · {% endif %}Band: {{ selected_band|title }}{% endif %}
+      </p>
+      {% endif %}
+      {% if selected_roles %}
+      <p class="t-list-copy">Employers are linked to roles by the industry codes on their Companies House record. That link is our own draft and has not been reviewed. Employers with no Companies House match, or no industry code, are not shown.</p>
+      {% endif %}
+    </div>
+
+    <ul class="results-list">
+      {% for item in shortlist_items %}
+      <li class="result-item">
+        <div class="result-item__main">
+          <h3 class="result-item__name">{{ item.organisation_name }}</h3>
+          <div class="result-item__meta">
+            <span class="result-item__route t-eyebrow">{{ item.route }}</span>
+            {% if item.town %}
+            <span class="result-item__town t-eyebrow">{{ item.town }}</span>
+            {% endif %}
+            {% if item.county %}
+            <span class="result-item__county t-eyebrow">{{ item.county }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="result-item__band">
+          <span class="band-badge band-badge--{{ item.match_band }} t-eyebrow">{{ item.match_band|title }}</span>
+          {% if item.company_number %}
+          <a href="{% url 'jobs:company_detail' item.company_number %}" class="result-item__company t-body">
+            {{ item.company_name }}
+          </a>
+          {% else %}
+          <span class="result-item__company t-body">No Companies House match</span>
+          {% endif %}
+        </div>
+      </li>
+      {% empty %}
+      <li class="result-item result-item--empty">
+        <p class="t-body">No sponsors match your filters.</p>
+      </li>
+      {% endfor %}
+    </ul>
+
+    {% if total > 50 %}
+    <p class="t-list-copy results-note">Showing first 50 results. Pagination coming in next iteration.</p>
+    {% endif %}
+  </div>
+</section>
+{% else %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Start your discovery</p>
+      <h2 class="t-heading section-head__title">Select role families to build your shortlist</h2>
+    </div>
+    <div class="form-actions">
+      <a class="pill pill--primary" href="{% url 'jobs:role_discover' %}">Discover your role families</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

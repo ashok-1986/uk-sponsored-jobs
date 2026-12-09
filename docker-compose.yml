@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-portal}
+      POSTGRES_USER: ${DB_USER:-portal}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-portal}
+    # More index-build memory for the Companies House staging table.
+    command: ["postgres", "-c", "maintenance_work_mem=512MB"]
+    shm_size: 256mb
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DB_HOST: db
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Data jobs run here, never in the web process: docker compose run --rm worker <command>
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      DB_HOST: db
+    entrypoint: ["python", "manage.py"]
+    volumes:
+      - ./var:/app/var
+      - ./reports:/app/reports
+    profiles: ["jobs"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

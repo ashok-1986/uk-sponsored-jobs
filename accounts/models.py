@@ -1,0 +1,68 @@
+from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
+from django.db import models
+from django.utils import timezone
+
+
+class UserManager(BaseUserManager):
+    def create_user(self, email, password=None):
+        user = self.model(email=email.strip().lower())
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+
+class User(AbstractBaseUser):
+    """Email is the login. Students give us nothing else at registration (BR-25)."""
+
+    email = models.EmailField(unique=True)
+    is_active = models.BooleanField(default=True)
+    date_joined = models.DateTimeField(default=timezone.now)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
+
+    objects = UserManager()
+    USERNAME_FIELD = "email"
+    EMAIL_FIELD = "email"
+
+    class Meta:
+        db_table = "users"
+
+
+class Profile(models.Model):
+    class Mode(models.TextChoices):
+        FULL_TIME = "full_time", "A full-time job that needs visa sponsorship"
+        PART_TIME = "part_time", "Part-time work while studying"
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
+    mode = models.CharField(max_length=10, choices=Mode)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "profiles"
+
+
+class AuditLog(models.Model):
+    """Security events. Never store passwords, tokens or raw email addresses here."""
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    event = models.CharField(max_length=40)
+    user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    detail = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        db_table = "audit_log"
+
+
+class RateLimit(models.Model):
+    """Fixed-window counters, updated with an atomic upsert in accounts/security.py."""
+
+    key = models.CharField(max_length=128)
+    window_start = models.BigIntegerField()
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "rate_limit"
+        constraints = [
+            models.UniqueConstraint(fields=["key", "window_start"], name="rate_limit_key_window")
+        ]

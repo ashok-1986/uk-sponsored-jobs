@@ -1,0 +1,48 @@
+{% load static %}<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}UK Sponsorship Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  {% block head_extra %}{% endblock %}
+  <script type="module" src="{% static 'js/motion.js' %}"></script>
+</head>
+<body>
+  <header class="masthead-bar">
+    <div class="masthead container">
+      <a class="wordmark" href="{% url 'home' %}">UK Sponsorship Portal</a>
+      <nav class="masthead-nav" aria-label="Primary">{% include "partials/account_links.html" with variant="masthead" %}</nav>
+      <div class="masthead-action">
+        {% if user.is_authenticated %}
+        <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>
+        {% else %}
+        <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+        {% endif %}
+        <button class="pill pill--secondary masthead-menu" type="button" popovertarget="account-sheet" aria-controls="account-sheet">Menu</button>
+      </div>
+    </div>
+  </header>
+  {# A native popover, so the menu works without JavaScript; static/js/motion.js adds the drag and springs. #}
+  <div id="account-sheet" class="sheet" popover role="dialog" aria-label="Menu">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    {# Phones hide the masthead links, so the sheet carries them too. #}
+    <nav class="sheet-nav" aria-label="Primary">{% include "partials/account_links.html" with variant="sections" %}{% include "partials/account_links.html" with variant="sheet" %}</nav>
+  </div>
+  <div class="sheet-scrim" hidden></div>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-row">
+        <p class="wordmark">UK Sponsorship Portal</p>
+        <nav class="footer-links" aria-label="Footer">{% include "partials/account_links.html" with variant="footer" %}</nav>
+        <p class="t-utility footer-copyright">© {% now "Y" %} Alchemetryx Consulting</p>
+      </div>
+      <p class="t-list-copy footer-note">{{ legal.not_advice }}</p>
+    </div>
+  </footer>
+</body>
+</html>

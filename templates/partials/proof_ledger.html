@@ -1,0 +1,17 @@
+{% comment %}One continuous run of dated evidence.
+
+Context: items, a list of {"date", "title", "copy", "url" (optional),
+"link_label" (optional)}. Use real dates and real source categories here.
+{% endcomment %}
+<ul class="proof-ledger">
+  {% for item in items %}
+  <li class="proof-cell">
+    <p class="proof-cell__date t-proof-date">{{ item.date }}</p>
+    <h3 class="t-proof-title proof-cell__title">{{ item.title }}</h3>
+    <p class="t-proof-copy proof-cell__copy">{{ item.copy }}</p>
+    {% if item.url %}
+    <a class="proof-cell__link" href="{{ item.url }}">{{ item.link_label|default:"Source" }} <span aria-hidden="true">&#8599;</span></a>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>

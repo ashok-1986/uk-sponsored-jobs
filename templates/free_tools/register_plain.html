@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}The sponsor register in plain English · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Plain English guide</p>
+      <h1 class="t-display">The UK Register of Licensed Sponsors — <span class="marker">in plain English</span></h1>
+      <p class="t-lead hero-lead">What the register is, what it tells you, and how to use it for job hunting — without the government jargon.</p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'disciplines:index' %}">Browse occupations</a>
+        <a class="pill pill--secondary" href="{% url 'free_tools:visa_runway' %}">Visa runway calculator</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="The Register"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">What it is</p>
+      <h2 class="t-heading section-head__title">A list of organisations licensed to sponsor workers</h2>
+      <p class="section-head__support">The Home Office publishes this list. If an employer isn't on it, they can't sponsor a Skilled Worker visa.</p>
+    </div>
+
+    <div class="form-actions mt-32">
+      <a class="pill pill--secondary" href="{% url 'disciplines:index' %}">Browse occupations</a>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">What the register tells you</p>
+      <h2 class="t-heading section-head__title">Four things you can learn</h2>
+    </div>
+
+    <ul class="numbered-cards">
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">01</p>
+          <h3 class="numbered-card__title t-card-heading">Who holds a licence</h3>
+          <p class="numbered-card__copy t-card-copy">Every organisation with a valid sponsor licence. Includes company name, town, and the routes they're licensed for (Skilled Worker, Creative Worker, etc.).</p>
+        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">02</p>
+          <h3 class="numbered-card__title t-card-heading">Which routes they're licensed for</h3>
+          <p class="numbered-card__copy t-card-copy">Not every licence covers every route. An employer might be licensed for Skilled Worker but not Creative Worker, or vice versa.</        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">03</p>
+          <h3 class="numbered-card__title t-card-heading">The licence rating</h3>
+          <p class="numbered-card__copy t-card-copy">Each sponsor has a rating (A or B). An 'A' rating means they can issue certificates of sponsorship. A 'B' rating means they're working towards full compliance.</p>
+        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">04</p>
+          <h3 class="numbered-card__title t-card-heading">Location</h3>
+          <p class="numbered-card__copy t-card-copy">The registered address town and county. Note: this is the licence holder's address, not necessarily where the job is located.</        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">What it does NOT tell you</p>
+      <h2 class="t-heading section-head__title">Three common misconceptions</h2>
+    </div>
+
+    <ul class="numbered-cards">
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">01</p>
+          <h3 class="numbered-card__title t-card-heading">A licence ≠ a job offer</h3>
+          <p class="numbered-card__copy t-card-copy">Holding a licence means the employer is allowed to sponsor. It doesn't mean they have vacancies, or that they'll sponsor you.</p>
+        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">02</p>
+          <h3 class="numbered-card__title t-card-heading">Not a complete employer directory</h3>
+          <p class="numbered-card__copy t-card-copy">Some employers use third parties to sponsor. The register shows the licence holder, not necessarily the company you'd work for day-to-day.</p>
+        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">03</p>
+          <h3 class="numbered-card__title t-card-heading">Not real-time</h3>
+          <p class="numbered-card__copy t-card-copy">The register is updated roughly monthly. An employer's licence status can change between updates. Always verify on <a href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers" target="_blank" rel="noopener">gov.uk</a> before applying.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">How to use it</p>
+      <h2 class="t-heading section-head__title">Three ways to search</h2>
+    </div>
+
+    <ul class="numbered-cards">
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">01</p>
+          <h3 class="numbered-card__title t-card-heading">By employer name</h3>
+          <p class="numbered-card__copy t-card-copy">Know the company? Search directly to see if they're licensed and for which routes.</        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">02</p>
+          <h2 class="t-heading section-head__title">By location</h2>
+          <p class="numbered-card__copy t-card-copy">Find sponsors near you — filter by town, city, or county.</        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">03</p>
+          <h3 class="t-heading section-head__title">By occupation</h3>
+          <p class="numbered-card__copy t-card-copy">Find which roles map to your degree/skills, then see which employers hire for those roles.</p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="form-actions mt-32">
+      <a class="pill pill--primary" href="{% url 'disciplines:index' %}">Browse by occupation</a>
+      <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

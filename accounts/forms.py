@@ -1,0 +1,53 @@
+from django import forms
+from django.contrib.auth import password_validation
+from django.contrib.auth.forms import AuthenticationForm
+from django.core.exceptions import ValidationError
+
+from accounts.emails import send_verification
+from accounts.models import Profile, User
+from accounts.security import audit
+
+
+class RegisterForm(forms.Form):
+    mode = forms.ChoiceField(
+        label="What are you looking for?", choices=Profile.Mode.choices, widget=forms.RadioSelect
+    )
+    email = forms.EmailField(max_length=254, widget=forms.EmailInput(attrs={"autocomplete": "email"}))
+    password = forms.CharField(
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        help_text="At least 12 characters. A short phrase is easier to remember than symbols.",
+    )
+
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("email") and cleaned.get("password"):
+            try:
+                password_validation.validate_password(cleaned["password"], User(email=cleaned["email"]))
+            except ValidationError as error:
+                self.add_error("password", error)
+        return cleaned
+
+
+class LoginForm(AuthenticationForm):
+    # One message for an unknown email and a wrong password, so neither reveals which accounts exist.
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": "That email and password do not match an account.",
+    }
+
+    def clean_username(self):
+        return self.cleaned_data["username"].strip().lower()
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if user.email_verified_at is None:
+            # Only reachable with the right password, so it reveals nothing to a guesser.
+            send_verification(self.request, user)
+            audit(self.request, "login_unverified", user=user)
+            raise ValidationError(
+                "Confirm your email address first. We have just sent you a new link.", code="unverified"
+            )

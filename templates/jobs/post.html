@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Post a role</p>
+      <h1 class="t-display">Publish a vacancy on the portal.</h1>
+      <p class="t-lead hero-lead">Three steps: role details, requirements &amp; compensation, review &amp; publish.</p>
+      <p class="t-list-copy hero-note">You&rsquo;ll need a SumUp account to publish. <a href="https://sumup.com" target="_blank" rel="noopener">Create one</a> if you don&rsquo;t have one.</    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Post a role"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+<form method="post" action="{% url 'jobs:post' %}" class="post-flow" novalidate>
+  {% csrf_token %}
+  {{ form.media }}
+  {{ form.non_field_errors }}
+
+  {% for step in form.steps %}
+  <section class="chapter" data-step="{{ forloop.counter }}">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Step {{ forloop.counter }} of {{ form.steps.count }}</p>
+        <h2 class="t-heading section-head__title">{{ step.title }}</h2>
+        {% if step.description %}
+        <p class="section-head__support">{{ step.description }}</p>
+        {% endif %}
+      </div>
+
+      <div class="post-step">
+        {% for field in step %}
+          <div class="form-field">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}
+            <p class="form-help">{{ field.help_text }}</p>
+            {% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="post-step__actions">
+        {% if not forloop.first %}
+        <button type="button" class="pill pill--secondary btn-prev" type="button">Back</button>
+        {% endif %}
+        {% if forloop.last %}
+        <button type="submit" class="pill pill--primary" name="action" value="publish">Publish</button>
+        <button type="submit" class="pill pill--secondary" name="action" value="save_draft">Save draft</button>
+        {% else %}
+        <button type="submit" class="pill pill--primary" name="action" value="next">Continue</button>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+</form>
+
+{% endblock %}

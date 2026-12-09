@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" role="img" aria-label="Editorial thumbnail: how the names were matched">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5f2eb"/>
+      <stop offset="100%" stop-color="#e8e4dc"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="400" height="520" fill="url(#bg)" rx="14"/>
+  <rect x="20" y="20" width="360" height="240" fill="#e8e4dc" rx="8"/>
+  <g fill="#8b7d6b">
+    <rect x="50" y="50" width="100" height="100" rx="4"/>
+    <rect x="250" y="50" width="100" height="100" rx="4"/>
+  </g>
+  <g fill="#ffc83c" opacity="0.3">
+    <line x1="100" y1="100" x2="300" y2="100" stroke-width="3"/>
+    <line x1="300" y1="100" x2="300" y2="150" stroke-width="3"/>
+  </g>
+  <g fill="#2a2a2a">
+    <rect x="50" y="170" width="80" height="12" rx="2"/>
+    <rect x="50" y="190" width="100" height="8" rx="2"/>
+    <rect x="250" y="170" width="60" height="12" rx="2"/>
+    <rect x="250" y="190" width="80" height="8" rx="2"/>
+  </g>
+  <rect x="20" y="280" width="360" height="180" fill="#f5f2eb" rx="8"/>
+  <g fill="#2a2a2a">
+    <rect x="40" y="300" width="180" height="16" rx="2"/>
+    <rect x="40" y="330" width="280" height="10" rx="2"/>
+    <rect x="40" y="355" width="240" height="10" rx="2"/>
+    <rect x="40" y="380" width="200" height="10" rx="2"/>
+    <rect x="40" y="405" width="220" height="10" rx="2"/>
+  </g>
+  <rect x="20" y="480" width="80" height="24" fill="#ffc83c" rx="9999"/>
+  <text x="60" y="497" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#121212" text-anchor="middle">Read</text>
+  <line x1="0" y1="520" x2="400" y2="520" stroke="#ffc83c" stroke-width="2" opacity="0.3"/>
+</svg>

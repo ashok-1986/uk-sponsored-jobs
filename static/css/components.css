@@ -1,0 +1,1250 @@
+/* Base, type recipes and components. Mobile first: base rules target a 360px screen.
+   Visual language: DESIGN.md. Layout: every section is full bleed, .container constrains the content. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  overflow-x: clip; /* clip without creating a scroll container */
+  scroll-padding-top: var(--masthead-offset); /* keeps focused controls clear of the sticky bar */
+}
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: var(--type-body);
+  letter-spacing: var(--track-body);
+  font-feature-settings: var(--font-features);
+  -webkit-text-size-adjust: 100%;
+}
+
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--color-wine); outline-offset: 3px; }
+
+/* Margin reset. Every block in this system gets its spacing from the component
+   that owns it, never from the browser's default margins. */
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol { margin: 0; }
+/* The design runs at weight 500 throughout; headings must not fall back to the UA bold. */
+h1, h2, h3, h4, h5, h6 { font-weight: 500; }
+
+/* Full bleed layout
+   Sections are block-level, so they span the viewport by default. No 100vw: it ignores the
+   scrollbar width and causes horizontal overflow. .container does the constraining. */
+.container {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+
+main { display: block; }
+
+/* Section rhythm
+   A white chapter is the default; the contrast and statement bands are the two departures. */
+.section { display: block; }
+
+.chapter { padding-block: var(--space-56); }
+
+.contrast-band {
+  background-color: var(--color-mist);
+  padding-block: var(--space-56);
+}
+
+.statement-band {
+  background-color: var(--color-canvas);
+  border-block: 1px solid var(--color-rule);
+  padding-block: var(--space-56);
+}
+/* A centred sentence across roughly two lines. The measure is held narrow
+   enough that the marked clause stays whole on the second line. */
+.statement-band .t-statement {
+  max-width: 1000px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.media-inset {
+  border-radius: var(--radius-media);
+  overflow: clip;
+}
+
+/* Type recipes */
+.t-display { font: var(--type-display); letter-spacing: var(--track-display); }
+.t-statement { font: var(--type-statement); letter-spacing: var(--track-statement); }
+.t-heading { font: var(--type-heading); letter-spacing: var(--track-heading); }
+.t-lead { font: var(--type-lead); letter-spacing: var(--track-lead); }
+.t-body { font: var(--type-body); letter-spacing: var(--track-body); }
+.t-list-copy { font: var(--type-list-copy); letter-spacing: var(--track-list-copy); }
+.t-card-heading { font: var(--type-card-heading); letter-spacing: var(--track-card-heading); }
+.t-card-copy { font: var(--type-card-copy); letter-spacing: var(--track-card-copy); }
+.t-editorial-title { font: var(--type-editorial-title); letter-spacing: var(--track-editorial-title); }
+.t-action, .t-eyebrow, .t-utility { text-transform: uppercase; }
+.t-action { font: var(--type-action); letter-spacing: var(--track-action); }
+.t-eyebrow { font: var(--type-eyebrow); letter-spacing: var(--track-eyebrow); }
+.t-utility { font: var(--type-utility); letter-spacing: var(--track-utility); }
+.t-index-display { font: var(--type-index-display); letter-spacing: var(--track-index-display); }
+.t-counterpoint { font: var(--type-counterpoint); letter-spacing: var(--track-counterpoint); }
+.t-proof-title { font: var(--type-proof-title); letter-spacing: var(--track-proof-title); }
+.t-proof-copy { font: var(--type-proof-copy); letter-spacing: var(--track-proof-copy); }
+.t-proof-date { font: var(--type-proof-date); letter-spacing: var(--track-proof-date); }
+
+/* Masthead
+   Sticky, solid white, hairline bottom rule. Three zones: wordmark left, centred plain
+   anchor links, primary pill right. */
+.masthead-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-canvas);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12) var(--space-24);
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-block: var(--space-12);
+  padding-inline: var(--page-pad);
+}
+
+.masthead-nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8) var(--space-24);
+  min-width: 0;
+}
+.masthead-nav form { margin: 0; }
+
+.masthead-action {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.wordmark {
+  margin: 0;
+  color: var(--color-ink);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.wordmark:hover { color: var(--color-wine); }
+
+/* Plain mono links. The current page is marked by an underline as well as colour. */
+.masthead-link {
+  padding-block: var(--space-8);
+  color: var(--color-ink);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.masthead-link:hover { color: var(--color-wine); }
+.masthead-link[aria-current="page"] {
+  color: var(--color-wine);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+/* Pills. Fill and ink are the only things that change; nothing lifts or scales. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-24);
+  border: 1px solid transparent; /* invisible normally; becomes the outline in forced-colors mode */
+  border-radius: var(--radius-pill);
+  font: var(--type-action);
+  letter-spacing: var(--track-action);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.pill--primary { background-color: var(--color-ink); color: var(--color-canvas); }
+.pill--primary:hover, .pill--primary:active { background-color: var(--color-wine); }
+.pill--secondary { background-color: var(--color-mist); color: var(--color-ink); }
+.pill--secondary:hover, .pill--secondary:active { background-color: var(--color-marker); }
+
+/* Phones get a Menu button and a bottom sheet; wider screens keep the links in the masthead.
+   Browsers without native popovers keep the links everywhere. */
+.masthead-menu { display: none; }
+@supports selector(:popover-open) {
+  @media (max-width: 767.98px) {
+    .masthead-nav { display: none; }
+    .masthead-menu { display: inline-flex; }
+    .masthead-action .pill--primary { display: none; } /* the hero carries the primary action on phones */
+  }
+}
+
+/* Bottom sheet (motion in static/js/motion.js). No shadow: the scrim separates it from the page. */
+.sheet {
+  --sheet-overscroll: 80px; /* hidden below the screen so pulling up never shows a gap; OVERSCROLL in motion.js */
+  inset: auto 0 calc(-1 * var(--sheet-overscroll));
+  width: auto;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  padding: var(--space-12) var(--page-pad) calc(var(--space-32) + var(--sheet-overscroll) + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-radius: var(--radius-media) var(--radius-media) 0 0;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  touch-action: none; /* vertical drags move the sheet, not the page */
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: transform;
+}
+.sheet::backdrop { background: rgb(18 18 18 / 0.4); }
+.sheet[data-motion]::backdrop { background: transparent; } /* motion.js draws a scrim that follows the drag */
+.sheet-grabber {
+  width: 36px;
+  height: 5px;
+  margin: 0 auto var(--space-20);
+  border-radius: var(--radius-pill);
+  background: rgb(18 18 18 / 0.2);
+}
+.sheet-nav { display: flex; flex-direction: column; gap: var(--space-12); }
+.sheet-nav form { margin: 0; }
+.sheet-nav .pill { width: 100%; }
+.sheet-nav .masthead-link { display: flex; align-items: center; min-height: 48px; padding-block: 0; } /* thumb-sized, like the pills */
+.sheet-nav .masthead-link + .pill { margin-top: var(--space-12); }
+.sheet-scrim { position: fixed; inset: 0; z-index: 20; background: rgb(18 18 18 / 0.4); opacity: 0; }
+
+/* Square eyebrow */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-10);
+  color: var(--color-wine);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.eyebrow::before { content: ""; flex: none; width: 9px; height: 9px; background: var(--color-marker); }
+
+/* Highlighter: a hard-stop band through the lower letters of one short phrase */
+.marker {
+  background-image: linear-gradient(transparent 58%, var(--color-marker) 58%, var(--color-marker) 92%, transparent 92%);
+  padding-inline: 0.06em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------------------------------------------------------------------
+   Component library
+   The repeatable recipes DESIGN.md sets out. Each one is a layout, not a
+   theme: weight stays 500, scale and tracking carry the contrast, and the
+   only motion is a 0.2s change of fill or ink.
+   --------------------------------------------------------------------- */
+
+/* Section head: the square eyebrow and heading that open a chapter. */
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.section-head--center { align-items: center; text-align: center; }
+.section-head__title { margin: 0; }
+.section-head__support { margin: 0; max-width: 700px; color: var(--color-copy); }
+.section-head--center .section-head__support { margin-inline: auto; }
+
+/* Two-part contrast band: a thesis on the left, its consequence on the right. */
+.contrast-band__tracks { display: grid; grid-template-columns: 1fr; gap: var(--space-24); }
+.contrast-band__track { display: flex; flex-direction: column; gap: var(--space-16); }
+.contrast-band__track--end { justify-content: flex-end; }
+.contrast-band__title { margin: 0; }
+.contrast-band__counterpoint { margin: 0; }
+
+/* Numbered card: parallel points set close as a unit on the contrast band. */
+.numbered-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.numbered-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-40);
+  padding: var(--space-32);
+  border-radius: var(--radius-card);
+  background-color: var(--color-canvas);
+}
+.numbered-card__index {
+  margin: 0;
+  color: var(--color-wine);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.numbered-card__title { margin: 0; }
+.numbered-card__copy { margin: 0; color: var(--color-copy); }
+.numbered-card__body { display: flex; flex-direction: column; gap: var(--space-16); } /* a tight title and description */
+
+/* Capability row: an action and its result, beside documentary media. */
+.capability-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.capability-row { display: flex; gap: var(--space-16); }
+.capability-row__mark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 0.55em; /* optical centre against the 20px title */
+  background: var(--color-marker);
+}
+.capability-row__body { min-width: 0; }
+.capability-row__title { margin: 0; }
+.capability-row__copy { margin: 0; color: var(--color-copy); }
+
+/* Capability and context split: the actions on one side, the working scene on the other.
+   The two tracks only sit side by side once there is room for both. */
+.split-chapter {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-40);
+  align-items: center;
+}
+.split-chapter__rail { display: flex; flex-direction: column; gap: var(--space-24); max-width: 520px; }
+.split-chapter__title { margin: 0; }
+.split-chapter__support { margin: 0; color: var(--color-copy); }
+.split-chapter__media { min-width: 0; }
+
+/* Editorial card: a linked story or technical note. */
+.editorial-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.editorial-cards > li { display: flex; min-width: 0; } /* the card fills the cell so a row equalises its heights */
+.editorial-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  row-gap: var(--space-22);
+  overflow: hidden;
+  padding: var(--space-20) var(--space-20) 0;
+  border-radius: var(--radius-editorial);
+  background-color: var(--color-mist);
+  transition: background-color 0.2s ease;
+}
+.editorial-card:hover { background-color: var(--color-rule); }
+.editorial-card__thumb {
+  border-radius: var(--radius-thumb);
+  overflow: clip;
+  aspect-ratio: 4 / 3;
+  background-color: var(--color-rule);
+}
+.editorial-card__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.editorial-card__meta {
+  margin: 0;
+  color: var(--color-wine);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.editorial-card__title { margin: 0; }
+.editorial-card__copy { margin: 0; color: var(--color-copy); }
+.editorial-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: auto;
+  padding-block: var(--space-12);
+  color: var(--color-ink);
+  font: var(--type-body);
+  letter-spacing: var(--track-body);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  transition: color 0.2s ease;
+}
+.editorial-card__link:hover { color: var(--color-wine); }
+
+/* Diagonal arrow notch: the white wedge that merges with the page.
+   It is decoration only, so it is never a tab stop. */
+.arrow-notch {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: var(--size-arrow-notch-w);
+  height: var(--size-arrow-notch-h);
+  padding-right: var(--space-22);
+  background-color: var(--color-canvas);
+  clip-path: polygon(30px 0px, 100% 0px, 100% 100%, 0px 100%);
+  color: var(--color-ink);
+  font: 500 26px/1 var(--font-sans);
+  letter-spacing: 0.2px;
+}
+
+/* Collection index card: the shortcut from a few stories to the whole library. */
+.index-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-24);
+  min-height: 220px;
+  padding: var(--space-32);
+  border-radius: var(--radius-editorial);
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+.index-card:hover { background-color: var(--color-wine); }
+.index-card__eyebrow {
+  margin: 0;
+  color: var(--color-marker);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.index-card__title { margin: 0; }
+.index-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font: var(--type-action);
+  letter-spacing: var(--track-action);
+  text-transform: uppercase;
+}
+
+/* Proof ledger: one continuous run of dated evidence. */
+.proof-ledger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+.proof-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-height: var(--size-proof-cell-min);
+  padding: var(--space-28) var(--space-16) var(--space-16) var(--space-20);
+  border-left: 1px solid var(--color-rule);
+  transition: background-color 0.2s ease;
+}
+.proof-cell:hover { background-color: var(--color-hover); }
+/* The yellow square straddles the top of each divider. */
+.proof-cell::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  background: var(--color-marker);
+}
+.proof-cell:last-child { border-right: 1px solid var(--color-rule); }
+.proof-cell__date {
+  margin: 0;
+  color: var(--color-wine);
+  font: var(--type-proof-date);
+  letter-spacing: var(--track-proof-date);
+}
+.proof-cell__title { margin: 0; }
+.proof-cell__copy { margin: 0; color: var(--color-copy); }
+.proof-cell__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: auto;
+  padding-top: var(--space-16);
+  color: var(--color-wine);
+  font: var(--type-utility);
+  letter-spacing: var(--track-utility);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.proof-cell__link:hover { color: var(--color-ink); }
+
+/* The tighter editorial intro used by an index or collection page. */
+.editorial-intro { display: flex; flex-direction: column; gap: var(--space-16); max-width: 760px; }
+.editorial-intro__title { margin: 0; }
+.editorial-intro__support { margin: 0; color: var(--color-copy); }
+
+/* Hero */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+  width: 100%;
+  text-align: center;
+}
+.hero > * { margin: 0; }
+.hero h1 { max-width: 1100px; }
+.hero-lead { max-width: 700px; color: var(--color-copy); }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+.hero-note { max-width: 700px; margin-top: var(--space-32); color: var(--color-copy); }
+
+/* The first screen: 104px of breathing room under the masthead, then the
+   centred promise. The media reveal follows the actions, not the other way round. */
+.hero-screen { padding-block: var(--space-104) var(--space-56); }
+.hero-screen .container { padding-block: 0; }
+
+/* An anchored chapter clears the sticky masthead when it is jumped to. */
+section[id] { scroll-margin-top: var(--masthead-offset); }
+
+/* The stakes chapter: the numbered cards sit on the same contrast band as the
+   two-part heading, 56px below it. */
+.contrast-band__cards { margin-top: var(--space-56); }
+
+/* The real figure: a ruled read-out of how well the names matched. */
+.band-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  margin: 0;
+  padding: var(--space-32);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background-color: var(--color-canvas);
+}
+.band-figure__caption { display: flex; flex-direction: column; gap: var(--space-10); }
+.band-figure__total { color: var(--color-copy); font: var(--type-list-copy); letter-spacing: var(--track-list-copy); }
+.band-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.band-row {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  column-gap: var(--space-16);
+  row-gap: var(--space-10);
+  align-items: start;
+  padding-block: var(--space-20);
+  border-top: 1px solid var(--color-rule);
+}
+.band-row__mark {
+  width: 9px;
+  height: 9px;
+  margin-top: 0.4em; /* optical centre against the eyebrow */
+  background: var(--color-marker);
+}
+.band-row__body { min-width: 0; }
+.band-row__label { margin: 0; color: var(--color-wine); }
+.band-row__share { margin: 0; color: var(--color-copy); }
+.band-row__count { margin: 0; text-align: right; }
+.band-row__meter {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background-color: var(--color-rule);
+}
+.band-row__meter::-webkit-meter-bar { border: 0; border-radius: 0; background-color: var(--color-rule); }
+.band-row__meter::-webkit-meter-optimum-value { border: 0; border-radius: 0; background-color: var(--color-ink); }
+.band-row__meter::-moz-meter-bar { border: 0; border-radius: 0; background-color: var(--color-rule); }
+.band-row__meter::-moz-meter-optimum-value { border: 0; border-radius: 0; background-color: var(--color-ink); }
+
+/* Mechanism: the narrow rail on the left, the exploded plate on the right. */
+.mechanism {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-40);
+  align-items: start;
+}
+.mechanism__rail { display: flex; flex-direction: column; gap: var(--space-24); max-width: 380px; }
+.mechanism__title { margin: 0; }
+.mechanism__body { margin: 0; color: var(--color-copy); }
+.mechanism__rule { height: 1px; margin: 0; border: 0; background-color: var(--color-ink); }
+.mechanism__label { margin: 0; color: var(--color-wine); }
+.mechanism__note { margin: 0; color: var(--color-copy); }
+.mechanism__plate { min-width: 0; }
+
+/* The plate: shallow diamonds with an edge 9px below, an inset dashed
+   diamond, a 1.5px ink stroke and leaders out to the numbered labels. */
+.plate { display: block; width: 100%; max-width: 756px; height: auto; }
+.plate-slab {
+  fill: var(--color-marker-wash);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.plate-slab--face { fill: var(--color-marker-face); }
+.plate-slab-edge { fill: none; stroke: var(--color-ink); stroke-width: 1; stroke-dasharray: 5 4; }
+.plate-leader { fill: none; stroke: var(--color-rule); stroke-width: 1.5; }
+.plate-number { fill: var(--color-wine); font: var(--type-action); letter-spacing: var(--track-action); }
+.plate-label { fill: var(--color-ink); font: var(--type-list-copy); letter-spacing: var(--track-list-copy); }
+.plate-platform { fill: var(--color-canvas); stroke: var(--color-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.plate-box { fill: var(--color-canvas); stroke: var(--color-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.plate-box-top { fill: var(--color-canvas); stroke: var(--color-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.plate-box-top--face { fill: var(--color-marker-face); }
+.plate-signal { fill: none; stroke: var(--color-marker); stroke-width: 2; stroke-linecap: round; }
+
+/* The dated proof closes the page: the ledger, then the utility footer. */
+.proof-ledger-wrap { margin-top: var(--space-48); }
+.chapter--closing { padding-bottom: var(--space-120); }
+
+/* Main content: a container on any page that is not a full-bleed composition.
+   Only a direct child of main gets this padding; a container inside a section
+   inherits the rhythm from that section, so the two never stack. */
+main > .container { padding-block: var(--space-48) var(--space-56); }
+
+/* The first white block under a full-bleed media hero. */
+.section--lead .container { padding-block: var(--space-48) var(--space-56); }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-24);
+  max-width: 560px;
+}
+.panel > * { margin: 0; }
+
+/* Forms (Django's default div rendering) */
+.form { display: flex; flex-direction: column; gap: var(--space-24); align-self: stretch; }
+.form > div, .form fieldset { display: flex; flex-direction: column; gap: var(--space-10); }
+.form fieldset { margin: 0; padding: 0; border: 0; }
+.form label, .form legend {
+  padding: 0;
+  color: var(--color-wine);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.form fieldset div div label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-thumb);
+  background: var(--color-mist);
+  color: var(--color-ink);
+  font: var(--type-card-copy);
+  letter-spacing: var(--track-card-copy);
+  text-transform: none;
+  cursor: pointer;
+}
+.form fieldset div div label:hover { background: var(--color-rule); }
+.form fieldset div div label:has(input:checked) {
+  background: var(--color-canvas);
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+.form fieldset > div { display: flex; flex-direction: column; gap: var(--space-10); }
+.form input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--color-wine); }
+.form input:not([type="radio"]) {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-thumb);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: var(--type-body);
+}
+.form .helptext { color: var(--color-copy); font: var(--type-list-copy); letter-spacing: var(--track-list-copy); }
+.errorlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-wine);
+  font: var(--type-list-copy);
+  letter-spacing: var(--track-list-copy);
+}
+
+.form-links {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+  font: var(--type-utility);
+  letter-spacing: var(--track-utility);
+  text-transform: uppercase;
+}
+.form-links a { display: inline-flex; align-items: center; min-height: 44px; } /* 44px tap target */
+.form-links a:hover { color: var(--color-wine); }
+
+/* Utility footer: hairline top, wordmark left, links centre, copyright right. */
+.footer { border-top: 1px solid var(--color-rule); }
+.footer-container { padding-block: var(--space-32) var(--space-48); }
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12) var(--space-24);
+}
+.footer-links {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8) var(--space-24);
+  min-width: 0;
+}
+.footer-links form { margin: 0; }
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: var(--space-8);
+  color: var(--color-ink);
+  font: var(--type-utility);
+  letter-spacing: var(--track-utility);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.footer-link:hover { color: var(--color-wine); }
+button.footer-link { border: 0; background: none; cursor: pointer; }
+.footer-copyright { margin: 0; color: var(--color-ink); }
+.footer-note { max-width: 640px; margin: var(--space-24) 0 0; color: var(--color-copy); }
+
+/* Breakpoint: 991px
+   Below the wide composition the media hero and the three-zone masthead tighten. */
+@media (max-width: 991px) {
+  .masthead-nav { gap: var(--space-8) var(--space-16); }
+}
+
+/* Breakpoint: 992px — the wide composition, where two tracks have room to sit side by side. */
+@media (min-width: 992px) {
+  .split-chapter { grid-template-columns: repeat(2, 1fr); gap: var(--space-56); }
+  .mechanism { grid-template-columns: 380px minmax(0, 1fr); gap: var(--space-64); }
+}
+
+/* Breakpoint: 768px — the desktop composition. */
+@media (min-width: 768px) {
+  .masthead { padding-block: var(--space-28); }
+  .sheet, .sheet-scrim { display: none; }
+  .chapter { padding-block: var(--space-120); }
+  .contrast-band, .statement-band { padding-block: var(--space-112); }
+  main > .container { padding-block: var(--space-48) var(--space-112); }
+  .section--lead .container { padding-block: var(--space-56) var(--space-120); }
+  /* Two equal tracks with 40px between. */
+  .contrast-band__tracks { grid-template-columns: repeat(2, 1fr); gap: var(--space-40); }
+  .band-figure { padding: var(--space-40); }
+}
+
+/* Breakpoint: 479px — small phones. */
+@media (max-width: 479px) {
+  .masthead { gap: var(--space-8) var(--space-12); }
+  .footer-row { gap: var(--space-8) var(--space-16); }
+  .hero-screen { padding-block: var(--space-56) var(--space-40); }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .hero-actions .pill { width: 100%; }
+  .numbered-card { gap: var(--space-24); padding: var(--space-24); }
+  .proof-cell { padding: var(--space-24) var(--space-16) var(--space-16) var(--space-16); }
+  .index-card { min-height: 0; padding: var(--space-24); }
+  .band-figure { padding: var(--space-24); }
+  .band-row { column-gap: var(--space-12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill, .masthead-link, .footer-link, .editorial-card, .editorial-card__link,
+  .index-card, .proof-cell, .proof-cell__link { transition: none; }
+}
+
+@media (prefers-contrast: more) {
+  .masthead-bar { border-bottom-color: var(--color-ink); }
+  .pill--secondary { border-color: var(--color-ink); }
+  .form fieldset div div label { outline: 1px solid var(--color-ink); outline-offset: -1px; }
+  .hero-lead, .hero-note, .footer-note, .form .helptext { color: var(--color-ink); }
+  .editorial-card { outline: 1px solid var(--color-ink); }
+  .index-card { outline: 1px solid var(--color-ink); }
+  .proof-ledger { border-color: var(--color-ink); }
+  .proof-cell { border-left-color: var(--color-ink); }
+  .proof-cell:last-child { border-right-color: var(--color-ink); }
+  .band-figure { outline: 1px solid var(--color-ink); }
+  .band-row { border-top-color: var(--color-ink); }
+  .mechanism__rule { background-color: var(--color-ink); }
+  .plate-slab, .plate-slab-edge, .plate-platform, .plate-box, .plate-box-top { stroke: CanvasText; }
+  .plate-number, .plate-label { fill: CanvasText; }
+}
+
+/* Jobs: search form */
+.search-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-16);
+  max-width: 800px;
+}
+.search-form__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+}
+.search-form__row--wide {
+  grid-template-columns: 1fr auto auto;
+  align-items: end;
+  gap: var(--space-12);
+}
+.search-form__label {
+  color: var(--color-wine);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.search-form__input,
+.search-form__select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-thumb);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: var(--type-body);
+}
+.search-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+
+/* Jobs: results list */
+.results-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.result-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-24);
+  align-items: start;
+  padding: var(--space-24);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+}
+.result-item__main { min-width: 0; }
+.result-item__name { margin: 0 0 var(--space-8); }
+.result-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  font: var(--type-eyebrow);
+  color: var(--color-copy);
+}
+.result-item__band {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-8);
+  min-width: 180px;
+}
+.result-item__company { text-align: right; }
+.band-badge {
+  display: inline-block;
+  padding: var(--space-6) var(--space-10);
+  border-radius: var(--radius-pill);
+  font: var(--type-eyebrow);
+  text-transform: capitalize;
+}
+.band-badge--clean { background: var(--color-mist); color: var(--color-wine); }
+.band-badge--questionable { background: var(--color-marker-wash); color: var(--color-wine); }
+.band-badge--unmatched { background: var(--color-mist); color: var(--color-copy); }
+.result-item--empty { grid-column: 1 / -1; text-align: center; padding: var(--space-48); }
+.results-note { text-align: center; margin-top: var(--space-24); }
+
+/* Jobs: company list */
+.company-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.company-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--space-24);
+  align-items: center;
+  padding: var(--space-16) var(--space-24);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+  transition: background-color 0.2s ease;
+}
+.company-item__link { display: contents; }
+.company-item__name { margin: 0; font: var(--type-card-heading); }
+.company-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  font: var(--type-eyebrow);
+  color: var(--color-copy);
+}
+.company-item__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-4);
+  text-align: right;
+}
+.company-item__count { font: var(--type-index-display); }
+.company-item__label { color: var(--color-copy); }
+.company-item__clean { font-size: 12px; color: var(--color-wine); }
+.company-item--empty { grid-column: 1 / -1; text-align: center; padding: var(--space-48); }
+
+/* Jobs: company detail */
+.company-routes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.company-route {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-24);
+  align-items: start;
+  padding: var(--space-24);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+}
+.company-route__band { display: flex; align-items: center; }
+.company-route__details { min-width: 0; }
+.company-route__name { margin: 0 0 var(--space-8); }
+.company-route__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  font: var(--type-eyebrow);
+  color: var(--color-copy);
+}
+.company-route__match {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font: var(--type-list-copy);
+  color: var(--color-copy);
+}
+.company-route__link { align-self: center; }
+
+/* Jobs: SIC list */
+.sic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sic-item {
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-mist);
+}
+
+/* Band count badges in section head */
+.band-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+}
+.band-count--clean { background: var(--color-mist); color: var(--color-wine); }
+.band-count--questionable { background: var(--color-marker-wash); color: var(--color-wine); }
+.band-count--unmatched { background: var(--color-mist); color: var(--color-copy); }
+
+/* Jobs: salaries */
+.occupation-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-12);
+}
+.occupation-item__link {
+  display: block;
+  padding: var(--space-16);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 0.2s ease;
+}
+.occupation-item__link:hover { background: var(--color-mist); }
+.occupation-item__code { display: block; margin-bottom: var(--space-4); }
+.occupation-item__title { color: var(--color-copy); }
+
+@media (min-width: 768px) {
+  .search-form {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .search-form__row--wide {
+    grid-template-columns: 1fr auto auto;
+    grid-column: 1 / -1;
+  }
+  .result-item {
+    grid-template-columns: 1fr 220px;
+  }
+  .company-item {
+    grid-template-columns: 1fr 120px 160px;
+  }
+}
+
+/* Disciplines: index lists */
+.discipline-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.discipline-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--space-24);
+  align-items: center;
+  padding: var(--space-16) var(--space-24);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+  transition: background-color 0.2s ease;
+}
+.discipline-item__link { display: contents; }
+.discipline-item__name { margin: 0; }
+.discipline-item__count { font: var(--type-index-display); }
+.discipline-item__label { color: var(--color-copy); }
+.discipline-item--empty { grid-column: 1 / -1; text-align: center; padding: var(--space-48); }
+
+/* Disciplines: mapped occupation lists */
+.occupation-mapped-list,
+.mapping-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.occupation-mapped-item,
+.mapping-item {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+  transition: background-color 0.2s ease;
+}
+.occupation-mapped-item__link,
+.mapping-item__link {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  padding: var(--space-20) var(--space-24);
+  text-decoration: none;
+  color: inherit;
+}
+.occupation-mapped-item__main,
+.mapping-item__main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  align-items: baseline;
+}
+.occupation-mapped-item__code,
+.mapping-item__name {
+  font: var(--type-body);
+}
+.occupation-mapped-item__title {
+  margin: 0;
+  font: var(--type-card-heading);
+}
+.occupation-mapped-item__reason,
+.mapping-item__reason {
+  margin: 0;
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .occupation-mapped-item__link,
+  .mapping-item__link {
+    grid-template-columns: 80px 1fr;
+    align-items: start;
+  }
+  .occupation-mapped-item__main,
+  .mapping-item__main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  .occupation-mapped-item__reason,
+  .mapping-item__reason {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .search-form__input,
+  .search-form__select {
+    border-color: var(--color-ink);
+  }
+  .result-item,
+  .company-item,
+  .company-route,
+  .occupation-item__link,
+  .discipline-item,
+  .occupation-mapped-item,
+  .mapping-item {
+    border-color: var(--color-ink);
+  }
+  .band-badge--clean,
+  .band-badge--questionable,
+  .band-badge--unmatched {
+    border: 1px solid var(--color-ink);
+  }
+  .sic-item { border-color: var(--color-ink); }
+}
+
+@media (forced-colors: active) {
+  .search-form__input,
+  .search-form__select {
+    border-color: ButtonText;
+  }
+  .result-item,
+  .company-item,
+  .company-route,
+  .occupation-item__link {
+    border-color: CanvasText;
+  }
+  .band-badge {
+    border: 1px solid CanvasText;
+  }
+  .sic-item { border-color: CanvasText; }
+}
+
+/* Utility classes for common inline styles */
+.flex-center { display: flex; justify-content: center; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.flex-wrap { flex-wrap: wrap; }
+.gap-12 { gap: var(--space-12); }
+.gap-16 { gap: var(--space-16); }
+.mt-16 { margin-top: var(--space-16); }
+.mt-24 { margin-top: var(--space-24); }
+.mt-32 { margin-top: var(--space-32); }
+.mt-48 { margin-top: var(--space-48); }
+.justify-center { justify-content: center; }
+.flex-row { display: flex; flex-direction: row; }
+.flex-col { display: flex; flex-direction: column; }
+.items-center { align-items: center; }
+.gap-8 { gap: var(--space-8); }
+.gap-24 { gap: var(--space-24); }
+.mt-8 { margin-top: var(--space-8); }
+
+/* Media inset variants */
+.media-inset--card {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-32);
+}
+.media-inset--card-alt {
+  background: var(--color-mist);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-24);
+}
+
+/* Sic list inline */
+.sic-list--inline {
+  display: flex;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+
+/* Margin utilities */
+.mt-16 { margin-top: var(--space-16); }
+.mt-32 { margin-top: var(--space-32); }
+.mt-48 { margin-top: var(--space-48); }
+
+/* Text alignment */
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+.sic-item--warning {
+  background: var(--color-warning-bg);
+  border-color: var(--color-marker);
+  color: var(--color-wine);
+}
+
+/* Pre block */
+.pre-block {
+  white-space: pre-wrap;
+  font-family: inherit;
+  line-height: 1.7;
+}
+.pre-block--muted {
+  color: var(--color-muted);
+}
+
+/* Form actions */
+.form-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+  margin-top: var(--space-16);
+}
+
+/* Forced-colors existing rules */
+@media (forced-colors: active) {
+  .pill { border-color: ButtonText; }
+  .masthead-link[aria-current="page"] { text-decoration: underline; }
+  .eyebrow::before, .capability-row__mark, .proof-cell::before, .band-row__mark { border: 1px solid CanvasText; }
+  .editorial-card, .index-card, .band-figure { border: 1px solid CanvasText; }
+  .band-row { border-top-color: CanvasText; }
+  .plate-slab, .plate-slab-edge, .plate-platform, .plate-box, .plate-box-top { stroke: CanvasText; }
+  .plate-number, .plate-label { fill: CanvasText; }
+  .sic-list--inline .sic-item { border-color: CanvasText; }
+  .pre-block { color: CanvasText; }
+}

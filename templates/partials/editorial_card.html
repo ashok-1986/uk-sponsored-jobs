@@ -1,0 +1,20 @@
+{% comment %}One linked story, case or technical note.
+
+Context: item, a dict of {"url", "link_label" (optional), "thumb" (optional),
+"thumb_alt" (optional), "meta" (optional), "title", "copy" (optional)}.
+The arrow notch is decoration, so it is never a tab stop.
+{% endcomment %}
+<article class="editorial-card">
+  {% if item.thumb %}
+  <div class="editorial-card__thumb">
+    <img src="{{ item.thumb }}" alt="{{ item.thumb_alt|default:'' }}" loading="lazy" decoding="async">
+  </div>
+  {% endif %}
+  {% if item.meta %}<p class="editorial-card__meta t-eyebrow">{{ item.meta }}</p>{% endif %}
+  <h3 class="t-editorial-title editorial-card__title">{{ item.title }}</h3>
+  {% if item.copy %}<p class="t-body editorial-card__copy">{{ item.copy }}</p>{% endif %}
+  {% if item.url %}
+  <a class="editorial-card__link" href="{{ item.url }}">{{ item.link_label|default:"Read" }}</a>
+  {% endif %}
+  <span class="arrow-notch" aria-hidden="true">&#8594;</span>
+</article>

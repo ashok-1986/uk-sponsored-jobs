@@ -1,0 +1,146 @@
+skill,soc_code,our_title,reason
+JavaScript,2134,Web design and development professionals,Front-end and full-stack web development
+TypeScript,2134,Web design and development professionals,Type-safe web development for scalable applications
+React,2134,Web design and development professionals,Component-based front-end development for web roles
+SQL,2136,Data analysts and scientists,Data extraction and analysis for data scientists
+AWS,2131,IT specialists,Cloud infrastructure for IT specialists
+Azure,2131,IT specialists,Microsoft cloud for IT specialists
+GCP,2131,IT specialists,Google Cloud for IT specialists
+GCP,2136,Data analysts and scientists,BigQuery and Vertex AI for data science
+Kubernetes,2131,IT specialists,Container orchestration for IT specialists
+Terraform,2131,IT specialists,Infrastructure as code for IT specialists
+Linux,2131,IT specialists,Server administration for IT specialists
+Networking,2131,IT specialists,Network configuration for IT specialists
+Networking,3122,IT network and hardware technicians,Network maintenance for IT technicians
+Machine Learning,2136,Data analysts and scientists,Model development for data scientists
+Deep Learning,2136,Data analysts and scientists,Neural networks for AI specialists
+TensorFlow,2136,Data analysts and scientists,ML framework for data science
+PyTorch,2136,Data analysts and scientists,ML framework for research and production
+Data Analysis,2136,Data analysts and scientists,Insight generation for data analysts
+Data Visualisation,2136,Data analysts and scientists,Communication for data scientists
+Pandas,2136,Data analysts and scientists,Data manipulation for Python data science
+R,2136,Data analysts and scientists,Statistical computing for statisticians
+Tableau,2136,Data analysts and scientists,Business intelligence for analysts
+Power BI,2136,Data analysts and scientists,Microsoft BI for business analysts
+Spark,2136,Data analysts and scientists,Big data processing for data engineers
+DevOps,2131,IT specialists,Operations for IT specialists
+Site Reliability Engineering,2131,IT specialists,Reliability for IT specialists
+Observability,2131,IT specialists,Monitoring for IT operations
+Prometheus,2131,IT specialists,Metrics for IT operations
+Grafana,2131,IT specialists,Visualisation for IT operations
+AutoCAD,2121,Engineering professionals,Technical drawing for engineering professionals
+Financial Modelling,2423,Financial analysts and advisers,Valuation for financial analysts
+Treasury,2424,Financial account managers,Cash management for financial account managers
+Corporate Finance,2423,Financial analysts and advisers,Strategy for financial analysts
+Investment Banking,2423,Financial analysts and advisers,Deals for financial analysts
+Asset Management,2423,Financial analysts and advisers,Portfolio for financial analysts
+Private Equity,2423,Financial analysts and advisers,Investments for financial analysts
+Venture Capital,2423,Financial analysts and advisers,Startups for financial analysts
+Banking,2424,Financial account managers,Relationships for financial account managers
+React Native,2134,Web design and development professionals,Cross-platform web for web developers
+Clinical Research,2115,Medical practitioners,Trials for medical practitioners
+Clinical Trials,2115,Medical practitioners,Research for medical practitioners
+Health Informatics,2131,IT specialists,Data for IT specialists
+Medical Devices,2119,Health professionals n.e.c.,Regulation for health professionals
+Nursing Care,2231,Nurses,Patients for nurses
+Midwifery,2232,Midwives,Birth for midwives
+Mental Health Nursing,2231,Nurses,Specialist for nurses
+Paediatric Nursing,2231,Nurses,Children for nurses
+Critical Care Nursing,2231,Nurses,ICU for nurses
+Community Nursing,2231,Nurses,Home for nurses
+Laboratory Medicine,3213,Medical laboratory technicians,Diagnostics for medical technicians
+Pathology,2112,Biological scientists and biochemists,Disease for biochemists
+Microbiology,2112,Biological scientists and biochemists,Microbes for biochemists
+Immunology,2112,Biological scientists and biochemists,Immune for biochemists
+Genetics,2112,Biological scientists and biochemists,Genes for biochemists
+Molecular Biology,2112,Biological scientists and biochemists,Molecules for biochemists
+Biotechnology,2112,Biological scientists and biochemists,Applications for biochemists
+Bioinformatics,2136,Data analysts and scientists,Computational for data scientists
+Genomics,2112,Biological scientists and biochemists,Genomes for biochemists
+Proteomics,2112,Biological scientists and biochemists,Proteins for biochemists
+Clinical Biochemistry,2112,Biological scientists and biochemists,Metabolism for biochemists
+Haematology,2112,Biological scientists and biochemists,Blood for biochemists
+Histopathology,2112,Biological scientists and biochemists,Tissues for biochemists
+Medical Microbiology,2112,Biological scientists and biochemists,Infection for biochemists
+Virology,2112,Biological scientists and biochemists,Viruses for biochemists
+Special Education,2315,Special needs education teaching professionals,SEN for special needs teachers
+Research,2143,Research and development managers,Innovation for R&D managers
+Grant Writing,2143,Research and development managers,Funding for R&D managers
+Academic Writing,2143,Research and development managers,Publications for researchers
+Peer Review,2143,Research and development managers,Quality for researchers
+Laboratory Management,2143,Research and development managers,Operations for R&D managers
+Urban Design,2432,Town planning officers,Cities for town planners
+Construction Management,2121,Engineering professionals,Projects for engineering professionals
+Health and Safety,3552,Health and safety officers,Compliance for safety officers
+Risk Assessment,3552,Health and safety officers,Identification for safety officers
+Fire Safety,3552,Health and safety officers,Prevention for safety officers
+AI Ethics,2136,Data analysts and scientists,Responsibility for data scientists
+Data Ethics,2136,Data analysts and scientists,Privacy for data scientists
+Responsible AI,2136,Data analysts and scientists,Governance for AI specialists
+Cloud Migration,2131,IT specialists,Transition for IT specialists
+Serverless,2131,IT specialists,Functions for IT specialists
+Edge Computing,2131,IT specialists,Distributed for IT specialists
+AR/VR,2134,Web design and development professionals,Immersive for web developers
+SEO,3543,Marketing associate professionals,Search for marketing associates
+SEM,3543,Marketing associate professionals,Paid for marketing associates
+Social Media,3543,Marketing associate professionals,Platforms for marketing associates
+Email Marketing,3543,Marketing associate professionals,Campaigns for marketing associates
+Marketing Automation,3543,Marketing associate professionals,Tools for marketing associates
+HubSpot,3543,Marketing associate professionals,Inbound for marketing associates
+Analytics,2136,Data analysts and scientists,Insights for data scientists
+Google Analytics,2136,Data analysts and scientists,Web for data scientists
+Mixpanel,2136,Data analysts and scientists,Product for data scientists
+Amplitude,2136,Data analysts and scientists,Behaviour for data scientists
+A/B Testing,2136,Data analysts and scientists,Experiments for data scientists
+Growth Hacking,3543,Marketing associate professionals,Growth for marketing associates
+Product Analytics,2136,Data analysts and scientists,Metrics for data scientists
+User Research,3422,"Product, clothing and related designers",Insights for product designers
+Usability Testing,3422,"Product, clothing and related designers",Validation for product designers
+Interaction Design,3422,"Product, clothing and related designers",Behaviour for product designers
+Visual Design,3421,Graphic designers,Aesthetics for graphic designers
+Design Systems,3421,Graphic designers,Consistency for graphic designers
+Prototyping,3422,"Product, clothing and related designers",Validation for product designers
+Figma,3422,"Product, clothing and related designers",Tool for product designers
+Sketch,3422,"Product, clothing and related designers",Tool for product designers
+Adobe Creative Suite,3421,Graphic designers,Tools for graphic designers
+Photoshop,3421,Graphic designers,Editing for graphic designers
+Illustrator,3421,Graphic designers,Vector for graphic designers
+InDesign,3421,Graphic designers,Layout for graphic designers
+After Effects,3421,Graphic designers,Motion for graphic designers
+3D Modelling,3422,"Product, clothing and related designers",Forms for product designers
+Blender,3422,"Product, clothing and related designers",Open source for product designers
+Maya,3422,"Product, clothing and related designers",Professional for product designers
+Cinema 4D,3422,"Product, clothing and related designers",Motion for product designers
+Graphic Design,3421,Graphic designers,Communication for graphic designers
+Brand Design,3421,Graphic designers,Identity for graphic designers
+Typography,3421,Graphic designers,Text for graphic designers
+Layout,3421,Graphic designers,Composition for graphic designers
+Print Design,3421,Graphic designers,Production for graphic designers
+Packaging Design,3422,"Product, clothing and related designers",Products for product designers
+Exhibition Design,3422,"Product, clothing and related designers",Spaces for product designers
+Human-Centred Design,3422,"Product, clothing and related designers",Users for product designers
+Accessibility,3422,"Product, clothing and related designers",Inclusion for product designers
+Inclusive Design,3422,"Product, clothing and related designers",Equity for product designers
+Design Operations,3421,Graphic designers,Process for graphic designers
+Design Leadership,1134,Advertising and public relations directors,Strategy for advertising directors
+Creative Direction,1134,Advertising and public relations directors,Vision for advertising directors
+Creative Strategy,1134,Advertising and public relations directors,Brands for advertising directors
+Presentation Design,3421,Graphic designers,Slides for graphic designers
+Talent Acquisition,3548,Recruitment consultants,Recruitment for consultants
+Market Analysis,2423,Financial analysts and advisers,Insights for financial analysts
+Competitive Intelligence,2423,Financial analysts and advisers,Competitors for financial analysts
+Pricing Strategy,2423,Financial analysts and advisers,Value for financial analysts
+Revenue Operations,1132,Marketing and sales directors,Growth for marketing directors
+Data Quality,2136,Data analysts and scientists,Integrity for data scientists
+Data Governance,2136,Data analysts and scientists,Policy for data scientists
+Data Engineering,2136,Data analysts and scientists,Pipelines for data scientists
+Data Modelling,2136,Data analysts and scientists,Schemas for data scientists
+Data Warehousing,2136,Data analysts and scientists,Storage for data scientists
+ETL,2136,Data analysts and scientists,Integration for data scientists
+ELT,2136,Data analysts and scientists,Modern for data scientists
+Data Lake,2136,Data analysts and scientists,Raw for data scientists
+Data Mesh,2136,Data analysts and scientists,Decentralised for data scientists
+Data Catalog,2136,Data analysts and scientists,Discovery for data scientists
+Data Lineage,2136,Data analysts and scientists,Tracking for data scientists
+Master Data Management,2136,Data analysts and scientists,Golden for data scientists
+Metadata Management,2136,Data analysts and scientists,Context for data scientists

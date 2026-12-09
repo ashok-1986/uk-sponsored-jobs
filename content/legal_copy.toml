@@ -1,0 +1,10 @@
+# Every legal line and disclaimer the site shows. Templates read these keys; edit wording only here.
+# DRAFT: needs review by a UK solicitor before launch (BRD risk 3).
+# Never imply that a licence means an offer of sponsorship. A licence proves a licence, nothing more.
+status = "draft"
+
+licence_only = "The gov.uk Register of Licensed Sponsors shows that an organisation holds a sponsor licence. It does not show that the organisation is hiring, or that it would offer you sponsorship."
+
+not_advice = "This service gives general information, not immigration or legal advice. For advice on your own situation, speak to a regulated immigration adviser or a solicitor."
+
+not_complete = "Our index is built from public records and is not complete. Each list shows when its sources were last updated."

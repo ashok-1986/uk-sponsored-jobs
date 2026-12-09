@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · UK Sponsorship Portal{% endblock %}
+{% block content %}
+<div class="container">
+  <section class="panel">
+    <h1 class="t-heading">{{ heading }}</h1>
+    {% if intro %}<p class="t-body">{{ intro }}</p>{% endif %}
+    {% if form %}
+    <form method="post" class="form">
+      {% csrf_token %}
+      {{ form }}
+      <button class="pill pill--primary" type="submit">{{ submit }}</button>
+    </form>
+    {% else %}
+    <p class="t-body">{{ invalid }}</p>
+    <a class="pill pill--secondary" href="{% url 'password_reset' %}">Get a new link</a>
+    {% endif %}
+    {% if links %}
+    <ul class="form-links">
+      {% for href, label in links %}<li><a href="{{ href }}">{{ label }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+# Founder documents stay out of git: they name an adviser who must stay unnamed.
+/founder/
+/BRD - UK Sponsorship Portal.md
+/UK Sponsorship Portal - Analysis, Decisions and Build Plan.md
+/DESIGN.md
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Build and runtime output (downloads, reports, collected static)
+/staticfiles/
+/var/
+/reports/
+node_modules/
+# Local agent tooling (MCP shadcn bridge, editor settings)
+package.json
+package-lock.json
+opencode.json
+.claude/
+server.log

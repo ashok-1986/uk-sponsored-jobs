@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · UK Sponsorship Portal{% endblock %}
+{% block content %}
+<div class="container">
+  <section class="panel">
+    <h1 class="t-heading">{{ heading }}</h1>
+    {% for paragraph in paragraphs %}<p class="t-body">{{ paragraph }}</p>{% endfor %}
+    {% if action %}<a class="pill pill--primary" href="{{ action.0 }}">{{ action.1 }}</a>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Legal</p>
+      <h1 class="t-display">Privacy Policy</h1>
+      <p class="t-lead hero-lead">How we collect, use, and protect your personal data when you use the UK Sponsorship Portal.</p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'legal:terms' %}">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Privacy"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Last updated</p>
+      <h2 class="t-heading section-head__title">2026-12-06</h2>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="legal-content">
+      
+      <h2>1. Who we are</h2>
+      <p>The UK Sponsorship Portal is operated by Alchemetryx Consulting ("we", "us", "our"). We are a UK-registered consulting firm helping candidates navigate the UK sponsor licence register.</p>
+
+      <h2>2. Data we collect</h2>
+      <h3>Account data</h3>
+      <p>When you create an account, we collect your email address and a securely hashed password. We do not store your password in plain text.</p>
+
+      <h3>Security log</h3>
+      <p>We do not log the pages you visit or the searches you make. We keep a security log of account events: registration, sign-in, failed sign-in, sign-out, email verification and rate limiting. Each entry records the time and your IP address. A failed sign-in records a keyed hash of the email address entered, not the address itself.</p>
+
+      <h3>Payments</h3>
+      <p>If you buy a tier, we keep an order record: the tier, the amount, the date, its status and SumUp's checkout reference. You enter your card details on SumUp's payment page, not on ours.</p>
+
+      <h3>CV Pack uploads</h3>
+      <p>The CV and job description you give CV Pack are read in memory to produce your result, then discarded. We do not store them or send them to anyone else.</p>
+
+      <h3>No tracking cookies</h3>
+      <p>We do not use advertising cookies, analytics cookies, or third-party trackers. We set two cookies: a session cookie that keeps you signed in, and a security cookie that protects forms against cross-site request forgery.</p>
+
+      <h2>3. How we use your data</h2>
+      <ul>
+        <li>To authenticate you and keep your account secure</li>
+        <li>To remember your preferences (e.g., full-time or part-time mode)</li>
+        <li>To take payment and unlock the tier you bought</li>
+        <li>To send you service-related emails (account confirmation, password resets)</li>
+        <li>To detect and block abuse, such as repeated failed sign-ins</li>
+      </ul>
+
+      <h2>4. Data we do <strong>not</strong> collect</h2>
+      <ul>
+        <li>Your name, address, phone number, or immigration status</li>
+        <li>Passport, visa, or biometric data</li>
+        <li>Card details: you pay on SumUp's page, and we never see or store your card number</li>
+        <li>Data from third-party trackers or advertising networks</li>
+      </ul>
+
+      <h2>5. Data sources</h2>
+      <p>The sponsor register data on this site comes from two public sources:</p>
+      <ul>
+        <li><strong>Gov.uk Register of Licensed Sponsors</strong> — published monthly by the Home Office</li>
+        <li><strong>Companies House</strong> — the UK registrar of companies</li>
+      </ul>
+      <p>We match these datasets and publish the results. No private or proprietary data is used.</p>
+
+      <h2>6. Data retention</h2>
+      <ul>
+        <li>Account data: retained while your account is active; deleted 30 days after you request deletion</li>
+        <li>Order records: kept for as long as the law requires us to keep financial records</li>
+        <li>Security log: no retention period is set yet. We will set one, and delete older entries automatically, before the service opens to the public</li>
+        <li>Sessions: end after 30 minutes without activity</li>
+      </ul>
+
+      <h2>7. Your rights (UK GDPR)</h2>
+      <p>You have the right to:</p>
+      <ul>
+        <li>Access the personal data we hold about you</li>
+        <li>Rectify inaccurate data</li>
+        <li>Request erasure of your data ("right to be forgotten")</li>
+        <li>Restrict or object to processing</li>
+        <li>Data portability</li>
+      </ul>
+      <p>To exercise these rights, email <a href="mailto:privacy@alchemetryx.com">privacy@alchemetryx.com</a>.</p>
+
+      <h2>8. Security</h2>
+      <ul>
+        <li>Passwords hashed with Argon2id</li>
+        <li>HTTPS enforced (HSTS, secure cookies)</li>
+        <li>Content Security Policy blocks inline scripts and external resources</li>
+        <li>Database access restricted to application user only</li>
+      </ul>
+
+      <h2>9. Third-party processors</h2>
+      <p>We do not share your personal data with any third parties for marketing or analytics. The only processors are:</p>
+      <ul>
+        <li>Our hosting provider (infrastructure only, no access to application data)</li>
+        <li>Email delivery service (for transactional emails only: account confirmation, password reset)</li>
+        <li>SumUp, our payment processor, which handles card payments under its own privacy policy</li>
+      </ul>
+
+      <h2>10. International transfers</h2>
+      <p>We have not chosen our hosting provider yet. Before the service opens to the public, this section will name the country where your data is stored and any safeguards for transfers outside the UK. SumUp's privacy policy describes where it processes payment data.</p>
+
+      <h2>11. Changes to this policy</h2>
+      <p>We will notify you of material changes by email and by updating the "Last updated" date above. Continued use constitutes acceptance.</p>
+
+      <h2>12. Contact</h2>
+      <p>Data controller: Alchemetryx Consulting<br>
+      Email: <a href="mailto:privacy@alchemetryx.com">privacy@alchemetryx.com</a><br>
+      ICO registration: [pending]</p>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

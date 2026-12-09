@@ -1,0 +1,9 @@
+{% autoescape off %}Hello,
+
+Someone tried to create an account with this email address, but you already have one.
+
+Log in: {{ login }}
+Forgot your password? Choose a new one: {{ reset }}
+
+If this was not you, you can ignore this email. Your account has not changed.
+{% endautoescape %}

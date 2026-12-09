@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ degree_subject }} · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Degree subject</p>
+      <h1 class="t-display">{{ degree_subject }} <span class="marker">{{ total }} occupation{{ total|pluralize }}</span></h1>
+      <p class="t-lead hero-lead">These sponsor-register occupations are mapped from "{{ degree_subject }}" with the reason shown for each.</p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'disciplines:index' %}">All disciplines</a>
+        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="{{ degree_subject|truncatechars:30 }}"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+{% if occupations %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Mapped occupations</p>
+      <h2 class="t-heading section-head__title">{{ total }} occupation{{ total|pluralize }} linked to this subject</h2>
+    </div>
+
+    <ul class="occupation-mapped-list">
+      {% for occ in occupations %}
+      <li class="occupation-mapped-item">
+        <a href="{% url 'disciplines:occupation_detail' code=occ.code %}" class="occupation-mapped-item__link">
+          <div class="occupation-mapped-item__main">
+            <span class="occupation-mapped-item__code t-eyebrow">{{ occ.code }}</span>
+            <h3 class="occupation-mapped-item__title t-body">{{ occ.title }}</h3>
+          </div>
+          <div class="occupation-mapped-item__reason t-list-copy">{{ occ.reason }}</div>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% else %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">No mappings</p>
+      <h2 class="t-heading section-head__title">This degree subject has no occupation mappings yet</h2>
+    </div>
+    <p class="t-body">Mappings are added as we identify sponsor-register occupations for each subject.</p>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

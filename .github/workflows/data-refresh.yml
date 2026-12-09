@@ -1,0 +1,34 @@
+# Weekly refresh of the gov.uk sponsor register straight into Neon (PRD F1.1).
+# Needs one repository secret: NEON_DIRECT_DATABASE_URL (the direct, unpooled URL).
+# The Companies House match is ch-match.yml: its staging table outgrows Neon's free storage.
+# Scheduled workflows on a free private repo can start late or be skipped; run it by hand if so.
+name: Refresh sponsor register
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"   # Mondays 05:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: sponsor-data   # one writer to Neon at a time, shared with ch-match.yml
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingest-register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # setup-uv publishes no major-only tags after v7
+      - run: uv sync --frozen --no-dev
+      - name: Ingest the register
+        env:
+          APP_ENV: dev   # prod would demand web-only secrets (SMTP, SumUp) this job never uses
+          DATABASE_URL: ${{ secrets.NEON_DIRECT_DATABASE_URL }}
+          DIRECT_DATABASE_URL: ${{ secrets.NEON_DIRECT_DATABASE_URL }}
+        run: |
+          uv run python manage.py migrate --noinput   # a no-op once the web service has deployed
+          uv run python manage.py ingest_register

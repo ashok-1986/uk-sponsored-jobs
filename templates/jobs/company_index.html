@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Sponsor companies · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Browse companies</p>
+      <h1 class="t-display">Companies with sponsor licences <span class="marker">matched to Companies House</span>.</h1>
+      <p class="t-lead hero-lead">Each company shows how many sponsor routes it holds and how well the name matched.</p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Companies"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+<section class="chapter">
+  <div class="container">
+    <form class="search-form" method="get" action="{% url 'jobs:company_index' %}">
+      <div class="search-form__row search-form__row--wide">
+        <label class="search-form__label" for="id_q">Company name</label>
+        <input type="search" class="search-form__input" id="id_q" name="q" value="{{ query }}" placeholder="e.g. Barclays, NHS" aria-label="Company name">
+        <button type="submit" class="pill pill--primary">Search</button>
+        {% if query %}
+        <a href="{% url 'jobs:company_index' %}" class="pill pill--secondary">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Companies</p>
+      <h2 class="t-heading section-head__title">{{ total }} compan{{ total|pluralize:"y,ies" }} with sponsor licences</h2>
+      {% if query %}<p class="section-head__support">Filtered by: &ldquo;{{ query }}&rdquo;</p>{% endif %}
+    </div>
+
+    <ul class="company-list">
+      {% for company in companies %}
+      <li class="company-item">
+        <a href="{% url 'jobs:company_detail' company.company_number %}" class="company-item__link">
+          <div class="company-item__name">{{ company.name }}</div>
+          <div class="company-item__meta">
+            <span class="company-item__number t-eyebrow">{{ company.company_number }}</span>
+            {% if company.post_town %}
+            <span class="company-item__town t-eyebrow">{{ company.post_town }}</span>
+            {% endif %}
+          </div>
+          <div class="company-item__stats">
+            <span class="company-item__count t-index-display">{{ company.match_count }}</span>
+            <span class="company-item__label t-list-copy">sponsor route{{ company.match_count|pluralize }}</span>
+            <span class="company-item__clean t-eyebrow">{{ company.clean_count }} clean</span>
+          </div>
+        </a>
+      </li>
+      {% empty %}
+      <li class="company-item company-item--empty">
+        <p class="t-body">No companies match your search.</p>
+      </li>
+      {% endfor %}
+    </ul>
+
+    {% if total > 100 %}
+    <p class="t-list-copy results-note">Showing first 100 companies. Pagination coming in next iteration.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

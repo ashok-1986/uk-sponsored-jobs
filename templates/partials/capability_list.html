@@ -1,0 +1,15 @@
+{% comment %}The actions and outcomes shown beside documentary media.
+
+Context: items, a list of {"title", "copy"}.
+{% endcomment %}
+<ul class="capability-list">
+  {% for item in items %}
+  <li class="capability-row">
+    <span class="capability-row__mark" aria-hidden="true"></span>
+    <div class="capability-row__body">
+      <h3 class="t-lead capability-row__title">{{ item.title }}</h3>
+      <p class="t-list-copy capability-row__copy">{{ item.copy }}</p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>

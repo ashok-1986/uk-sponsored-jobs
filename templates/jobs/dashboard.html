@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Your dashboard</p>
+      <h1 class="t-display">Track applications, save roles, complete your profile.</h1>
+      <p class="t-lead hero-lead">Everything in one place. Pipeline, saved roles, profile completion.</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Dashboard"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+{% if is_full_time %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Full-time mode</p>
+      <h2 class="t-heading section-head__title">Skilled Worker sponsorship</h2>
+      <p class="section-head__support">You are looking for a salaried role that qualifies for Skilled Worker sponsorship.</p>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Part-time mode</p>
+      <h2 class="t-heading section-head__title">Hourly and part-time work</h2>
+      <p class="section-head__support">You are looking for hourly or part-time work during your studies. Sponsor licence not required.</p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if applications.applied or applications.in_review or applications.decision %}
+<section class="contrast-band" id="applications">
+  <div class="container">
+    <div class="contrast-band__tracks">
+      <div class="contrast-band__track">
+        <p class="eyebrow">Applications pipeline</p>
+        <h2 class="t-heading contrast-band__title">Track every stage.</h2>
+      </div>
+      <div class="contrast-band__track contrast-band__track--end">
+        <p class="t-counterpoint contrast-band__counterpoint">From <span class="marker">Applied</span> to <span class="marker">Decision</span>.</p>
+      </div>
+    </div>
+
+    <div class="contrast-band__cards">
+      <ul class="numbered-cards">
+        <li class="numbered-card">
+          <div class="numbered-card__body">
+            <p class="numbered-card__index t-eyebrow">01</p>
+            <h3 class="numbered-card__title t-card-heading">Applied</h3>
+            <p class="numbered-card__copy t-card-copy">{{ applications.applied|length }} application{{ applications.applied|pluralize }} submitted. Yellow pins mark new activity.</p>
+          </div>
+        </li>
+        <li class="numbered-card">
+          <div class="numbered-card__body">
+            <p class="numbered-card__index t-eyebrow">02</p>
+            <h3 class="numbered-card__title t-card-heading">In review</h3>
+            <p class="numbered-card__copy t-card-copy">{{ applications.in_review|length }} application{{ applications.in_review|pluralize }} under employer review.</p>
+          </div>
+        </li>
+        <li class="numbered-card">
+          <div class="numbered-card__body">
+            <p class="numbered-card__index t-eyebrow">03</p>
+            <h3 class="numbered-card__title t-card-heading">Decision</h3>
+            <p class="numbered-card__copy t-card-copy">{{ applications.decision|length }} decision{{ applications.decision|pluralize }} received.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if saved_roles %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Saved roles</p>
+      <h2 class="t-heading section-head__title">{{ saved_roles|length }} role{{ saved_roles|pluralize }} saved</h2>
+    </div>
+    <ul class="results-list">
+      {% for role in saved_roles %}
+      <li class="result-item">
+        <div class="result-item__main">
+          <h3 class="result-item__name">{{ role.title }}</h3>
+          <div class="result-item__meta">
+            <span class="result-item__route t-eyebrow">{{ role.route }}</span>
+            {% if role.town %}
+            <span class="result-item__town t-eyebrow">{{ role.town }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+<section class="chapter chapter--closing">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Next steps</p>
+      <h2 class="t-heading section-head__title">Find your roles, then check the employers.</h2>
+    </div>
+    <div class="form-actions">
+      <a class="pill pill--primary" href="{% url 'jobs:role_discover' %}">Discover role families</a>
+      <a class="pill pill--secondary" href="{% url 'jobs:cv_pack' %}">Get CV Pack</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

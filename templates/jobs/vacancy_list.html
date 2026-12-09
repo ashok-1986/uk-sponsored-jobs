@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Browse vacancies</p>
+      <h1 class="t-display">Find roles at licensed sponsors.</h1>
+      <p class="t-lead hero-lead">Search and filter live vacancies from employers with valid sponsor licences.</p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+        <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Discover roles</a>
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Vacancies"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+<section class="chapter">
+  <div class="container">
+    <form class="search-form" method="get" action="{% url 'jobs:vacancy_list' %}">
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_q">Keyword</label>
+        <input type="search" class="search-form__input" id="id_q" name="q" value="{{ query }}" placeholder="e.g. Python, London, NHS" aria-label="Search vacancies">
+      </div>
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_location">Location</label>
+        <input type="search" class="search-form__input" id="id_location" name="location" value="{{ selected_location }}" placeholder="e.g. London, Manchester" aria-label="Location">
+      </div>
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_employment_type">Employment type</label>
+        <select class="search-form__select" id="id_employment_type" name="employment_type" aria-label="Employment type">
+          <option value="">All types</option>
+          {% for value, label in employment_types %}
+          <option value="{{ value }}" {% if value == selected_employment_type %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_remote_type">Remote type</label>
+        <select class="search-form__select" id="id_remote_type" name="remote_type" aria-label="Remote type">
+          <option value="">All types</option>
+          {% for value, label in remote_types %}
+          <option value="{{ value }}" {% if value == selected_remote_type %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_source">Source</label>
+        <select class="search-form__select" id="id_source" name="source" aria-label="Source">
+          <option value="">All sources</option>
+          {% for s in sources %}
+          <option value="{{ s }}" {% if s == selected_source %}selected{% endif %}>{{ s|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="search-form__actions">
+        <button type="submit" class="pill pill--primary">Filter</button>
+        {% if query or selected_location or selected_employment_type or selected_remote_type or selected_source %}
+        <a href="{% url 'jobs:vacancy_list' %}" class="pill pill--secondary">Clear filters</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+
+{% if page_obj %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Results</p>
+      <h2 class="t-heading section-head__title">{{ page_obj.paginator.count }} vacanc{{ page_obj.paginator.count|pluralize:"y,ies" }} found</h2>
+      {% if query %}<p class="section-head__support">Search: &ldquo;{{ query }}&rdquo;</p>{% endif %}
+      {% if selected_location %}{% if query %} · {% endif %}Location: {{ selected_location }}{% endif %}
+      {% if selected_employment_type %}{% if query or selected_location %} · {% endif %}Type: {{ selected_employment_type|title }}{% endif %}
+      {% if selected_remote_type %}{% if query or selected_location or selected_employment_type %} · {% endif %}Remote: {{ selected_remote_type|title }}{% endif %}
+      {% if selected_source %}{% if query or selected_location or selected_employment_type or selected_remote_type %} · {% endif %}Source: {{ selected_source|title }}{% endif %}
+    </div>
+
+    <ul class="results-list">
+      {% for vacancy in page_obj %}
+      <li class="result-item">
+        <div class="result-item__main">
+          <h3 class="result-item__name">{{ vacancy.title }}</h3>
+          <div class="result-item__meta">
+            <span class="result-item__route t-eyebrow">{{ vacancy.get_employment_type_display }}</span>
+            {% if vacancy.location %}
+            <span class="result-item__town t-eyebrow">{{ vacancy.location }}</span>
+            {% endif %}
+            {% if vacancy.company_name %}
+            <span class="result-item__company t-body">{{ vacancy.company_name }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="result-item__band">
+          {% if vacancy.salary_min or vacancy.salary_max %}
+          <span class="t-body">
+            {% if vacancy.salary_min %}£{{ vacancy.salary_min|divisibleby:100|floatformat:0 }}{% endif %}
+            {% if vacancy.salary_max %}–£{{ vacancy.salary_max|divisibleby:100|floatformat:0 }}{% endif %}
+            per year
+          </span>
+          {% endif %}
+          <span class="band-badge band-badge--{{ vacancy.remote_type }} t-eyebrow">{{ vacancy.get_remote_type_display }}</span>
+          <a href="{% url 'jobs:vacancy_detail' vacancy.pk %}" class="pill pill--secondary">View</a>
+        </div>
+      </li>
+      {% empty %}
+      <li class="result-item result-item--empty">
+        <p class="t-body">No vacancies match your filters.</p>
+      </li>
+      {% endfor %}
+    </ul>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Pagination">
+      {% if page_obj.has_previous %}
+      <a class="pill pill--secondary" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}{% if selected_employment_type %}&employment_type={{ selected_employment_type }}{% endif %}{% if selected_remote_type %}&remote_type={{ selected_remote_type }}{% endif %}{% if selected_source %}&source={{ selected_source }}{% endif %}">Previous</a>
+      {% endif %}
+      <span class="pagination-info t-eyebrow">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+      <a class="pill pill--secondary" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}{% if selected_employment_type %}&employment_type={{ selected_employment_type }}{% endif %}{% if selected_remote_type %}&remote_type={{ selected_remote_type }}{% endif %}{% if selected_source %}&source={{ selected_source }}{% endif %}">Next</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% else %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">No vacancies yet</p>
+      <h2 class="t-heading section-head__title">No vacancies match your filters yet</h2>
+    </div>
+    <p class="t-body">Try adjusting your filters or check back later.</p>
+    <div class="form-actions">
+      <a class="pill pill--primary" href="{% url 'jobs:vacancy_list' %}">Clear all filters</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,16 @@
+"""URLs for the sponsor search, companies, role discovery and shortlist."""
+from django.urls import path
+
+from jobs import views
+
+app_name = "jobs"
+urlpatterns = [
+    path("", views.job_search, name="search"),
+    path("discover/", views.role_discover, name="role_discover"),
+    path("shortlist/", views.shortlist, name="shortlist"),
+    path("dashboard/", views.dashboard, name="dashboard"),
+    path("cv-pack/", views.cv_pack, name="cv_pack"),
+    path("companies/", views.company_index, name="company_index"),
+    path("companies/<str:company_number>/", views.company_detail, name="company_detail"),
+    path("vacancy/<int:pk>/", views.vacancy_detail, name="vacancy_detail"),
+]

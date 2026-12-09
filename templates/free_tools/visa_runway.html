@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Visa runway calculator · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Free tool</p>
+      <h1 class="t-display">Visa Runway Calculator</h1>
+      <p class="t-lead hero-lead">Calculate how long you can stay and work in the UK based on your visa expiry or graduation date.</p>
+      <form method="get" action="{% url 'free_tools:visa_runway' %}" class="search-form">
+        <div class="search-form__row">
+          <label class="search-form__label" for="id_visa_type">Visa type</label>
+          <select class="search-form__select" id="id_visa_type" name="visa_type" aria-label="Visa type">
+            <option value="graduate" {% if result.visa_type == "graduate" %}selected{% endif %}>Graduate (2 years)</option>
+            <option value="skilled_worker" {% if result.visa_type == "skilled_worker" %}selected{% endif %}>Skilled Worker (up to 5 years)</option>
+            <option value="student" {% if result.visa_type == "student" %}selected{% endif %}>Student (course duration)</option>
+          </select>
+        </div>
+        <div class="search-form__row">
+          <label class="search-form__label" for="id_visa_expiry">Visa expiry date</label>
+          <input type="date" class="search-form__input" id="id_visa_expiry" name="visa_expiry" value="{{ result.visa_expiry|default:'' }}" aria-label="Visa expiry date">
+        </div>
+        <div class="search-form__row">
+          <label class="search-form__label" for="id_graduation_date">Graduation date (for Graduate visa)</label>
+          <input type="date" class="search-form__input" id="id_graduation_date" name="graduation_date" value="{{ result.graduation_date|default:'' }}" aria-label="Graduation date">
+        </div>
+        <div class="search-form__actions">
+          <button type="submit" class="pill pill--primary">Calculate runway</button>
+        </div>
+      </form>
+      <p class="t-list-copy hero-note">This tool provides estimates only. Always verify with official UK government sources.</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Visa Runway"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+{% if result.days_left is not None %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Your runway</p>
+      <h2 class="t-heading section-head__title">{{ result.days_left }} days remaining</h2>
+      <p class="section-head__support">{{ result.months_left }} months (approx.)</p>
+    </div>
+
+    <ul class="sic-list sic-list--inline mt-32">
+      <li class="sic-item sic-item--warning">Days left: {{ result.days_left }}</li>
+      <li class="sic-item">Months left: {{ result.months_left }}</li>
+      {% if result.warning_in_days %}
+      <li class="sic-item sic-item--warning">90-day warning in: {{ result.warning_in_days }} days</li>
+      {% endif %}
+      {% if result.warning_30_in_days %}
+      <li class="sic-item sic-item--warning">30-day warning in: {{ result.warning_30_in_days }} days</li>
+      {% endif %}
+      {% if result.visa_end_date %}
+      <li class="sic-item">Visa ends: {{ result.visa_end_date }}</li>
+      {% endif %}
+    </ul>
+
+    {% if result.advice %}
+    <div class="section-head section-head--center mt-48">
+      <h2 class="t-heading section-head__title">Advice</h2>
+    </div>
+    <p class="t-body text-center max-w-700 mx-auto mt-16">{{ result.advice }}</p>
+    {% endif %}
+
+    {% if result.sponsor_search_url %}
+    <div class="form-actions mt-32">
+      <a class="pill pill--primary" href="{{ result.sponsor_search_url }}">Search sponsors now</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% elif result.error %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Error</p>
+      <h2 class="t-heading section-head__title">{{ result.error }}</h2>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Calculate your visa runway</p>
+      <h2 class="t-heading section-head__title">Enter your visa details above</h2>
+    </div>
+    <p class="t-body">Select your visa type and enter your visa expiry date (or graduation date for Graduate visa) to see how long you can stay and work in the UK.</    </p>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

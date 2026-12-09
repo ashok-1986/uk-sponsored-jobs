@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Find your roles · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Role discovery</p>
+      <h1 class="t-display">Find the roles your degree and skills point to.</h1>
+      <p class="t-lead hero-lead">Enter your degree subject and key skills. We map them to SOC occupation codes used by the Home Office, then show the role families that fit, with plain-English reasoning for each match.</p>
+      <form class="search-form" method="get" action="{% url 'jobs:role_discover' %}">
+        <div class="search-form__row">
+          <label class="search-form__label" for="id_degree">Degree subject</label>
+          <input type="text" class="search-form__input" id="id_degree" name="degree" value="{{ degree }}" placeholder="e.g. Computer Science" aria-label="Degree subject">
+        </div>
+        <div class="search-form__row">
+          <label class="search-form__label" for="id_skills">Key skills (comma-separated)</label>
+          <input type="text" class="search-form__input" id="id_skills" name="skills" value="{{ skills }}" placeholder="e.g. Python, AWS, CAD" aria-label="Key skills">
+        </div>
+        <div class="search-form__actions">
+          <button type="submit" class="pill pill--primary">Discover roles</button>
+          {% if degree or skills %}
+          <a href="{% url 'jobs:role_discover' %}" class="pill pill--secondary">Clear</a>
+          {% endif %}
+          <a href="{% url 'disciplines:index' %}" class="pill pill--secondary">Browse all degrees and skills</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Discover roles"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+{% if role_families %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Your role families</p>
+      <h2 class="t-heading section-head__title">{{ role_families|length }} role famil{{ role_families|pluralize:"y,ies" }} matched</h2>
+      <p class="section-head__support">Each role family shows the SOC code, title, and the reasoning from your degree and skills.</p>
+    </div>
+
+    <ul class="occupation-mapped-list">
+      {% for family in role_families %}
+      <li class="occupation-mapped-item">
+        <a href="{% url 'jobs:shortlist' %}?role_code={{ family.code }}" class="occupation-mapped-item__link">
+          <div class="occupation-mapped-item__main">
+            <span class="occupation-mapped-item__code t-eyebrow">{{ family.code }}</span>
+            <h3 class="occupation-mapped-item__title t-body">{{ family.title }}</h3>
+          </div>
+          <div class="occupation-mapped-item__reason t-list-copy">
+            {% if family.degree_reasons %}
+            <strong>From your degree:</strong>
+            <ul>
+              {% for subject, reason in family.degree_reasons %}
+              <li>{{ subject }} — {{ reason }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+            {% if family.skill_reasons %}
+            <strong>From your skills:</strong>
+            <ul>
+              {% for skill, reason in family.skill_reasons %}
+              <li>{{ skill }} — {{ reason }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+
+    {% if role_families %}
+    <div class="section-head section-head--center mt-48">
+      <p class="eyebrow">Next step</p>
+      <h2 class="t-heading section-head__title">Build your shortlist</h2>
+      <p class="section-head__support">Select one or more role families to see ranked employers near you.</p>
+    </div>
+    <div class="form-actions">
+      <form method="get" action="{% url 'jobs:shortlist' %}">
+        {% for family in role_families %}
+        <input type="hidden" name="role_code" value="{{ family.code }}">
+        {% endfor %}
+        <button type="submit" class="pill pill--primary">Build shortlist for these {{ role_families|length }} role{{ role_families|pluralize }}</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% elif degree or skills %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">No matches</p>
+      <h2 class="t-heading section-head__title">No role families found for those inputs</h2>
+    </div>
+    <p class="t-body">Try a broader degree subject (e.g. "Engineering" instead of "Mechanical Engineering") or add more skills.</p>
+  </div>
+</section>
+{% else %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">How it works</p>
+      <h2 class="t-heading section-head__title">Your degree and skills map to Home Office role codes</h2>
+      <p class="section-head__support">The Home Office uses SOC 2020 occupation codes to define which roles qualify for sponsorship. We link your degree and skills to those codes. The links are our own suggestions, so check each role against the official list before you apply.</p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

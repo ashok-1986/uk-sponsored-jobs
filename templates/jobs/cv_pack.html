@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}CV pack · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">CV Pack</p>
+      <h1 class="t-display">Upload your CV and a job description.</h1>
+      <p class="t-lead hero-lead">We extract your skills, match them against the job description, and give you a match score, missing skills, and a tailored CV draft.</p>
+      {% if coming_soon %}
+      <p class="t-list-copy">CV Pack is not available to buy yet. Your shortlist is unaffected.</p>
+      <div class="hero-actions">
+        <a class="pill pill--primary" href="{% url 'jobs:shortlist' %}">Back to your shortlist</a>
+      </div>
+      {% else %}
+      {% if error %}<p class="t-list-copy" role="alert">{{ error }}</p>{% endif %}
+      <form method="post" action="{% url 'jobs:cv_pack' %}" enctype="multipart/form-data" class="hero-form">
+        {% csrf_token %}
+        <div class="search-form__row">
+          <label class="search-form__label" for="id_cv_file">CV file (PDF, DOCX, TXT)</label>
+          <input type="file" class="search-form__input" id="id_cv_file" name="cv_file" accept=".pdf,.docx,.txt" required aria-label="CV file">
+        </div>
+        <div class="search-form__row">
+          <label class="search-form__label" for="id_job_description">Job description</label>
+          <textarea class="search-form__input" id="id_job_description" name="job_description" rows="6" placeholder="Paste the full job description here..." required aria-label="Job description"></textarea>
+        </div>
+        <div class="hero-actions">
+          <button type="submit" class="pill pill--primary">Analyze & generate</button>
+        </div>
+      </form>
+      {% endif %}
+      <p class="t-list-copy hero-note">Your CV is processed in-memory and never stored. The tailored draft is for your review only — we never submit on your behalf.</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="CV Pack"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ story.title }} · UK Sponsorship Portal{% endblock %}
+{% block content %}
+
+<section class="chapter" id="top">
+  <div class="container">
+    <div class="section-head section-head--center">
+      {% if story.meta %}
+      <p class="section-head__meta t-eyebrow">{{ story.meta }}</p>
+      {% endif %}
+      <h1 class="t-heading section-head__title">{{ story.title }}</h1>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <article class="story-detail">
+      {% if story.copy %}
+      <p class="t-lead">{{ story.copy }}</p>
+      {% endif %}
+      <div class="story-detail__body">
+        {% for paragraph in story.body %}<p class="t-body">{{ paragraph }}</p>{% endfor %}
+        <hr class="mechanism__rule">
+        <p class="t-list-copy"><a href="/stories/" class="pill pill--secondary">Back to all notes</a></p>
+      </div>
+    </article>
+  </div>
+</section>
+
+{% endblock %}

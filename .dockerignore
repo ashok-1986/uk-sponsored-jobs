@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+.env
+.env.*
+!.env.example
+founder
+*.md
+var
+reports
+staticfiles
+node_modules
+**/__pycache__

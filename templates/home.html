@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+{# 1. Promise. The centred opening, then the actions. #}
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">From the gov.uk sponsor register</p>
+      <h1 class="t-display">Know which employers hold a sponsor licence <span class="marker">before you apply</span>.</h1>
+      <p class="t-lead hero-lead">Every row of the gov.uk register, matched to a Companies House record, so you can see how solid an entry is.</p>
+      <div class="hero-actions">
+        {% if user.is_authenticated %}
+        <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>
+        {% else %}
+        <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+        {% endif %}
+        <a class="pill pill--secondary" href="#method">See how it works</a>
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
+  </div>
+</section>
+
+{# 2. The media reveal. The wordmark, drawn live, edge to edge. #}
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="UK Sponsorship Portal"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+{# 3. Stakes. The thesis on the left, its consequence on the right, then the numbered cards. #}
+<section class="contrast-band" id="stakes">
+  <div class="container">
+    <div class="contrast-band__tracks">
+      <div class="contrast-band__track">
+        <p class="eyebrow">The stakes</p>
+        <h2 class="t-heading contrast-band__title">The register says who can sponsor. It does not say who is hiring.</h2>
+      </div>
+      <div class="contrast-band__track contrast-band__track--end">
+        <p class="t-counterpoint contrast-band__counterpoint">It is a list of licences, <span class="marker">not a list of jobs</span>.</p>
+      </div>
+    </div>
+    {% if stakes_cards %}
+    <div class="contrast-band__cards">
+      {% include "partials/numbered_cards.html" with items=stakes_cards %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{# 4. Capability. What the reader can check, beside the real figure. #}
+<section class="chapter" id="check">
+  <div class="container">
+    <div class="split-chapter">
+      <div class="split-chapter__rail">
+        <p class="eyebrow">What you can check</p>
+        <h2 class="t-heading split-chapter__title">Read the licence, then read the match.</h2>
+        <p class="t-body split-chapter__support">Every entry carries what the register says and how well we could match the name. A doubtful match reads as doubtful.</p>
+        {% include "partials/capability_list.html" with items=capability_items %}
+      </div>
+      <div class="split-chapter__media">
+        {% if bands %}
+        {% include "partials/match_figure.html" with bands=bands total_label=band_total_label total_copy=band_total_copy %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# 5. The thesis, stated once, plainly. #}
+<section class="statement-band">
+  <div class="container">
+    <p class="t-statement">A licence proves a licence. <span class="marker">It is not a job offer</span>.</p>
+  </div>
+</section>
+
+{# 6. Mechanism. The narrow rail and the exploded plate. #}
+<section class="chapter" id="method">
+  <div class="container">
+    <div class="mechanism">
+      <div class="mechanism__rail">
+        <p class="eyebrow">How the match works</p>
+        <h2 class="t-heading mechanism__title">Four stages, one dated index.</h2>
+        <p class="t-body mechanism__body">We download the register, normalise the names, match them against Companies House, then publish every row with its band. Each run is recorded, so every figure on this page has a date.</p>
+        <hr class="mechanism__rule">
+        <p class="mechanism__label t-eyebrow">Reproducible</p>
+        <p class="t-list-copy mechanism__note">The same commands produce these figures each month. Nothing here is estimated.</p>
+      </div>
+      <div class="mechanism__plate">
+        {% include "partials/mechanism_plate.html" %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# 7. Dated proof, then the utility footer. #}
+<section class="chapter chapter--closing" id="proof">
+  <div class="container">
+    {% include "partials/section_head.html" with eyebrow="Dated evidence" title="What we can show today" support=legal.not_complete align="center" %}
+    {% if proof_items %}
+    <div class="proof-ledger-wrap">
+      {% include "partials/proof_ledger.html" with items=proof_items %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

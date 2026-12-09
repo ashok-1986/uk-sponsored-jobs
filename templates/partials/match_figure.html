@@ -1,0 +1,25 @@
+{% comment %}The real figure behind the capability split: how well the names matched.
+
+Context: bands, a list of {"key", "label", "count", "count_label",
+"share", "share_label"}; total_label and total_copy describe the whole.
+{% endcomment %}
+<figure class="band-figure">
+  <figcaption class="band-figure__caption">
+    <span class="eyebrow">How well the names matched</span>
+    <span class="band-figure__total">{{ total_label }} {{ total_copy }}</span>
+  </figcaption>
+  <ul class="band-list">
+    {% for band in bands %}
+    <li class="band-row">
+      <span class="band-row__mark" aria-hidden="true"></span>
+      <div class="band-row__body">
+        <p class="band-row__label t-eyebrow">{{ band.label }}</p>
+        <p class="band-row__share t-list-copy">{{ band.share_label }} of the organisations we found</p>
+      </div>
+      <p class="band-row__count t-index-display">{{ band.count_label }}</p>
+      <meter class="band-row__meter" min="0" max="100" value="{{ band.share }}"
+             aria-label="{{ band.label }}: {{ band.share_label }} of the organisations we found"></meter>
+    </li>
+    {% endfor %}
+  </ul>
+</figure>

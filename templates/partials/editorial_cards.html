@@ -1,0 +1,14 @@
+{% comment %}A row of editorial cards.
+
+Context: items, a list of editorial card dicts (see editorial_card.html), and
+index_card (optional), a dict of {"url", "eyebrow", "title", "action"}.
+The collection card takes the final column when the row leads to a wider library.
+{% endcomment %}
+<ul class="editorial-cards">
+  {% for item in items %}
+  <li>{% include "partials/editorial_card.html" with item=item %}</li>
+  {% endfor %}
+  {% if index_card %}
+  <li>{% include "partials/index_card.html" with card=index_card %}</li>
+  {% endif %}
+</ul>

@@ -1,0 +1,39 @@
+{% with here=request.resolver_match.view_name %}{# view_name keeps the namespace ("jobs:search"); url_name drops it #}
+{% if variant == "masthead" or variant == "sections" %}
+  {# The wordmark links home. "Sponsors" is the register search: a list of licences, not jobs. Keep labels short so the row does not wrap. #}
+  <a class="masthead-link" href="{% url 'jobs:role_discover' %}"{% if here == 'jobs:role_discover' %} aria-current="page"{% endif %}>Your roles</a>
+  <a class="masthead-link" href="{% url 'jobs:search' %}"{% if here == 'jobs:search' %} aria-current="page"{% endif %}>Sponsors</a>
+  {# Companies is reached from Sponsors, Disciplines from Your roles. #}
+  <a class="masthead-link" href="{% url 'stories:index' %}"{% if here == 'stories:index' %} aria-current="page"{% endif %}>Guides</a>
+  {% if variant == "masthead" and not user.is_authenticated %}{# the sheet has its own Log in pill #}
+  <a class="masthead-link" href="{% url 'login' %}"{% if here == 'login' %} aria-current="page"{% endif %}>Log in</a>
+  {% endif %}
+{% elif variant == "footer" %}
+  <a class="footer-link" href="{% url 'jobs:search' %}">Sponsors</a>
+  <a class="footer-link" href="{% url 'free_tools:register_plain' %}">Register in plain English</a>
+  <a class="footer-link" href="{% url 'free_tools:visa_runway' %}">Visa runway calculator</a>
+  <a class="footer-link" href="{% url 'legal:privacy' %}">Privacy Policy</a>
+  <a class="footer-link" href="{% url 'legal:terms' %}">Terms of Service</a>
+  {% if user.is_authenticated %}
+  <a class="footer-link" href="{% url 'account' %}">Account</a>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button class="footer-link" type="submit">Log out</button>
+  </form>
+  {% else %}
+  <a class="footer-link" href="{% url 'login' %}">Log in</a>
+  {% endif %}
+{% else %}
+  {# Sheet: ink primary first, pale gray secondary second. #}
+  {% if user.is_authenticated %}
+  <a class="pill pill--primary" href="{% url 'account' %}">Account</a>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button class="pill pill--secondary" type="submit">Log out</button>
+  </form>
+  {% else %}
+  <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+  <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
+  {% endif %}
+{% endif %}
+{% endwith %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Your CV match · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">CV Pack result</p>
+      <h1 class="t-display">Match score: <span class="marker">{{ match_score }}%</span></h1>
+      <p class="t-lead hero-lead">Your CV matches the job description at {{ match_score }}%. Here are the missing skills and a tailored draft.</p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'jobs:cv_pack' %}">Analyze another</a>
+        <a class="pill pill--secondary" href="{% url 'jobs:dashboard' %}">Back to dashboard</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Match {{ match_score }}%"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Skills gap</p>
+      <h2 class="t-heading section-head__title">Missing skills</h2>
+    </div>
+
+    {% if missing_skills %}
+    <ul class="sic-list sic-list--inline">
+      {% for skill in missing_skills %}
+      <li class="sic-item sic-item--warning">{{ skill }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="t-body">No missing skills detected. Your CV covers all requirements.</p>
+    {% endif %}
+
+    <div class="section-head mt-48">
+      <p class="eyebrow">Matched skills</p>
+      <h2 class="t-heading section-head__title">{{ matched_skills|length }} skill{{ matched_skills|pluralize }} matched</h2>
+    </div>
+
+    {% if matched_skills %}
+    <ul class="sic-list sic-list--inline">
+      {% for skill in matched_skills %}
+      <li class="sic-item">{{ skill }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Tailored CV draft</p>
+      <h2 class="t-heading section-head__title">Review and edit</h2>
+      <p class="section-head__support">This draft highlights the matched skills and addresses the gaps. Review and edit before sending.</p>
+    </div>
+
+    <div class="media-inset media-inset--card">
+      <pre class="t-body pre-block">{{ tailored_cv_draft }}</pre>
+    </div>
+
+    <div class="section-head mt-48">
+      <p class="eyebrow">Original job description</p>
+      <h2 class="t-heading section-head__title">Reference</h2>
+    </div>
+
+    <div class="media-inset media-inset--card-alt">
+      <pre class="t-body pre-block pre-block--muted">{{ job_description }}</pre>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

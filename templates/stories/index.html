@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Stories · UK Sponsorship Portal{% endblock %}
+{% block content %}
+
+<section class="chapter" id="top">
+  <div class="container">
+    {% include "partials/section_head.html" with eyebrow="Notes" title="What we have written" support="Technical notes, matching explainers and the practical consequences of the data." align="center" h1=True %}
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    {% include "partials/editorial_cards.html" with items=stories %}
+  </div>
+</section>
+
+{% endblock %}

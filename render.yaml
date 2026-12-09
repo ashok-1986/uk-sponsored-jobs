@@ -1,0 +1,37 @@
+# Render Blueprint: one free web service. Neon hosts the database and GitHub Actions run the
+# data jobs, so nothing here depends on a desktop Docker install.
+# Secrets are marked sync: false; Render asks for them on first deploy. Never put values in this file.
+services:
+  - type: web
+    name: uk-sponsorship-portal
+    runtime: docker
+    plan: free            # sleeps after 15 min idle; the first request after that is slow
+    region: frankfurt     # nearest Render region to London (Neon: use aws-eu-west-2)
+    healthCheckPath: /api/health/
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: BEHIND_TLS_PROXY
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: jobs.alchemetryx.com
+      - key: DATABASE_URL          # Neon pooled URL
+        sync: false
+      - key: DIRECT_DATABASE_URL   # Neon direct URL
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: SUMUP_API_KEY
+        sync: false
+      - key: SUMUP_MERCHANT_CODE
+        sync: false

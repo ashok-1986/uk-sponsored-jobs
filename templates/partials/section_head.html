@@ -1,0 +1,9 @@
+{% comment %}The head that opens a chapter.
+
+Context: eyebrow (optional), title, support (optional), align ("left" or "center"), h1 (optional, true on a page's only heading).
+{% endcomment %}
+<div class="section-head section-head--{{ align|default:'left' }}">
+  {% if eyebrow %}{% include "partials/eyebrow.html" with label=eyebrow %}{% endif %}
+  {% if title %}<{% if h1 %}h1{% else %}h2{% endif %} class="t-heading section-head__title">{{ title }}</{% if h1 %}h1{% else %}h2{% endif %}>{% endif %}
+  {% if support %}<p class="t-body section-head__support">{{ support }}</p>{% endif %}
+</div>

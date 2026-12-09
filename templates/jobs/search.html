@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Find sponsors · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Search the sponsor register</p>
+      <h1 class="t-display">Find employers who can sponsor <span class="marker">your role</span>.</h1>
+      <p class="t-lead hero-lead">Search by name, route, match quality, or location. Every result shows how well we matched the sponsor to a live Companies House record.</p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'jobs:company_index' %}">Browse all companies</a>
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Search sponsors"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+<section class="chapter">
+  <div class="container">
+    <form class="search-form" method="get" action="{% url 'jobs:search' %}">
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_q">Name or keyword</label>
+        <input type="search" class="search-form__input" id="id_q" name="q" value="{{ query }}" placeholder="e.g. Google, NHS, Manchester" aria-label="Sponsor name or keyword">
+      </div>
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_route">Immigration route</label>
+        <select class="search-form__select" id="id_route" name="route" aria-label="Immigration route">
+          <option value="">All routes</option>
+          {% for r in routes %}
+          <option value="{{ r }}" {% if r == selected_route %}selected{% endif %}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_band">Match quality</label>
+        <select class="search-form__select" id="id_band" name="band" aria-label="Match quality">
+          <option value="">All</option>
+          {% for value, label in bands %}
+          <option value="{{ value }}" {% if value == selected_band %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_town">Town / City</label>
+        <select class="search-form__select" id="id_town" name="town" aria-label="Town or city">
+          <option value="">All locations</option>
+          {% for t in towns %}
+          <option value="{{ t }}" {% if t == selected_town %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="search-form__actions">
+        <button type="submit" class="pill pill--primary">Search</button>
+        {% if query or selected_route or selected_band or selected_town %}
+        <a href="{% url 'jobs:search' %}" class="pill pill--secondary">Clear filters</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+
+{% if total > 0 or query or selected_route or selected_band or selected_town %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Results</p>
+      <h2 class="t-heading section-head__title">{{ total }} sponsor{{ total|pluralize }} found</h2>
+      {% if query %}<p class="section-head__support">Search: &ldquo;{{ query }}&rdquo;{% endif %}
+      {% if selected_route %}{% if query %} · {% endif %}Route: {{ selected_route }}{% endif %}
+      {% if selected_band %}{% if query or selected_route %} · {% endif %}Band: {{ selected_band|title }}{% endif %}
+      {% if selected_town %}{% if query or selected_route or selected_band %} · {% endif %}Town: {{ selected_town }}{% endif %}
+    </div>
+
+    <ul class="results-list">
+      {% for sponsor in results %}
+      <li class="result-item">
+        <div class="result-item__main">
+          <h3 class="result-item__name">{{ sponsor.organisation_name }}</h3>
+          <div class="result-item__meta">
+            <span class="result-item__route t-eyebrow">{{ sponsor.route }}</span>
+            {% if sponsor.town %}
+            <span class="result-item__town t-eyebrow">{{ sponsor.town }}</span>
+            {% endif %}
+            {% if sponsor.county %}
+            <span class="result-item__county t-eyebrow">{{ sponsor.county }}</span>
+            {% endif %}
+          </div>
+        </div>
+        {% with match=sponsor.ch_match %}
+        {% if match %}
+        <div class="result-item__band">
+          <span class="band-badge band-badge--{{ match.band }} t-eyebrow">{{ match.band|title }}</span>
+          {% if match.company_number %}
+          <a href="{% url 'jobs:company_detail' match.company_number %}" class="result-item__company t-body">
+            {{ match.company_name }}
+          </a>
+          {% else %}
+          <span class="result-item__company t-body">No Companies House match</span>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="result-item__band">
+          <span class="band-badge band-badge--unmatched t-eyebrow">Unmatched</span>
+          <span class="result-item__company t-body">No Companies House match</span>
+        </div>
+        {% endif %}
+        {% endwith %}
+      </li>
+      {% empty %}
+      <li class="result-item result-item--empty">
+        <p class="t-body">No sponsors match your filters.</p>
+      </li>
+      {% endfor %}
+    </ul>
+
+    {% if total > 50 %}
+    <p class="t-list-copy results-note">Showing first 50 results. Pagination coming in next iteration.</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

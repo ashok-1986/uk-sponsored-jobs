@@ -1,0 +1,219 @@
+import json
+import re
+from pathlib import Path
+from unittest import mock
+
+from django.conf import settings
+from django.core import mail, signing
+from django.test import Client, SimpleTestCase, TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from accounts.emails import VERIFY_SALT
+from accounts.models import AuditLog, Profile, User
+from accounts.security import private_hash
+
+PASSWORD = "plum-orbit-ladder-42"  # fake; every address below is @example.test
+FIXED_TIME = 1_800_000_000.0  # pins the rate-limit window so a test never straddles two windows
+
+
+def make_user(email="student1@example.test", mode=Profile.Mode.FULL_TIME, verified=True):
+    user = User.objects.create_user(email, PASSWORD)
+    if verified:
+        user.email_verified_at = timezone.now()
+        user.save(update_fields=["email_verified_at"])
+    Profile.objects.create(user=user, mode=mode)
+    return user
+
+
+def link_in(message):
+    return re.search(r"https?://\S+", message.body).group(0)
+
+
+class RegisterTests(TestCase):
+    def register(self, email="student1@example.test", password=PASSWORD, mode="full_time"):
+        return self.client.post(reverse("register"), {"mode": mode, "email": email, "password": password})
+
+    def test_register_creates_unverified_user_and_sends_link(self):
+        response = self.register(email="Student1@Example.test")
+        self.assertRedirects(response, reverse("check_email"))
+        user = User.objects.get()
+        self.assertEqual(user.email, "student1@example.test")
+        self.assertIsNone(user.email_verified_at)
+        self.assertEqual(user.profile.mode, Profile.Mode.FULL_TIME)
+        self.assertEqual(len(mail.outbox), 1)
+        token = link_in(mail.outbox[0]).rstrip("/").rsplit("/", 1)[-1]
+        self.assertNotIn("student1", str(signing.loads(token, salt=VERIFY_SALT)))  # no address in the URL
+
+    def test_password_is_hashed_with_argon2id(self):
+        self.register()
+        self.assertTrue(User.objects.get().password.startswith("argon2$argon2id$"))
+
+    def test_part_time_goes_to_waitlist(self):
+        response = self.register(mode="part_time")
+        self.assertRedirects(response, reverse("waitlist"))
+        self.assertEqual(User.objects.get().profile.mode, Profile.Mode.PART_TIME)
+
+    def test_existing_email_gets_the_same_response(self):
+        make_user()
+        new = self.register(email="student2@example.test")
+        taken = self.register(email="student1@example.test")
+        self.assertEqual((new.status_code, new["Location"]), (taken.status_code, taken["Location"]))
+        self.assertEqual(User.objects.count(), 2)
+        self.assertEqual(mail.outbox[-1].subject, "You already have an account")
+
+    def test_weak_password_is_rejected(self):
+        response = self.register(password="password1234")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors["password"])
+        self.assertFalse(User.objects.exists())
+
+
+class VerifyEmailTests(TestCase):
+    def setUp(self):
+        self.user = make_user(verified=False)
+        self.token = signing.dumps({"user": self.user.pk, "email": private_hash(self.user.email)}, salt=VERIFY_SALT)
+
+    def test_link_confirms_email(self):
+        response = self.client.get(reverse("verify_email", args=[self.token]))
+        self.assertContains(response, "Email confirmed")
+        self.user.refresh_from_db()
+        self.assertIsNotNone(self.user.email_verified_at)
+
+    def test_expired_link_is_refused(self):
+        with mock.patch("accounts.views.VERIFY_MAX_AGE", -1):
+            response = self.client.get(reverse("verify_email", args=[self.token]))
+        self.assertEqual(response.status_code, 400)
+        self.user.refresh_from_db()
+        self.assertIsNone(self.user.email_verified_at)
+
+    def test_tampered_link_is_refused(self):
+        response = self.client.get(reverse("verify_email", args=[self.token + "x"]))
+        self.assertEqual(response.status_code, 400)
+
+
+class LoginTests(TestCase):
+    def setUp(self):
+        self.user = make_user()
+        patcher = mock.patch("accounts.security.time.time", return_value=FIXED_TIME)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def login(self, email="student1@example.test", password=PASSWORD, client=None):
+        return (client or self.client).post(reverse("login"), {"username": email, "password": password})
+
+    def test_unknown_email_and_wrong_password_get_the_same_error(self):
+        unknown = self.login(email="nobody@example.test")
+        wrong = self.login(password="not-the-password-99")
+        self.assertContains(unknown, "That email and password do not match an account.")
+        self.assertEqual(unknown.status_code, wrong.status_code)
+        self.assertEqual(unknown.context["form"].errors, wrong.context["form"].errors)
+
+    def test_login_rotates_the_session(self):
+        before = self.client.session.session_key
+        response = self.login()
+        self.assertRedirects(response, reverse("account"))
+        self.assertNotEqual(self.client.cookies[settings.SESSION_COOKIE_NAME].value, before)
+
+    def test_email_is_case_insensitive(self):
+        self.assertRedirects(self.login(email="STUDENT1@example.TEST"), reverse("account"))
+
+    def test_unverified_user_is_stopped_and_sent_a_new_link(self):
+        make_user(email="student2@example.test", verified=False)
+        response = self.login(email="student2@example.test")
+        self.assertContains(response, "Confirm your email address first")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertIn("/verify/", mail.outbox[-1].body)
+
+    def test_sixth_attempt_for_one_email_is_blocked(self):
+        for _ in range(5):
+            self.assertEqual(self.login(password="not-the-password-99").status_code, 200)
+        self.assertEqual(self.login().status_code, 429)  # blocked even with the right password
+
+    def test_logout_needs_post(self):
+        self.login()
+        self.assertEqual(self.client.get(reverse("logout")).status_code, 405)
+        self.assertRedirects(self.client.post(reverse("logout")), reverse("home"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_post_without_csrf_token_is_refused(self):
+        self.assertEqual(self.login(client=Client(enforce_csrf_checks=True)).status_code, 403)
+
+
+class PasswordResetTests(TestCase):
+    def test_reset_link_sets_a_new_password_once(self):
+        user = make_user()
+        response = self.client.post(reverse("password_reset"), {"email": "student1@example.test"})
+        self.assertRedirects(response, reverse("password_reset_done"))
+        link = link_in(mail.outbox[0])
+        form_page = self.client.get(link, follow=True)  # Django swaps the token for a session marker
+        new_password = "quiet-river-candle-77"
+        response = self.client.post(
+            form_page.redirect_chain[-1][0], {"new_password1": new_password, "new_password2": new_password}
+        )
+        self.assertRedirects(response, reverse("password_reset_complete"))
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(new_password))
+        self.assertContains(self.client.get(link), "expired or has already been used")
+
+    def test_unknown_email_gets_the_same_response(self):
+        response = self.client.post(reverse("password_reset"), {"email": "nobody@example.test"})
+        self.assertRedirects(response, reverse("password_reset_done"))
+        self.assertEqual(len(mail.outbox), 0)
+
+
+class AccessTests(TestCase):
+    def test_private_page_redirects_to_login(self):
+        response = self.client.get(reverse("account"))
+        self.assertRedirects(response, f"{reverse('login')}?next={reverse('account')}")
+
+    def test_account_page_shows_only_the_signed_in_user(self):
+        make_user("student1@example.test")
+        make_user("student2@example.test")
+        self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
+        response = self.client.get(reverse("account"))
+        self.assertContains(response, "student1@example.test")
+        self.assertNotContains(response, "student2@example.test")
+
+    def test_account_page_leads_to_role_discovery(self):
+        make_user()
+        self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
+        response = self.client.get(reverse("account"))
+        self.assertContains(response, f'<a class="pill pill--primary" href="{reverse("jobs:role_discover")}">Find your roles</a>')
+        self.assertNotContains(response, "being built")
+
+    def test_part_time_account_goes_to_waitlist(self):
+        make_user(mode=Profile.Mode.PART_TIME)
+        self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
+        self.assertRedirects(self.client.get(reverse("account")), reverse("waitlist"))
+
+
+class AuditTests(TestCase):
+    def test_audit_rows_hold_no_email_or_password(self):
+        self.client.post(reverse("register"), {"mode": "full_time", "email": "student1@example.test", "password": PASSWORD})
+        User.objects.update(email_verified_at=timezone.now())
+        self.client.post(reverse("login"), {"username": "student1@example.test", "password": "not-the-password-99"})
+        self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
+        rows = list(AuditLog.objects.values_list("event", "detail"))
+        self.assertLessEqual({"register", "login_failed", "login"}, {event for event, _ in rows})
+        for _, detail in rows:
+            text = json.dumps(detail)
+            self.assertNotIn("@", text)
+            self.assertNotIn(PASSWORD, text)
+
+
+class CopyTests(SimpleTestCase):
+    BANNED = ("will sponsor", "guarantee", "psychometric", "complete list")
+
+    def test_user_facing_copy_never_promises_sponsorship(self):
+        base = Path(settings.BASE_DIR)
+        files = [
+            *base.glob("templates/**/*.*"),
+            *base.glob("content/**/*.*"),
+            *(path for name in ("views", "forms", "emails", "models") for path in base.glob(f"*/{name}.py")),
+        ]
+        self.assertTrue(files)
+        for path in files:
+            text = path.read_text(encoding="utf-8").lower()
+            for phrase in self.BANNED:
+                self.assertNotIn(phrase, text, f"{phrase!r} in {path.relative_to(base)}")

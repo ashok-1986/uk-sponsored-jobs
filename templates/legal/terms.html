@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Terms of Service · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Legal</p>
+      <h1 class="t-display">Terms of Service</h1>
+      <p class="t-lead hero-lead">The rules for using the UK Sponsorship Portal. Please read them carefully.</p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'legal:privacy' %}">Privacy Policy</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Terms"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Last updated</p>
+      <h2 class="t-heading section-head__title">2026-12-05</h2>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="legal-content">
+      
+      <h2>1. Agreement</h2>
+      <p>By accessing or using the UK Sponsorship Portal ("the Portal", "the Service"), you agree to these Terms. If you do not agree, do not use the Service.</p>
+
+      <h2>2. What the Portal does</h2>
+      <p>The Portal matches the Home Office's public <strong>Register of Licensed Sponsors</strong> against <strong>Companies House</strong> records. It shows you how well each sponsor's name matches a live company, so you can assess the reliability of a sponsor entry before you apply.</p>
+      <p><strong>The Portal is not a job board.</strong> It does not list vacancies, promise sponsorship, or connect you with employers.</p>
+
+      <h2>3. What the Portal does <strong>not</strong> do</h2>
+      <ul>
+        <li>It does not promise that a sponsor will hire you or offer sponsorship</li>
+        <li>It does not verify that a sponsor is actively recruiting</li>
+        <li>It does not provide immigration advice</li>
+        <li>It does not warrant the accuracy of the source data (see §5)</li>
+      </ul>
+
+      <h2>4. Licence ≠ Job offer</h2>
+      <p>A sponsor licence proves only that an organisation is <em>authorised</em> to sponsor workers under UK immigration rules. It does not mean the organisation is hiring, will offer you sponsorship, or has any vacancies. Always verify independently before applying.</p>
+
+      <h2>5. Data sources and accuracy</h2>
+      <p>The Portal uses two public datasets:</p>
+      <ul>
+        <li><strong>Register of Licensed Sponsors</strong> — published by the Home Office on gov.uk</li>
+        <li><strong>Companies House</strong> — the UK registrar of companies</li>
+      </ul>
+      <p>We match these monthly. Matches are scored as <strong>Clean</strong>, <strong>Questionable</strong>, or <strong>Unmatched</strong>. Scores are probabilistic, not definitive. Errors in source data, name changes, or corporate restructuring can affect results.</p>
+
+      <h2>6. Your account</h2>
+      <ul>
+        <li>You must provide a valid email address and choose a strong password (min 12 characters)</li>
+        <li>You are responsible for keeping your credentials secure</li>
+        <li>One account per person; do not share credentials</li>
+        <li>We may suspend accounts that violate these Terms</li>
+      </ul>
+
+      <h2>7. Acceptable use</h2>
+      <p>You agree not to:</p>
+      <ul>
+        <li>Scrape, crawl, or bulk-download data from the Portal</li>
+        <li>Attempt to reverse-engineer our matching algorithm</li>
+        <li>Use the Portal for commercial recruitment without permission</li>
+        <li>Impersonate another user or organisation</li>
+        <li>Interfere with the Portal's security or availability</li>
+      </ul>
+
+      <h2>8. Intellectual property</h2>
+      <p>The Portal's code, design, and matching methodology are the property of Alchemetryx Consulting. The source data (sponsor register, Companies House) remains Crown Copyright / Companies House Copyright. You may use the Portal for personal, non-commercial research only.</p>
+
+      <h2>9. Disclaimer of warranties</h2>
+      <p>The Portal is provided "as is" and "as available" without warranties of any kind, express or implied, including but not limited to:</p>
+      <ul>
+        <li>Accuracy, completeness, or timeliness of data</li>
+        <li>Merchantability or fitness for a particular purpose</li>
+        <li>Uninterrupted or error-free availability</li>
+      </ul>
+
+      <h2>10. Limitation of liability</h2>
+      <p>To the maximum extent permitted by law, Alchemetryx Consulting shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of profits, data, or opportunities arising from your use of the Portal.</p>
+
+      <h2>11. Indemnification</h2>
+      <p>You agree to indemnify and hold harmless Alchemetryx Consulting from any claims, damages, or expenses arising from your violation of these Terms or misuse of the Portal.</p>
+
+      <h2>12. Termination</h2>
+      <p>We may suspend or terminate your account at any time for breach of these Terms. You may delete your account at any time from the account page.</p>
+
+      <h2>13. Changes to these Terms</h2>
+      <p>We may update these Terms at any time. Material changes will be notified by email and by updating the "Last updated" date. Continued use constitutes acceptance.</p>
+
+      <h2>14. Governing law</h2>
+      <p>These Terms are governed by the laws of England and Wales. Disputes shall be resolved in the courts of England and Wales.</p>
+
+      <h2>15. Contact</h2>
+      <p>Alchemetryx Consulting<br>
+      Email: <a href="mailto:legal@alchemetryx.com">legal@alchemetryx.com</a></p>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

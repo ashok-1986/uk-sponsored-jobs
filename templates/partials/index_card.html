@@ -1,0 +1,9 @@
+{% comment %}The collection index card: the shortcut from a few stories to the whole library.
+
+Context: card, a dict of {"url", "eyebrow", "title", "action" (optional)}.
+{% endcomment %}
+<a class="index-card" href="{{ card.url }}">
+  <p class="index-card__eyebrow t-eyebrow">{{ card.eyebrow }}</p>
+  <h3 class="t-index-display index-card__title">{{ card.title }}</h3>
+  <span class="index-card__action t-action">{{ card.action|default:"Open the collection" }} <span aria-hidden="true">&#8594;</span></span>
+</a>

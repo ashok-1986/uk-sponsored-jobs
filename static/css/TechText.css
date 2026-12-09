@@ -1,0 +1,48 @@
+/* TechText: a canvas wordmark used as the full-bleed hero. */
+
+.tech-text {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.tech-text-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Full-bleed hero variant. dvh follows the mobile browser chrome; vh is the fallback. */
+.tech-text-hero {
+  position: relative;
+  width: 100%;
+  height: 60vh;
+  height: 60dvh;
+  min-height: 360px;
+  max-height: 520px;
+  overflow: clip;
+  background-color: var(--color-canvas);
+}
+
+.tech-text-hero .tech-text-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Below the wide composition the panel is shorter, so the headline enters the first screen. */
+@media (max-width: 991px) {
+  .tech-text-hero { max-height: 420px; }
+}
+
+/* Reduced motion: a shorter, still panel. */
+@media (prefers-reduced-motion: reduce) {
+  .tech-text-hero {
+    height: 40vh;
+    height: 40dvh;
+    min-height: 280px;
+    max-height: 400px;
+  }
+}

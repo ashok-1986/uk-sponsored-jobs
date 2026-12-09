@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ occupation.title }} · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Occupation</p>
+      <h1 class="t-display">{{ occupation.code }} · {{ occupation.title }}</h1>
+      <p class="t-lead hero-lead">SOC 2020 occupation code. These are the degree subjects and skills we link to it, with a reason for each.</p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'disciplines:index' %}">All disciplines</a>
+        <a class="pill pill--secondary" href="{% url 'jobs:search' %}?route=Skilled Worker">Search sponsors</a>
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="{{ occupation.title|truncatechars:30 }}"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+{% if degree_maps %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Degree subjects</p>
+      <h2 class="t-heading section-head__title">{{ degree_maps|length }} subject{{ degree_maps|pluralize }} mapped to this occupation</h2>
+    </div>
+
+    <ul class="mapping-list">
+      {% for dm in degree_maps %}
+      <li class="mapping-item">
+        <a href="{% url 'disciplines:degree_detail' slug=dm.degree_subject|slugify %}" class="mapping-item__link">
+          <div class="mapping-item__main">
+            <span class="mapping-item__name t-body">{{ dm.degree_subject }}</span>
+          </div>
+          <div class="mapping-item__reason t-list-copy">{{ dm.reason }}</div>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if skill_maps %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Skills</p>
+      <h2 class="t-heading section-head__title">{{ skill_maps|length }} skill{{ skill_maps|pluralize }} mapped to this occupation</h2>
+    </div>
+
+    <ul class="mapping-list">
+      {% for sm in skill_maps %}
+      <li class="mapping-item">
+        <a href="{% url 'disciplines:skill_detail' slug=sm.skill|slugify %}" class="mapping-item__link">
+          <div class="mapping-item__main">
+            <span class="mapping-item__name t-body">{{ sm.skill }}</span>
+          </div>
+          <div class="mapping-item__reason t-list-copy">{{ sm.reason }}</div>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if not degree_maps and not skill_maps %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">No mappings yet</p>
+      <h2 class="t-heading section-head__title">This occupation has no degree or skill mappings</h2>
+    </div>
+    <p class="t-body">Mappings are added as we identify the degree subjects and skills relevant to each sponsor-register occupation.</p>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{% if company %}{{ company.name }}{% else %}Company not found{% endif %} · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+{% if company %}
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Company profile</p>
+      <h1 class="t-display">{{ company.name }} <span class="marker">{{ company.company_number }}</span></h1>
+      <p class="t-lead hero-lead">
+        {% if company.company_status %}Status: {{ company.company_status }}{% endif %}
+        {% if company.post_town %} · {{ company.post_town }}{% endif %}
+        {% if company.postcode %} · {{ company.postcode }}{% endif %}
+      </p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'jobs:company_index' %}">Back to companies</a>
+        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="{{ company.name|truncatechars:30 }}"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+{% else %}
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Company profile</p>
+      <h1 class="t-display">Company not found <span class="marker">in Companies House snapshot</span></h1>
+      <p class="t-lead hero-lead">This company number does not exist in our current snapshot.</p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'jobs:company_index' %}">Browse companies</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if company %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Sponsor licences</p>
+      <h2 class="t-heading section-head__title">{{ match_count }} route{{ match_count|pluralize }} on the register</h2>
+      <p class="section-head__support">
+        <span class="t-eyebrow band-count band-count--clean">{{ clean_count }} clean</span>
+        · <span class="t-eyebrow band-count band-count--questionable">{{ questionable_count }} questionable</span>
+        · <span class="t-eyebrow band-count band-count--unmatched">{{ unmatched_count }} unmatched</span>
+      </p>
+    </div>
+
+    <ul class="company-routes">
+      {% for match in matches %}
+      <li class="company-route">
+        <div class="company-route__band">
+          <span class="band-badge band-badge--{{ match.band }} t-eyebrow">{{ match.band|title }}</span>
+        </div>
+        <div class="company-route__details">
+          <h3 class="company-route__name">{{ match.sponsor.organisation_name }}</h3>
+          <div class="company-route__meta">
+            <span class="company-route__route t-eyebrow">{{ match.sponsor.route }}</span>
+            {% if match.sponsor.type_rating %}
+            <span class="company-route__rating t-eyebrow">{{ match.sponsor.type_rating }}</span>
+            {% endif %}
+            {% if match.sponsor.town %}
+            <span class="company-route__town t-eyebrow">{{ match.sponsor.town }}</span>
+            {% endif %}
+          </div>
+          <div class="company-route__match">
+            <span class="company-route__score t-list-copy">Match score: {{ match.match_score }}%</span>
+            <span class="company-route__method t-eyebrow">{{ match.match_method|title }}</span>
+          </div>
+        </div>
+        {% if match.company_number %}
+        <a href="{% url 'jobs:company_detail' match.company_number %}" class="company-route__link pill pill--secondary">View company</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+{% if company.sic_codes %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">SIC codes</p>
+      <h2 class="t-heading section-head__title">Standard Industrial Classification</h2>
+    </div>
+    <ul class="sic-list">
+      {% for code in company.sic_codes %}
+      <li class="sic-item"><span class="t-eyebrow">{{ code }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}

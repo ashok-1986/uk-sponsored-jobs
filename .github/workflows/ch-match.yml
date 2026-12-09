@@ -1,0 +1,60 @@
+# Match the sponsor register to Companies House off Neon (PRD F1.1).
+# The Companies House snapshot is several GB and Neon's free tier holds 1 GB, so this job loads it
+# into a throwaway Postgres on the runner, matches there, and writes only the match rows to Neon.
+# Needs one repository secret: NEON_DIRECT_DATABASE_URL (the direct, unpooled URL).
+#   Weekly:  only when the active register version has no match run yet (after the register refresh).
+#   Monthly: always, to re-match against the new Companies House snapshot. Manual runs also always match.
+# Scheduled workflows on a free private repo can start late or be skipped; run it by hand if so.
+name: Match sponsors to Companies House
+
+on:
+  schedule:
+    - cron: "47 6 * * 1"   # Mondays 06:47 UTC, after the register refresh
+    - cron: "23 7 3 * *"   # 3rd of each month, 07:23 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: sponsor-data   # one writer to Neon at a time, shared with data-refresh.yml
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # setup-uv publishes no major-only tags after v7
+      - run: uv sync --frozen --no-dev
+      - name: Start a scratch Postgres
+        # Thrown away after the run, so no fsync. -h 127.0.0.1 waits for the real server, not the init one.
+        run: |
+          docker run -d --name scratch-pg --shm-size=1g -p 5432:5432 \
+            -e POSTGRES_PASSWORD=scratch -e POSTGRES_DB=portal \
+            postgres:17-alpine -c fsync=off -c synchronous_commit=off -c full_page_writes=off \
+            -c shared_buffers=1GB -c maintenance_work_mem=1GB -c max_wal_size=8GB
+          until docker exec scratch-pg pg_isready -h 127.0.0.1 -U postgres -d portal; do sleep 1; done
+      - name: Match and ship the results to Neon
+        env:
+          APP_ENV: dev   # prod would demand web-only secrets (SMTP, SumUp) this job never uses
+          DB_NAME: portal
+          DB_USER: postgres
+          DB_PASSWORD: scratch
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          REMOTE_DATABASE_URL: ${{ secrets.NEON_DIRECT_DATABASE_URL }}
+          WEEKLY: ${{ github.event.schedule == '47 6 * * 1' }}   # keep in step with the cron above
+        run: |
+          uv run python manage.py migrate --noinput
+          flag=""
+          if [ "$WEEKLY" = "true" ]; then flag="--only-if-unmatched"; fi
+          uv run python manage.py ship_ch_match $flag
+      - name: Keep the hand-check sample
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ch-match-sample
+          path: reports/*.csv
+          if-no-files-found: ignore

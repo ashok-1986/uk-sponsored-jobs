@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}No payment taken · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Payment cancelled</p>
+      <h1 class="t-display">No payment was taken.</h1>
+      <p class="t-lead hero-lead">You can try again whenever you're ready.</p>
+      <div class="hero-actions">
+        <a class="pill pill--primary" href="{% url 'jobs:dashboard' %}">Back to dashboard</a>
+        <a class="pill pill--secondary" href="{% url 'jobs:shortlist' %}">Back to shortlist</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Cancelled"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+{% endblock %}

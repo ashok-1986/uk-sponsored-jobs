@@ -1,0 +1,17 @@
+[project]
+name = "uk-sponsorship-portal"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "django>=6.1.4",
+    "feedparser>=6.0.14",
+    "gunicorn>=27.0.1 ; sys_platform != 'win32'",
+    "openai>=3.65.0",
+    "psycopg[binary]>=3.3.9",
+    "pypdf>=7.2.0",
+    "python-docx>=1.2.0",
+    "sumup>=0.4.3",
+    "tiktoken>=0.14.0",
+    "whitenoise>=6.12.0",
+]

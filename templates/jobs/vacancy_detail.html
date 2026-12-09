@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ vacancy.title }} · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Vacancy</p>
+      <h1 class="t-display">{{ vacancy.title }}</h1>
+      <p class="t-lead hero-lead">
+        {{ vacancy.company_name }}
+        {% if vacancy.location %} · {{ vacancy.location }}{% endif %}
+        {% if vacancy.salary_min or vacancy.salary_max %}
+        · {% if vacancy.salary_min %}£{{ vacancy.salary_min|divisibleby:100|floatformat:0 }}{% endif %}{% if vacancy.salary_max %}–£{{ vacancy.salary_max|divisibleby:100|floatformat:0 }}{% endif %} per year{% endif %}
+      </p>
+      <div class="hero-actions">
+        <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener">Apply now</a>
+        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Back to search</a>
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="{{ vacancy.title|truncatechars:30 }}"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">About the role</p>
+      <h2 class="t-heading section-head__title">{{ vacancy.title }}</h2>
+    </div>
+
+    <div class="vacancy-meta">
+      <dl class="vacancy-meta__list">
+        <dt class="t-eyebrow">Employment type</dt>
+        <dd class="t-body">{{ vacancy.get_employment_type_display }}</dd>
+
+        <dt class="t-eyebrow">Location</dt>
+        <dd class="t-body">{{ vacancy.location|default:"Not specified" }}</dd>
+
+        <dt class="t-eyebrow">Remote type</dt>
+        <dd class="t-body">{{ vacancy.get_remote_type_display }}</dd>
+
+        {% if vacancy.salary_min or vacancy.salary_max %}
+        <dt class="t-eyebrow">Salary</dt>
+        <dd class="t-body">
+          {% if vacancy.salary_min %}£{{ vacancy.salary_min|divisibleby:100|floatformat:0 }}{% endif %}
+          {% if vacancy.salary_max %}–£{{ vacancy.salary_max|divisibleby:100|floatformat:0 }}{% endif %}
+          per year ({{ vacancy.salary_currency }})
+        </dd>
+        {% endif %}
+
+        <dt class="t-eyebrow">Employment type</dt>
+        <dd class="t-body">{{ vacancy.get_employment_type_display }}</dd>
+
+        <dt class="t-eyebrow">Posted</dt>
+        <dd class="t-body">{{ vacancy.posted_at|date:"j F Y"|default:"Not specified" }}</dd>
+
+        {% if vacancy.expires_at %}
+        <dt class="t-eyebrow">Expires</dt>
+        <dd class="t-body">{{ vacancy.expires_at|date:"j F Y" }}</dd>
+        {% endif %}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Description</p>
+      <h2 class="t-heading section-head__title">About the role</h2>
+    </div>
+
+    <div class="prose">
+      {{ vacancy.description|linebreaks }}
+    </div>
+  </div>
+</section>
+
+{% if vacancy.company_number %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Employer</p>
+      <h2 class="t-heading section-head__title">About {{ vacancy.company_name }}</h2>
+    </div>
+
+    <div class="company-summary">
+      <p class="t-body">{{ vacancy.company_name }} (Company number: {{ vacancy.company_number }})</p>
+      {% if vacancy.company_status %}
+      <p class="t-body t-eyebrow">Status: {{ vacancy.company_status }}</p>
+      {% endif %}
+      {% if vacancy.post_town %}
+      <p class="t-body t-eyebrow">Location: {{ vacancy.post_town }}{% if vacancy.postcode %}, {{ vacancy.postcode }}{% endif %}</p>
+      {% endif %}
+
+      <div class="hero-actions mt-24">
+        <a class="pill pill--secondary" href="{% url 'jobs:company_detail' vacancy.company_number %}">View employer profile</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="chapter chapter--closing">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Apply</p>
+      <h2 class="t-heading section-head__title">Ready to apply?</h2>
+    </div>
+    <div class="hero-actions justify-center mt-16">
+      <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener">Apply on employer's site</a>
+    </div>
+    <p class="t-list-copy hero-note text-center mt-16">{{ legal.licence_only }}</p>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,16 @@
+{% comment %}Parallel points set close as a unit on the contrast band.
+
+Context: items, a list of {"index" (optional), "title", "copy"}.
+The index is zero padded; without one the row number is used.
+{% endcomment %}
+<ul class="numbered-cards">
+  {% for item in items %}
+  <li class="numbered-card">
+    <p class="numbered-card__index t-eyebrow">{{ item.index|default:forloop.counter|stringformat:"02d" }}</p>
+    <div class="numbered-card__body">
+      <h3 class="t-card-heading numbered-card__title">{{ item.title }}</h3>
+      <p class="t-card-copy numbered-card__copy">{{ item.copy }}</p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,38 @@
+degree_subject,soc_code,our_title,reason
+Computer Science,2136,Data analysts and scientists,Statistical methods and machine learning for data science roles
+Software Engineering,2134,Web design and development professionals,Front-end and back-end frameworks for web development
+Data Science,2136,Data analysts and scientists,"Machine learning, statistics and data visualisation for data analyst roles"
+Artificial Intelligence,2136,Data analysts and scientists,Deep learning and neural networks for advanced data science
+Information Technology,2131,IT specialists,IT infrastructure and support for specialist roles
+Information Technology,3122,IT network and hardware technicians,Network configuration and maintenance for IT technicians
+Civil Engineering,2121,Engineering professionals,Structural analysis and construction for engineering professionals
+Chemical Engineering,2112,Biological scientists and biochemists,Biochemical processes for biochemist roles
+Biomedical Engineering,2112,Biological scientists and biochemists,Medical device design for biological scientists
+Biomedical Engineering,2119,Health professionals n.e.c.,Healthcare technology for health professionals
+Biomedical Engineering,3213,Medical laboratory technicians,Diagnostic equipment for medical laboratory technicians
+Computer Engineering,3132,Software developers,Embedded software for software developers
+Mathematics,2136,Data analysts and scientists,Statistical modelling and analysis for data science
+Statistics,2136,Data analysts and scientists,Statistical methods for data analysts and scientists
+Physics,2136,Data analysts and scientists,Computational physics for data science
+Chemistry,2112,Biological scientists and biochemists,Biochemistry for biochemist roles
+Biology,2112,Biological scientists and biochemists,Molecular and cellular biology for biochemists
+Biology,2115,Medical practitioners,Medical biology for medical practitioners
+Biology,2119,Health professionals n.e.c.,Life sciences for health professionals
+Medicine,2115,Medical practitioners,Clinical training for medical practitioners
+Medicine,2211,Medical practitioners,Patient care for medical practitioners
+Medicine,2231,Nurses,Clinical skills for nursing roles
+Nursing,2231,Nurses,Patient care and clinical practice for registered nurses
+Nursing,2232,Midwives,Midwifery for midwife roles
+Pharmacy,3212,Pharmacy technicians,Medication management for pharmacy technicians
+Psychology,2212,Psychologists,Clinical psychology for psychologists
+Psychology,2418,Chartered psychologists,Chartered psychology for professional roles
+Accounting,3531,Accounting technicians,Technical accounting for accounting technicians
+Finance,2423,Financial analysts and advisers,Investment analysis for financial analysts
+Finance,2424,Financial account managers,Account management for financial account managers
+Economics,2423,Financial analysts and advisers,Market analysis for financial analysts
+Marketing,1132,Marketing and sales directors,Brand strategy for marketing directors
+Marketing,3543,Marketing associate professionals,Digital marketing for marketing associates
+Architecture,2435,Chartered architectural technologists,Technical architecture for architectural technologists
+Surveying,2432,Town planning officers,Urban planning for town planning officers
+Urban Planning,2432,Town planning officers,Planning policy for town planning officers
+Environmental Science,3553,Conservation and environmental associate professionals,Environmental compliance for associate professionals

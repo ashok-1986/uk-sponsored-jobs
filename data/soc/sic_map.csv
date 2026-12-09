@@ -1,0 +1,171 @@
+soc_code,sic_prefix,reason
+1131,64,"Banks, insurers and other financial firms employ finance managers and directors."
+1131,65,"Banks, insurers and other financial firms employ finance managers and directors."
+1131,66,"Banks, insurers and other financial firms employ finance managers and directors."
+1131,701,"Banks, insurers and other financial firms employ finance managers and directors."
+1136,78,Staffing firms and group head offices employ HR managers and directors.
+1136,701,Staffing firms and group head offices employ HR managers and directors.
+1150,45,Retail and wholesale firms employ retail and wholesale managers.
+1150,46,Retail and wholesale firms employ retail and wholesale managers.
+1150,47,Retail and wholesale firms employ retail and wholesale managers.
+1171,86,"Hospitals, clinics and care providers employ health service managers."
+1171,87,"Hospitals, clinics and care providers employ health service managers."
+1171,88,"Hospitals, clinics and care providers employ health service managers."
+2111,19,"Chemical, pharmaceutical and research firms employ chemical scientists."
+2111,20,"Chemical, pharmaceutical and research firms employ chemical scientists."
+2111,21,"Chemical, pharmaceutical and research firms employ chemical scientists."
+2111,72,"Chemical, pharmaceutical and research firms employ chemical scientists."
+2114,06,"Research, testing, oil and gas firms employ physical scientists."
+2114,09,"Research, testing, oil and gas firms employ physical scientists."
+2114,712,"Research, testing, oil and gas firms employ physical scientists."
+2114,72,"Research, testing, oil and gas firms employ physical scientists."
+2115,722,"Research bodies, market researchers and universities employ social and humanities scientists."
+2115,732,"Research bodies, market researchers and universities employ social and humanities scientists."
+2115,854,"Research bodies, market researchers and universities employ social and humanities scientists."
+2122,25,Manufacturers and engineering consultancies employ mechanical engineers.
+2122,28,Manufacturers and engineering consultancies employ mechanical engineers.
+2122,29,Manufacturers and engineering consultancies employ mechanical engineers.
+2122,30,Manufacturers and engineering consultancies employ mechanical engineers.
+2122,33,Manufacturers and engineering consultancies employ mechanical engineers.
+2122,7112,Manufacturers and engineering consultancies employ mechanical engineers.
+2123,27,"Electrical equipment makers, power utilities and engineering consultancies employ electrical engineers."
+2123,35,"Electrical equipment makers, power utilities and engineering consultancies employ electrical engineers."
+2123,4321,"Electrical equipment makers, power utilities and engineering consultancies employ electrical engineers."
+2123,7112,"Electrical equipment makers, power utilities and engineering consultancies employ electrical engineers."
+2124,26,"Electronics makers, telecoms firms and engineering consultancies employ electronics engineers."
+2124,27,"Electronics makers, telecoms firms and engineering consultancies employ electronics engineers."
+2124,61,"Electronics makers, telecoms firms and engineering consultancies employ electronics engineers."
+2124,7112,"Electronics makers, telecoms firms and engineering consultancies employ electronics engineers."
+2125,10,Manufacturers employ production and process engineers.
+2125,11,Manufacturers employ production and process engineers.
+2125,12,Manufacturers employ production and process engineers.
+2125,13,Manufacturers employ production and process engineers.
+2125,14,Manufacturers employ production and process engineers.
+2125,15,Manufacturers employ production and process engineers.
+2125,16,Manufacturers employ production and process engineers.
+2125,17,Manufacturers employ production and process engineers.
+2125,18,Manufacturers employ production and process engineers.
+2125,19,Manufacturers employ production and process engineers.
+2125,20,Manufacturers employ production and process engineers.
+2125,21,Manufacturers employ production and process engineers.
+2125,22,Manufacturers employ production and process engineers.
+2125,23,Manufacturers employ production and process engineers.
+2125,24,Manufacturers employ production and process engineers.
+2125,25,Manufacturers employ production and process engineers.
+2125,26,Manufacturers employ production and process engineers.
+2125,27,Manufacturers employ production and process engineers.
+2125,28,Manufacturers employ production and process engineers.
+2125,29,Manufacturers employ production and process engineers.
+2125,30,Manufacturers employ production and process engineers.
+2125,31,Manufacturers employ production and process engineers.
+2125,32,Manufacturers employ production and process engineers.
+2125,33,Manufacturers employ production and process engineers.
+2133,62,"Software and IT services firms employ IT business analysts, architects and systems designers."
+2133,63,"Software and IT services firms employ IT business analysts, architects and systems designers."
+2133,582,"Software and IT services firms employ IT business analysts, architects and systems designers."
+2134,62,Software and IT services firms employ software developers.
+2134,582,Software and IT services firms employ software developers.
+2134,631,Software and IT services firms employ software developers.
+2135,61,IT services and telecoms firms employ cyber security professionals.
+2135,62,IT services and telecoms firms employ cyber security professionals.
+2135,631,IT services and telecoms firms employ cyber security professionals.
+2136,62,Software and IT services firms employ IT quality and testing professionals.
+2136,582,Software and IT services firms employ IT quality and testing professionals.
+2136,631,Software and IT services firms employ IT quality and testing professionals.
+2151,02,"Heritage, nature and forestry bodies and charities employ conservation professionals."
+2151,91,"Heritage, nature and forestry bodies and charities employ conservation professionals."
+2151,9499,"Heritage, nature and forestry bodies and charities employ conservation professionals."
+2152,35,"Energy, water, waste and engineering consultancies employ environment professionals."
+2152,36,"Energy, water, waste and engineering consultancies employ environment professionals."
+2152,37,"Energy, water, waste and engineering consultancies employ environment professionals."
+2152,38,"Energy, water, waste and engineering consultancies employ environment professionals."
+2152,39,"Energy, water, waste and engineering consultancies employ environment professionals."
+2152,711,"Energy, water, waste and engineering consultancies employ environment professionals."
+2221,86,"Hospitals, clinics and therapy practices employ physiotherapists."
+2222,86,Health and care providers employ occupational therapists.
+2222,87,Health and care providers employ occupational therapists.
+2222,88,Health and care providers employ occupational therapists.
+2223,86,Health providers and educational support services employ speech and language therapists.
+2223,856,Health providers and educational support services employ speech and language therapists.
+2240,75,Veterinary practices employ veterinarians.
+2251,4773,"Pharmacies, pharmaceutical firms and hospitals employ pharmacists."
+2251,4646,"Pharmacies, pharmaceutical firms and hospitals employ pharmacists."
+2251,21,"Pharmacies, pharmaceutical firms and hospitals employ pharmacists."
+2251,86,"Pharmacies, pharmaceutical firms and hospitals employ pharmacists."
+2253,8623,Dental practices employ dental practitioners.
+2254,86,Hospitals and clinics employ medical radiographers.
+2311,854,Universities and colleges employ higher education teaching professionals.
+2313,853,Secondary schools employ secondary education teaching professionals.
+2314,851,Nurseries and primary schools employ primary education teaching professionals.
+2314,852,Nurseries and primary schools employ primary education teaching professionals.
+2411,691,Law firms and courts employ barristers and judges.
+2411,8423,Law firms and courts employ barristers and judges.
+2412,691,Law firms employ solicitors and lawyers.
+2419,691,Law firms and courts employ other legal professionals.
+2419,8423,Law firms and courts employ other legal professionals.
+2421,692,Accountancy firms and banks employ chartered and certified accountants.
+2421,64,Accountancy firms and banks employ chartered and certified accountants.
+2423,692,Accountancy and tax advice firms employ taxation experts.
+2431,702,"Consultancies, IT firms and banks employ management consultants and business analysts."
+2431,62,"Consultancies, IT firms and banks employ management consultants and business analysts."
+2431,64,"Consultancies, IT firms and banks employ management consultants and business analysts."
+2433,64,"Insurers, pension funds and financial firms employ actuaries, economists and statisticians."
+2433,65,"Insurers, pension funds and financial firms employ actuaries, economists and statisticians."
+2433,66,"Insurers, pension funds and financial firms employ actuaries, economists and statisticians."
+2433,702,"Insurers, pension funds and financial firms employ actuaries, economists and statisticians."
+2451,7111,Architecture practices and property developers employ architects.
+2451,41,Architecture practices and property developers employ architects.
+2453,41,Construction firms and surveying practices employ quantity surveyors.
+2453,42,Construction firms and surveying practices employ quantity surveyors.
+2453,43,Construction firms and surveying practices employ quantity surveyors.
+2453,74902,Construction firms and surveying practices employ quantity surveyors.
+2454,68,"Surveying, property and construction firms employ chartered surveyors."
+2454,41,"Surveying, property and construction firms employ chartered surveyors."
+2454,7112,"Surveying, property and construction firms employ chartered surveyors."
+2481,25,Manufacturers and testing firms employ quality control and planning engineers.
+2481,26,Manufacturers and testing firms employ quality control and planning engineers.
+2481,27,Manufacturers and testing firms employ quality control and planning engineers.
+2481,28,Manufacturers and testing firms employ quality control and planning engineers.
+2481,29,Manufacturers and testing firms employ quality control and planning engineers.
+2481,30,Manufacturers and testing firms employ quality control and planning engineers.
+2481,712,Manufacturers and testing firms employ quality control and planning engineers.
+2493,70210,"PR, communications and advertising firms employ public relations professionals."
+2493,73,"PR, communications and advertising firms employ public relations professionals."
+3114,41,Construction and engineering firms employ building and civil engineering technicians.
+3114,42,Construction and engineering firms employ building and civil engineering technicians.
+3114,43,Construction and engineering firms employ building and civil engineering technicians.
+3114,7112,Construction and engineering firms employ building and civil engineering technicians.
+3132,61,"IT services, telecoms and computer repair firms employ IT user support technicians."
+3132,62,"IT services, telecoms and computer repair firms employ IT user support technicians."
+3132,631,"IT services, telecoms and computer repair firms employ IT user support technicians."
+3132,951,"IT services, telecoms and computer repair firms employ IT user support technicians."
+3412,58,"Publishers, news agencies and translation firms employ authors, writers and translators."
+3412,6391,"Publishers, news agencies and translation firms employ authors, writers and translators."
+3412,7430,"Publishers, news agencies and translation firms employ authors, writers and translators."
+3413,59,"Film, TV, radio and live performance companies employ actors, entertainers and presenters."
+3413,60,"Film, TV, radio and live performance companies employ actors, entertainers and presenters."
+3413,90,"Film, TV, radio and live performance companies employ actors, entertainers and presenters."
+3414,90,"Dance companies, theatres and arts schools employ dancers and choreographers."
+3414,8552,"Dance companies, theatres and arts schools employ dancers and choreographers."
+3416,59,"Theatres, studios and broadcasters employ arts officers, producers and directors."
+3416,60,"Theatres, studios and broadcasters employ arts officers, producers and directors."
+3416,90,"Theatres, studios and broadcasters employ arts officers, producers and directors."
+3416,91,"Theatres, studios and broadcasters employ arts officers, producers and directors."
+3417,7420,"Photography, film and broadcasting firms employ photographers and broadcasting equipment operators."
+3417,59,"Photography, film and broadcasting firms employ photographers and broadcasting equipment operators."
+3417,60,"Photography, film and broadcasting firms employ photographers and broadcasting equipment operators."
+3421,741,Design studios and architecture practices employ interior designers.
+3421,7111,Design studios and architecture practices employ interior designers.
+3520,691,Law firms and courts employ legal associate professionals.
+3520,8423,Law firms and courts employ legal associate professionals.
+3532,65,Insurers and insurance brokers employ insurance underwriters.
+3532,662,Insurers and insurance brokers employ insurance underwriters.
+3555,68,Estate agencies and property firms employ estate agents and auctioneers.
+3556,46,"Wholesalers, IT firms and advertising firms employ sales account and business development managers."
+3556,62,"Wholesalers, IT firms and advertising firms employ sales account and business development managers."
+3556,73,"Wholesalers, IT firms and advertising firms employ sales account and business development managers."
+3571,78,Staffing firms and group head offices employ HR and industrial relations officers.
+3571,701,Staffing firms and group head offices employ HR and industrial relations officers.
+6131,86,Hospitals and care homes employ nursing auxiliaries and assistants.
+6131,87,Hospitals and care homes employ nursing auxiliaries and assistants.
+6133,8623,Dental practices employ dental nurses.
