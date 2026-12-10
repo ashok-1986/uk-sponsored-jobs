@@ -28,7 +28,6 @@ def pending_order(user, tier=Tier.SCAN_CV_PACK):
 class CheckoutStartTests(TestCase):
     def setUp(self):
         self.client.force_login(make_user())
-        # Free+Single Scan pilot: Single Scan is the only tier that can be bought.
         self.url = reverse("billing:checkout_start", args=[Tier.SINGLE_SCAN])
 
     def test_a_get_creates_nothing(self):
@@ -36,12 +35,19 @@ class CheckoutStartTests(TestCase):
         self.assertFalse(Order.objects.exists())
 
     def test_tiers_that_are_not_built_yet_cannot_be_bought(self):
-        for tier in (Tier.SCAN_CV_PACK, Tier.ACCESS_90_DAY):
-            with sumup_reporting() as get_client:
-                response = self.client.post(reverse("billing:checkout_start", args=[tier]))
-            self.assertEqual(response.status_code, 400, tier)
-            get_client.return_value.checkouts.create.assert_not_called()
+        with sumup_reporting() as get_client:
+            response = self.client.post(reverse("billing:checkout_start", args=[Tier.ACCESS_90_DAY]))
+        self.assertEqual(response.status_code, 400)
+        get_client.return_value.checkouts.create.assert_not_called()
         self.assertFalse(Order.objects.exists())
+
+    def test_cv_pack_is_sold_at_16_99(self):
+        with sumup_reporting() as get_client:
+            response = self.client.post(reverse("billing:checkout_start", args=[Tier.SCAN_CV_PACK]))
+        order = Order.objects.get()
+        self.assertEqual((order.tier, order.amount_pence), (Tier.SCAN_CV_PACK, 1699))
+        self.assertEqual(get_client.return_value.checkouts.create.call_args.kwargs["amount"], 16.99)
+        self.assertRedirects(response, "https://checkout.example.test/pay", fetch_redirect_response=False)
 
     def test_post_creates_order_and_sends_payer_to_sumup(self):
         with sumup_reporting() as get_client:

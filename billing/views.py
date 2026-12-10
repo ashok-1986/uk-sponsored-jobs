@@ -37,8 +37,8 @@ def checkout_start(request, tier: str):
     if tier not in dict(Tier.choices):
         return JsonResponse({"error": "Invalid tier"}, status=400)
 
-    # Block undelivered features during Free+Single Scan pilot
-    if tier in (Tier.SCAN_CV_PACK, Tier.ACCESS_90_DAY):
+    # 90-Day Access (re-scans) is not built yet, so it cannot be bought.
+    if tier == Tier.ACCESS_90_DAY:
         return JsonResponse({"error": "Not yet available"}, status=400)
 
     if tier == Tier.FREE:
