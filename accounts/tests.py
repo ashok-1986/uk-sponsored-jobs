@@ -49,10 +49,11 @@ class RegisterTests(TestCase):
         self.register()
         self.assertTrue(User.objects.get().password.startswith("argon2$argon2id$"))
 
-    def test_part_time_goes_to_waitlist(self):
+    def test_part_time_registration_confirms_email_like_any_other(self):
         response = self.register(mode="part_time")
-        self.assertRedirects(response, reverse("waitlist"))
+        self.assertRedirects(response, reverse("check_email"))
         self.assertEqual(User.objects.get().profile.mode, Profile.Mode.PART_TIME)
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_existing_email_gets_the_same_response(self):
         make_user()
@@ -182,10 +183,10 @@ class AccessTests(TestCase):
         self.assertContains(response, f'<a class="pill pill--primary" href="{reverse("jobs:role_discover")}">Find your roles</a>')
         self.assertNotContains(response, "being built")
 
-    def test_part_time_account_goes_to_waitlist(self):
+    def test_part_time_account_goes_to_the_part_time_page(self):
         make_user(mode=Profile.Mode.PART_TIME)
         self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
-        self.assertRedirects(self.client.get(reverse("account")), reverse("waitlist"))
+        self.assertRedirects(self.client.get(reverse("account")), reverse("jobs:part_time"))
 
 
 class AuditTests(TestCase):

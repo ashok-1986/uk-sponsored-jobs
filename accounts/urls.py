@@ -6,7 +6,6 @@ from accounts import views
 urlpatterns = [
     path("register/", views.register, name="register"),
     path("register/check-email/", views.check_email, name="check_email"),
-    path("register/waitlist/", views.waitlist, name="waitlist"),
     path("verify/<str:token>/", views.verify_email, name="verify_email"),
     path("login/", views.LoginView.as_view(), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),

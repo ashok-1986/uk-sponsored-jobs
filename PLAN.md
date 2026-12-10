@@ -40,7 +40,7 @@ Runtime dependencies: `django`, `psycopg[binary]`, `argon2-cffi`, `gunicorn`, `w
 - A6. Rate limits: login 5 per 15 min per email and 20 per 15 min per IP; register and reset 5 per hour per IP.
 - A7. Sessions: idle timeout 30 min, cookie `__Host-` prefixed in prod, Secure, HttpOnly, SameSite=Lax. Lax rather than Strict, so links from emails work normally.
 - A8. Passwords: at least 12 characters, a common-password check, no composition rules. No breached-password API, because that would mean an external call.
-- A9. Part-time registration creates an account with `mode=part_time` and lands on "coming soon, you're on the waitlist". The waitlist is those profiles, with no separate table.
+- A9. Part-time registration creates an account with `mode=part_time` and sends the same confirmation email. After login the account page sends the student to `/jobs/part-time/`, which is public, so no account is needed to use it. (Replaces the earlier "coming soon" waitlist.)
 - A10. Email: console backend in dev, in-memory in tests, SMTP settings from env vars in prod. The provider is not chosen.
 - A11. Hosting, region and the weekly scheduler are not chosen. The worker is a CLI command, and the README gives the cron line.
 - A12. The wordmark is plain text, "UK Sponsorship Portal", until there is a product name.

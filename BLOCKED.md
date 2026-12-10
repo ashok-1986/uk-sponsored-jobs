@@ -17,7 +17,8 @@ State on 6 Dec 2026. Each line names what it waits on.
 - **Hosting, region and the weekly scheduler.** The privacy policy says the country will be named before launch. The reverse proxy must also cap request size: Django only checks a CV's size after the upload has arrived.
 - **Email provider.** Prod reads SMTP settings from env vars; dev prints emails to the console.
 - **Merchant of record.** SumUp checkout is built (`billing/views.py`), but `PRD.md` still lists Paddle or Lemon Squeezy, and no sandbox payment has been made.
-- **Part-time data source.** Part-time mode uses an editorial list of SOC codes in `jobs/services.py`, not a data source.
+- **Part-time data source.** The part-time page (`/jobs/part-time/`) builds outbound Reed and Indeed searches for seven roles, plus work-hours guidance, so it needs no data source. Reed's link shape was checked against Reed's own links on 10 December 2026. For Indeed, the page loaded and returned part-time listings, but the filter chip was not seen. The editorial SOC list in `jobs/services.py` is used only by role discovery's `mode=part_time`, which nothing links to. An in-house part-time shortlist still needs a data source.
+- **Graduate visa length.** The visa runway calculator assumes 2 years. GOV.UK says 2 years for applications on or before 31 December 2026 and 18 months on or after 1 January 2027. Not yet changed.
 
 ## Waiting on outside review
 

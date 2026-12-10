@@ -2,6 +2,7 @@
 {% if variant == "masthead" or variant == "sections" %}
   {# The wordmark links home. "Sponsors" is the register search: a list of licences, not jobs. Keep labels short so the row does not wrap. #}
   <a class="masthead-link" href="{% url 'jobs:role_discover' %}"{% if here == 'jobs:role_discover' %} aria-current="page"{% endif %}>Your roles</a>
+  <a class="masthead-link" href="{% url 'jobs:part_time' %}"{% if here == 'jobs:part_time' %} aria-current="page"{% endif %}>Part-time</a>
   <a class="masthead-link" href="{% url 'jobs:search' %}"{% if here == 'jobs:search' %} aria-current="page"{% endif %}>Sponsors</a>
   {# Companies is reached from Sponsors, Disciplines from Your roles. #}
   <a class="masthead-link" href="{% url 'stories:index' %}"{% if here == 'stories:index' %} aria-current="page"{% endif %}>Guides</a>
@@ -9,6 +10,7 @@
   <a class="masthead-link" href="{% url 'login' %}"{% if here == 'login' %} aria-current="page"{% endif %}>Log in</a>
   {% endif %}
 {% elif variant == "footer" %}
+  <a class="footer-link" href="{% url 'jobs:part_time' %}">Part-time roles</a>
   <a class="footer-link" href="{% url 'jobs:search' %}">Sponsors</a>
   <a class="footer-link" href="{% url 'free_tools:register_plain' %}">Register in plain English</a>
   <a class="footer-link" href="{% url 'free_tools:visa_runway' %}">Visa runway calculator</a>

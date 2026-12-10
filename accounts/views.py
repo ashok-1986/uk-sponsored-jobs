@@ -44,7 +44,7 @@ def register(request):
                 make_password(password)  # same hashing work either way, so timing reveals nothing
                 send_already_registered(request, email)
                 audit(request, "register_existing", user=existing)
-            return redirect("waitlist" if mode == Profile.Mode.PART_TIME else "check_email")
+            return redirect("check_email")
     return render(request, "accounts/form.html", {
         "form": form,
         "heading": "Create your account",
@@ -60,16 +60,6 @@ def check_email(request):
         request, "Check your email",
         "We have sent an email to that address with what to do next.",
         "The confirmation link works for 24 hours.",
-    )
-
-
-@login_not_required
-@require_GET
-def waitlist(request):
-    return message(
-        request, "Part-time mode is coming soon",
-        "You are on the waitlist, and we will email you when part-time mode opens.",
-        "If you have just registered, open the link we sent you to confirm your email address.",
     )
 
 
@@ -100,7 +90,7 @@ def verify_email(request, token):
 def account(request):
     profile = request.user.profile  # always the signed-in user's own record; no ids in URLs
     if profile.mode == Profile.Mode.PART_TIME:
-        return redirect("waitlist")
+        return redirect("jobs:part_time")
     return message(
         request, "Your account",
         f"Signed in as {request.user.email}.",

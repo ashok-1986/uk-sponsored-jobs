@@ -183,7 +183,7 @@ International students in the UK don't know which roles their degree/strengths q
 
 ### 4.5 Account Page (`/account/`) — **Requires Login**
 - **Content:** the signed-in email, the mode chosen at registration, and one next step: "Find your roles"
-- **Part-time mode:** redirects to the waitlist page
+- **Part-time mode:** redirects to `/jobs/part-time/`
 - **Later:** the plan held and what it unlocks, once the free tier is enforced (§8)
 - **No applications pipeline, saved roles or profile-completion score.** Nothing in the site records applications, so there is nothing to show. `/jobs/dashboard/` is a leftover of the earlier scope and is to be removed or folded into this page
 
@@ -222,13 +222,14 @@ Landing → "Create account" → Register (email, password, mode=full-time)
   → CV Pack tier: Upload CV + JD → Match score + missing skills + tailored draft
 ```
 
-### 5.2 Part-time Candidate (Paid)
+### 5.2 Part-time Candidate (Free, outbound links)
 ```
-Landing → Register (mode=part-time) → Waitlist page
-  → When data source ready: Role discovery for hourly roles
-  → Employer shortlist (likely part-time hirers near student)
-  → The employer's own careers page
+Landing or the "Part-time" nav link (no account needed) → /jobs/part-time/
+  → One Reed and one Indeed part-time search per role (the seven roles the adviser's students ask for), optional town
+  → Student-visa work-hours guidance: up to 20 hours a week in term time at degree level, per Immigration Rules Appendix Student
+  → The job site's own listing, then the employer's own application
 ```
+No sponsor licence is involved, so the sponsor index is not used. The 80% part-time demand in the adviser's group is why this ships with the pilot rather than in Phase 3.
 
 ### 5.3 Employer
 Not a flow. Employers do not use the product; they are the data (§2.2).
@@ -343,8 +344,8 @@ Landing → Role discovery → Shortlist (match count + 3 named employers with c
 - `/disciplines/`, `/disciplines/degree/<slug>/`, `/disciplines/skill/<slug>/`, `/disciplines/occupation/<code>/`
 - `/legal/privacy/`, `/legal/terms/`
 - `/tools/visa-runway/`, `/tools/register/` (free tools; `/tools/occupations/…` redirects to `/disciplines/`)
-- `/register/`, `/login/`, `/verify/<token>/`, `/password-reset/`, `/register/check-email/`, `/register/waitlist/`
-- Public in the current build, pending §13 #8: `/jobs/` (sponsor search), `/jobs/discover/` (role discovery), `/jobs/shortlist/`, `/jobs/companies/`, `/jobs/companies/<num>/`, `/jobs/vacancy/<id>/`
+- `/register/`, `/login/`, `/verify/<token>/`, `/password-reset/`, `/register/check-email/`
+- Public in the current build, pending §13 #8: `/jobs/` (sponsor search), `/jobs/discover/` (role discovery), `/jobs/part-time/` (part-time searches, public by design), `/jobs/shortlist/`, `/jobs/companies/`, `/jobs/companies/<num>/`, `/jobs/vacancy/<id>/`
 - `/billing/webhook/sumup/` (called by the payment provider; it trusts only the checkout id and re-reads the order's status from the provider, so a forged call cannot mark anything paid)
 
 ### 8A.2 Private Routes (Require Login)
@@ -357,7 +358,7 @@ Landing → Role discovery → Shortlist (match count + 3 named employers with c
 | Mode | Can Access |
 |------|------------|
 | `full_time` | All private routes |
-| `part_time` | Waitlist page until data source ready; then part-time shortlist |
+| `part_time` | `/jobs/part-time/` (outbound searches and work-hours guidance); an in-house part-time shortlist only once a data source is chosen |
 
 ---
 
@@ -471,7 +472,7 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 | **0. Backtest** | Before any code | Run the adviser's 10 students through VisaAtlas/Tarve. Hand-make 5 Sponsor Route Maps at real price. | 3 of 5 say it changed target roles | 1–2 weeks |
 | **1. Index + Role Mapping** | Backtest passes | Sponsor index + degree→role mapping. Compare with the adviser's shortlists. | Our output matches/beats the adviser's | ~1 week |
 | **2. Full-time MVP** | Phase 1 passes | Registration, role discovery, shortlist, payment, free tier | First paid students (not the adviser's) | 2–3 weeks |
-| **3. Part-time Mode** | Phase 2 passes | Data source chosen + tested | Data source working | After Phase 2 |
+| **3. Part-time Mode** | Link-based v1 ships with the pilot | v1: outbound Reed and Indeed searches plus work-hours guidance. Later: an in-house part-time shortlist, which needs a data source | Students use the links | v1 done; shortlist after Phase 2 |
 | **4. Vacancies + CV Pack** | Phase 2 passes | Live vacancy feeds + CV layer | Students use them | ~2 weeks |
 | **5. Free Tools + Traffic** | Alongside Phase 2 | Runway planner + plain-word pages | Clear cost per sign-up | Ongoing |
 
@@ -520,7 +521,8 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 - [ ] The full test suite passes in CI
 
 ### Phase 3 (Part-time)
-- [ ] Data source chosen + integrated
+- [x] Link-based part-time page (`/jobs/part-time/`): Reed and Indeed searches per role, work-hours guidance
+- [ ] Data source chosen + integrated (only for an in-house part-time shortlist)
 - [ ] Part-time shortlist renders with same UI patterns
 - [ ] Mode switch works (user can change mode in profile)
 

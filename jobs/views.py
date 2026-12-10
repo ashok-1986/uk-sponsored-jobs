@@ -14,6 +14,7 @@ from reference.models import SocDegreeMap, SocOccupation, SocSkillMap
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 from jobs.services import RoleDiscoveryService, ShortlistService, EntitlementService
 from jobs.cv_services import CVParser, JDParser, CVMatcher
+from jobs.part_time import clean_town, searches
 
 logger = logging.getLogger(__name__)
 MAX_CV_BYTES = 5 * 1024 * 1024
@@ -85,6 +86,14 @@ def role_discover(request):
         "role_families": role_families,
     }
     return render(request, "jobs/role_discover.html", context)
+
+
+@login_not_required
+@require_GET
+def part_time(request):
+    """Part-time roles while studying: one outbound search per role. No sponsor licence is involved."""
+    town = clean_town(request.GET.get("town", ""))
+    return render(request, "jobs/part_time.html", {"town": town, "searches": searches(town)})
 
 
 @login_not_required

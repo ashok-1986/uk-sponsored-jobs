@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Part-time roles while you study · UK Sponsorship Portal{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Part-time while you study</p>
+      <h1 class="t-display">Find part-time roles that fit your degree.</h1>
+      <p class="t-lead hero-lead">Pick a role and we open a part-time search for it on Reed or Indeed. Add your town to narrow it. These are ordinary jobs, so the employer does not need a sponsor licence.</p>
+      <form class="search-form" method="get" action="{% url 'jobs:part_time' %}">
+        <div class="search-form__row">
+          <label class="search-form__label" for="id_town">Town or city (optional)</label>
+          <input type="text" class="search-form__input" id="id_town" name="town" value="{{ town }}" maxlength="60" placeholder="e.g. Milton Keynes" autocomplete="off">
+        </div>
+        <div class="search-form__actions">
+          <button type="submit" class="pill pill--primary">Update links</button>
+          {% if town %}
+          <a href="{% url 'jobs:part_time' %}" class="pill pill--secondary">Clear</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Roles students ask for</p>
+      <h2 class="t-heading section-head__title">{{ searches|length }} roles, one search each.</h2>
+      <p class="section-head__support">Each link opens a part-time search{% if town %} near {{ town }}{% endif %} in a new tab. We do not run the search, list the jobs or check the employer.</p>
+    </div>
+    <ul class="results-list">
+      {% for s in searches %}
+      <li class="result-item result-item--search">
+        <div class="result-item__main">
+          <h3 class="result-item__name">{{ s.role }}</h3>
+        </div>
+        <div class="form-actions">
+          <a class="pill pill--primary" href="{{ s.reed }}" target="_blank" rel="noopener noreferrer" aria-label="Part-time {{ s.role }} jobs on Reed, opens in a new tab">Reed</a>
+          <a class="pill pill--secondary" href="{{ s.indeed }}" target="_blank" rel="noopener noreferrer" aria-label="Part-time {{ s.role }} jobs on Indeed, opens in a new tab">Indeed</a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="t-body">Many universities also advertise student part-time roles on their own jobs board, so check yours too.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Before you accept a job</p>
+      <h2 class="t-heading section-head__title">Your Student visa sets your hours.</h2>
+      <p class="section-head__support">Checked against GOV.UK on 10 December 2026. Rules change, so confirm with your university.</p>
+    </div>
+    <ul class="t-list-copy">
+      <li>On a full-time degree-level course at a university with a track record of compliance, the Immigration Rules allow up to 20 hours a week in term time, and full-time work in vacations.</li>
+      <li>Your own visa lists what you can and cannot do. Check it, and ask your university's international student office, before you start.</li>
+      <li>Your university sets the term and vacation dates. Ask which dates apply to your course, including any dissertation period.</li>
+      <li>You cannot be self-employed, and some jobs, such as professional sportsperson or sports coach, are not allowed.</li>
+      <li>A part-time employer does not need a sponsor licence to hire you within these limits. They will still check your right to work.</li>
+      <li>Be wary of any advert that asks you to pay for training or a fee before you can start.</li>
+    </ul>
+    <p class="t-body">Sources: <a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student" target="_blank" rel="noopener noreferrer">Immigration Rules: Appendix Student</a> and <a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener noreferrer">Student visa on GOV.UK</a>.</p>
+  </div>
+</section>
+
+<section class="chapter chapter--closing">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">After you graduate</p>
+      <h2 class="t-heading section-head__title">Part-time work now is separate from sponsorship later.</h2>
+      <p class="section-head__support">When you are ready for a full-time role, see which roles your degree points to and which employers hold a sponsor licence.</p>
+    </div>
+    <div class="form-actions">
+      <a class="pill pill--primary" href="{% url 'jobs:role_discover' %}">Find your roles</a>
+      <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -7,14 +7,18 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import escape
 from docx import Document
 
 from accounts.tests import make_user
 from billing.models import Entitlement, Tier
+from config.test_landing import BANNED_PHRASES
 from jobs.cv_services import CVParser
 from jobs.models import Vacancy
+from jobs.part_time import ROLES, clean_town, indeed_url, reed_url
 from jobs.services import EntitlementService
 from jobs.vacancy_services import RSSSource, VacancyIngestionService
+from reference.legal import legal_copy
 from reference.models import SocOccupation, SocSicMap
 from sponsors.models import CompaniesHouseMatch, Sponsor, SponsorIngest
 
@@ -46,6 +50,71 @@ def docx_bytes(text):
     document.add_paragraph(text)
     document.save(buffer)
     return buffer.getvalue()
+
+
+class PartTimeLinkTests(SimpleTestCase):
+    def test_links_follow_the_sites_own_part_time_urls(self):
+        self.assertEqual(
+            reed_url("HR assistant", "Milton Keynes"),
+            "https://www.reed.co.uk/jobs/part-time-hr-assistant-jobs-in-milton-keynes"
+            "?keywords=hr+assistant&partTime=true&hideTrainingJobs=true&locationName=Milton+Keynes",
+        )
+        self.assertEqual(
+            reed_url("Data analyst"),
+            "https://www.reed.co.uk/jobs/part-time-data-analyst-jobs?keywords=data+analyst&partTime=true&hideTrainingJobs=true",
+        )
+        self.assertEqual(
+            indeed_url("Data analyst", "London"),
+            "https://uk.indeed.com/jobs?q=data+analyst&sc=0kf%3Ajt%28parttime%29%3B&l=London",
+        )
+        self.assertEqual(
+            indeed_url("Administrator"), "https://uk.indeed.com/jobs?q=administrator&sc=0kf%3Ajt%28parttime%29%3B"
+        )
+
+    def test_town_is_cleaned_before_it_reaches_a_link(self):
+        self.assertEqual(clean_town("  Milton   Keynes "), "Milton Keynes")
+        self.assertEqual(clean_town(" !! "), "")
+        self.assertEqual(len(clean_town("a" * 100)), 60)
+
+    def test_a_hostile_town_cannot_change_the_site_or_the_path(self):
+        url = reed_url("Administrator", "../evil.test/?x=1#")
+        self.assertTrue(url.startswith("https://www.reed.co.uk/jobs/part-time-administrator-jobs-in-evil-test-x-1?"), url)
+        self.assertIn("locationName=..%2Fevil.test%2F%3Fx%3D1%23", url)
+
+
+class PartTimePageTests(TestCase):
+    def get(self, **params):
+        return self.client.get(reverse("jobs:part_time"), params)
+
+    def test_page_is_public_and_offers_every_role_on_both_sites(self):
+        response = self.get()
+        self.assertEqual(response.status_code, 200)
+        for role in ROLES:
+            with self.subTest(role=role):
+                self.assertContains(response, escape(reed_url(role)))
+                self.assertContains(response, escape(indeed_url(role)))
+
+    def test_town_is_carried_into_the_links(self):
+        response = self.get(town="Milton Keynes")
+        self.assertContains(response, escape(reed_url("Administrator", "Milton Keynes")))
+        self.assertContains(response, 'value="Milton Keynes"')
+
+    def test_a_hostile_town_is_escaped(self):
+        self.assertNotContains(self.get(town='"><script>alert(1)</script>'), "<script>alert")
+
+    def test_states_the_student_hours_rule_and_the_disclaimer(self):
+        response = self.get()
+        self.assertContains(response, "up to 20 hours a week in term time")
+        self.assertContains(response, legal_copy()["not_advice"])
+
+    def test_never_promises_a_job_or_a_sponsorship(self):
+        lowered = self.get().content.decode().lower()
+        for phrase in BANNED_PHRASES:
+            with self.subTest(phrase=phrase):
+                self.assertNotIn(phrase, lowered)
+
+    def test_masthead_links_to_the_page_and_marks_it_current(self):
+        self.assertContains(self.get(), f'href="{reverse("jobs:part_time")}" aria-current="page">Part-time</a>')
 
 
 class CVParserTests(SimpleTestCase):
