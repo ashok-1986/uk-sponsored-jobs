@@ -5,6 +5,7 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import List, Optional, Tuple
 from django.db.models import Count, Q, Case, When, IntegerField
+from django.db.models.functions import Upper
 
 from billing.models import Tier
 from reference.models import SocDegreeMap, SocOccupation, SocSicMap, SocSkillMap
@@ -197,35 +198,8 @@ class ShortlistService:
         Returns:
             List of ShortlistItem objects, ranked by relevance
         """
-        # Get SOC codes for selected roles
-        soc_codes = []
-        if role_codes:
-            occupations = SocOccupation.objects.filter(code__in=role_codes).values_list("code", flat=True)
-            soc_codes = list(occupations)
-
-        # Base queryset
-        sponsors = Sponsor.objects.select_related("ch_match").filter(
-            ingest__status="active"
-        )
-
-        # Filter by role relevance
-        if soc_codes:
-            sponsors = self._filter_by_role(sponsors, soc_codes)
-
-        # Location filter
-        location = location.strip()
-        if location:
-            from django.db.models import Q
-            sponsors = sponsors.filter(
-                Q(town__icontains=location) | Q(county__icontains=location)
-            )
-
-        # Band filter
-        if band:
-            sponsors = sponsors.filter(ch_match__band=band)
-
         # Annotate with match quality score for ranking
-        sponsors = sponsors.annotate(
+        sponsors = self._matching(role_codes, location, band).annotate(
             match_quality=Case(
                 When(ch_match__band="clean", then=3),
                 When(ch_match__band="questionable", then=2),
@@ -233,18 +207,29 @@ class ShortlistService:
                 default=0,
                 output_field=IntegerField(),
             )
-        ).order_by("-match_quality", "organisation_name")[:limit]
+        ).order_by("-match_quality", "organisation_name", "town", "route")
+
+        # The register has one row per route, so gather rows into one entry per employer.
+        # shortcut: reads at most 20 rows per employer asked for, raise it if one ever holds more.
+        employers = {}  # (name, town) -> (best-ranked row, routes)
+        for sponsor in sponsors[: limit * 20]:
+            key = (sponsor.normalised_name, sponsor.town.upper())
+            if key not in employers:
+                if len(employers) == limit:
+                    break
+                employers[key] = (sponsor, [])
+            employers[key][1].append(sponsor.route)
 
         # Build shortlist items
         shortlist = []
-        for sponsor in sponsors:
-            match = sponsor.ch_match
+        for sponsor, routes in employers.values():
+            match = getattr(sponsor, "ch_match", None)  # no match row until the matching job has run
             item = ShortlistItem(
                 sponsor_id=sponsor.id,
                 organisation_name=sponsor.organisation_name,
                 town=sponsor.town,
                 county=sponsor.county,
-                route=sponsor.route,
+                route=", ".join(dict.fromkeys(filter(None, routes))),
                 match_band=match.band if match else "unmatched",
                 match_score=match.match_score if match else 0,
                 company_name=match.company_name if match else None,
@@ -258,6 +243,29 @@ class ShortlistService:
             shortlist.append(item)
 
         return shortlist
+
+    def count_employers(self, role_codes: List[str], location: str = "", band: str = "") -> int:
+        """How many employers match: one per name and town, however many routes each holds."""
+        rows = self._matching(role_codes, location, band)
+        return rows.values("normalised_name", town_key=Upper("town")).distinct().count()
+
+    def _matching(self, role_codes: List[str], location: str, band: str):
+        """Register rows of the active version that pass the role, location and match-quality filters."""
+        sponsors = Sponsor.objects.select_related("ch_match").filter(ingest__status="active")
+
+        soc_codes = []
+        if role_codes:
+            soc_codes = list(SocOccupation.objects.filter(code__in=role_codes).values_list("code", flat=True))
+        if soc_codes:
+            sponsors = self._filter_by_role(sponsors, soc_codes)
+
+        location = location.strip()
+        if location:
+            sponsors = sponsors.filter(Q(town__icontains=location) | Q(county__icontains=location))
+
+        if band:
+            sponsors = sponsors.filter(ch_match__band=band)
+        return sponsors
 
     def _filter_by_role(self, sponsors, soc_codes: List[str]):
         """Keep sponsors whose Companies House industry codes include one linked to these occupations.
@@ -297,8 +305,10 @@ class EntitlementService:
 
     @classmethod
     def tier_for(cls, user) -> str:
-        """The user's highest tier among their active entitlements; free if none."""
-        active = [e.tier for e in user.entitlements.all() if e.is_active()]
+        """The user's highest tier among their active entitlements; free if none or signed out."""
+        if not user.is_authenticated:
+            return Tier.FREE
+        active =[e.tier for e in user.entitlements.all() if e.is_active()]
         return max(active, key=list(cls.TIER_FEATURES).index, default=Tier.FREE)
 
     @classmethod

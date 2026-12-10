@@ -103,7 +103,7 @@
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Results</p>
-      <h2 class="t-heading section-head__title">{{ total }} sponsor{{ total|pluralize }} shown</h2>
+      <h2 class="t-heading section-head__title">{{ total }} matching employer{{ total|pluralize }}</h2>
       {% if selected_roles or selected_location or selected_band %}
       <p class="section-head__support">
         {% if selected_roles %}Role families: {% for role in selected_roles %}{{ role.title }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
@@ -149,8 +149,8 @@
       {% endfor %}
     </ul>
 
-    {% if total > 50 %}
-    <p class="t-list-copy results-note">Showing first 50 results. Pagination coming in next iteration.</p>
+    {% if total > shortlist_items|length %}
+    <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}The free view names {{ shortlist_items|length }} of them. Paid access to the rest is not open yet.{% endif %}</p>
     {% endif %}
   </div>
 </section>

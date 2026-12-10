@@ -215,12 +215,6 @@ class CvPackGateTests(TestCase):
         Entitlement.objects.create(user=self.user, tier=Tier.SCAN_CV_PACK)
         self.assertContains(self.client.get(reverse("jobs:cv_pack")), 'name="cv_file"')
 
-    def test_dashboard_sees_the_paid_tier(self):
-        Entitlement.objects.create(user=self.user, tier=Tier.ACCESS_90_DAY, expires_at=timezone.now() + timedelta(days=5))
-        response = self.client.get(reverse("jobs:dashboard"))
-        self.assertEqual(response.context["current_tier"], Tier.ACCESS_90_DAY)
-        self.assertTrue(response.context["can_access_cv"])
-
 
 class ShortlistPageTests(TestCase):
     def test_shortlist_with_results_renders(self):
@@ -233,9 +227,50 @@ class ShortlistPageTests(TestCase):
         CompaniesHouseMatch.objects.create(sponsor=sponsor, match_score=0, match_method="none", band="unmatched")
         self.assertContains(self.client.get(reverse("jobs:shortlist")), "Example Analytics Ltd")
 
-    def test_dashboard_shows_no_made_up_figures(self):
+    def test_old_dashboard_address_is_gone(self):
         self.client.force_login(make_user())
-        self.assertNotContains(self.client.get(reverse("jobs:dashboard")), "% complete")
+        self.assertEqual(self.client.get("/jobs/dashboard/").status_code, 404)
+
+
+class ShortlistCapTests(TestCase):
+    """PRD 8.1: free gets the match count and 3 named employers; Single Scan and above get more."""
+
+    def setUp(self):
+        ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
+        for letter in "ABCDE":
+            # Two register rows each (one per route) and no Companies House match row, as before the matching job.
+            for route in ("Skilled Worker", "Creative Worker"):
+                Sponsor.objects.create(
+                    ingest=ingest, organisation_name=f"Fake {letter} Ltd", normalised_name=f"FAKE {letter}",
+                    town="London", route=route,
+                )
+
+    def page(self, tier=None):
+        if tier is not None:
+            user = make_user()
+            if tier != Tier.FREE:
+                Entitlement.objects.create(user=user, tier=tier)
+            self.client.force_login(user)
+        return self.client.get(reverse("jobs:shortlist"))
+
+    def names(self, response):
+        return [item.organisation_name for item in response.context["shortlist_items"]]
+
+    def test_signed_out_visitor_gets_the_count_and_three_different_employers(self):
+        response = self.page()
+        self.assertEqual(response.context["total"], 5)
+        self.assertEqual(self.names(response), ["Fake A Ltd", "Fake B Ltd", "Fake C Ltd"])
+        self.assertNotContains(response, "Fake D Ltd")
+        self.assertContains(response, "Creative Worker, Skilled Worker")
+        self.assertContains(response, "not open yet")
+
+    def test_free_account_is_capped_too(self):
+        self.assertEqual(len(self.names(self.page(Tier.FREE))), 3)
+
+    def test_single_scan_sees_every_match(self):
+        response = self.page(Tier.SINGLE_SCAN)
+        self.assertEqual(len(self.names(response)), 5)
+        self.assertNotContains(response, "not open yet")
 
 
 class ShortlistRoleLinkTests(TestCase):

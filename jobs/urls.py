@@ -9,7 +9,6 @@ urlpatterns = [
     path("discover/", views.role_discover, name="role_discover"),
     path("part-time/", views.part_time, name="part_time"),
     path("shortlist/", views.shortlist, name="shortlist"),
-    path("dashboard/", views.dashboard, name="dashboard"),
     path("cv-pack/", views.cv_pack, name="cv_pack"),
     path("companies/", views.company_index, name="company_index"),
     path("companies/<str:company_number>/", views.company_detail, name="company_detail"),

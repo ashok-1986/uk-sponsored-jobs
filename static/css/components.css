@@ -848,7 +848,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 }
 .result-item {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr); /* one column on phones, so a long company name cannot overlap */
   gap: var(--space-24);
   align-items: start;
   padding: var(--space-24);
@@ -868,11 +868,10 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .result-item__band {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-8);
-  min-width: 180px;
 }
-.result-item__company { text-align: right; }
+.result-item__company { overflow-wrap: anywhere; }
 .band-badge {
   display: inline-block;
   padding: var(--space-6) var(--space-10);
@@ -1028,6 +1027,8 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   .result-item {
     grid-template-columns: 1fr 220px;
   }
+  .result-item__band { align-items: flex-end; }
+  .result-item__company { text-align: right; }
   .company-item {
     grid-template-columns: 1fr 120px 160px;
   }

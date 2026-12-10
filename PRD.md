@@ -184,8 +184,8 @@ International students in the UK don't know which roles their degree/strengths q
 ### 4.5 Account Page (`/account/`) — **Requires Login**
 - **Content:** the signed-in email, the mode chosen at registration, and one next step: "Find your roles"
 - **Part-time mode:** redirects to `/jobs/part-time/`
-- **Later:** the plan held and what it unlocks, once the free tier is enforced (§8)
-- **No applications pipeline, saved roles or profile-completion score.** Nothing in the site records applications, so there is nothing to show. `/jobs/dashboard/` is a leftover of the earlier scope and is to be removed or folded into this page
+- **Later:** the plan held and what it unlocks (§8)
+- **No applications pipeline, saved roles or profile-completion score.** Nothing in the site records applications, so there is nothing to show. The earlier `/jobs/dashboard/` page is removed
 
 ### 4.6 Disciplines Browse (`/disciplines/`) — Public
 - **Index:** Degree subjects + Skills as mono uppercase link grids with occupation counts
@@ -206,7 +206,7 @@ International students in the UK don't know which roles their degree/strengths q
 - **Role discovery:** degree + skills → 3–5 role families, each with its SOC code and a plain-English reason. The copy calls the links our own suggestions and tells the student to check each role against the official list
 - **Shortlist:** ranked employers for the selected roles, filtered by location and match band, with the match band shown as text
 - **Role-to-employer link:** the register holds no occupation data, so an employer is linked to a role through the SIC codes on its Companies House record, using `data/soc/sic_map.csv` (editorial, unreviewed by the adviser). The page says so. Employers with no Companies House match, or no industry code, do not appear once a role is selected
-- **Tiers:** free shows the match count and 3 named employers with careers links; Single Scan and above show the full ranked list (§8). Not yet enforced in the build
+- **Tiers:** free shows the match count and 3 named employers with careers links; Single Scan and above show the full ranked list (§8). The cap is enforced in the build: free sees 3 employers, paid sees up to 50. Not built: careers links on the page, and paging for longer paid lists
 
 ---
 
@@ -352,7 +352,6 @@ Landing → Role discovery → Shortlist (match count + 3 named employers with c
 - `/account/`
 - `/jobs/cv-pack/`
 - `/billing/checkout/<tier>/` and the checkout success and cancel pages
-- `/jobs/dashboard/` is a leftover of the earlier scope, to be removed or folded into `/account/` (§4.5)
 
 ### 8A.3 Mode-Based Access
 | Mode | Can Access |
@@ -511,7 +510,7 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 
 ### Phase 2 (Full-time MVP)
 - [ ] Registration → email verify → login → role discovery → shortlist → payment → account page
-- [ ] Free tier: count + 3 named employers
+- [x] Free tier: count + 3 named employers
 - [ ] Single Scan: ranked shortlist + careers links + live vacancies
 - [ ] Scan + CV Pack: CV upload → match score + missing skills + tailored draft
 - [ ] 90-Day: re-scans for 90 days
@@ -585,7 +584,7 @@ uk-sponsorship-portal/
 │   │   ├── company_detail.html
 │   │   ├── vacancy_detail.html
 │   │   ├── cv_pack.html
-│   │   └── cv_pack_result.html             # dashboard.html and post.html are leftovers of the earlier scope, to delete
+│   │   └── cv_pack_result.html             # post.html is a leftover of the earlier scope, to delete
 │   ├── free_tools/
 │   │   ├── visa_runway.html
 │   │   └── register_plain.html

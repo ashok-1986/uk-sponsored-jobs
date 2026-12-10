@@ -11,7 +11,7 @@ State on 6 Dec 2026. Each line names what it waits on.
 
 ## Waiting on a founder decision
 
-- **Selling the shortlist.** The role filter now works through industry codes (see "Waiting on the adviser"), but nothing enforces the free tier: the shortlist is public, shows up to 50 employers and headlines "50 sponsors found" when the true count is higher. The PRD's free tier is the match count plus 3 named employers. This blocks the pricing page and selling Single Scan until the free tier is enforced and the adviser has looked at the industry mapping.
+- **Selling the shortlist.** The free tier is enforced: signed-out and free visitors get the match count and 3 employers, Single Scan and above get up to 50. Still in the way of a sale: no page has a price or a buy button, a paid list over 50 has no paging, no careers link is shown, and the adviser has not looked at the industry mapping. The cap is per search, so a different location or match-quality filter names a different 3.
 - **The adviser's name in git history.** It was removed from every file on 6 Dec, but older commits and the message of commit `cae1a2f` still contain it, and the GitHub repo is public. Removing it needs a history rewrite and force-push, or making the repo private.
 - **Product name and domain.** The wordmark is plain text until then. The domain also decides HSTS preload, which is hard to undo, so it is off (`security.W021` is silenced with a comment).
 - **Hosting, region and the weekly scheduler.** The privacy policy says the country will be named before launch. The reverse proxy must also cap request size: Django only checks a CV's size after the upload has arrived.
@@ -27,6 +27,6 @@ State on 6 Dec 2026. Each line names what it waits on.
 
 ## Open questions
 
-- **Leftovers of the job-board scope.** `PRD.md` 1.1 (7 Dec) dropped the applications pipeline, saved roles, employer posting and salaries, and puts the account page at `/account/`. Still in the code, to delete: `/jobs/dashboard/` and its template, the `SavedRole` model (it needs a migration), the orphan `templates/jobs/post.html`, and the unrouted `jobs.views.checkout_start`.
+- **Leftovers of the job-board scope.** `PRD.md` 1.1 (7 Dec) dropped the applications pipeline, saved roles, employer posting and salaries, and puts the account page at `/account/`. `/jobs/dashboard/` is gone. Still in the code, to delete: the `SavedRole` and `billing.Application` models (each needs a migration), the orphan `templates/jobs/post.html`, and the unrouted `jobs.views.checkout_start`.
 - **Which pages need login.** `PRD.md` 1.1 records sponsor search, companies, vacancies, role discovery and the shortlist as public in the current build, which suits search traffic (§8A.1 and open question 8). It waits on the founder's confirmation; making any of them private means changing the `PUBLIC` list in `config/tests.py` on purpose.
 - **`PRD.md` and `PLAN.md` disagree on scope.** The PRD added payments, CV Pack and part-time mode, which the first build brief excluded. `PLAN.md` has not been reconciled with it.

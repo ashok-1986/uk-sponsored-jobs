@@ -14,7 +14,7 @@
       <h1 class="t-display">Something went wrong.</h1>
       <p class="t-lead hero-lead">{{ error|default:"We couldn't process your payment. Please try again." }}</p>
       <div class="hero-actions">
-        <a class="pill pill--primary" href="{% url 'jobs:dashboard' %}">Back to dashboard</a>
+        <a class="pill pill--primary" href="{% url 'account' %}">Back to your account</a>
         <a class="pill pill--secondary" href="{% url 'jobs:shortlist' %}">Try again</a>
       </div>
     </div>

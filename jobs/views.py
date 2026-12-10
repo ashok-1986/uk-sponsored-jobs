@@ -1,4 +1,4 @@
-"""Views for job search, company profiles, role discovery, and candidate dashboard."""
+"""Views for sponsor search, company profiles, role discovery and the shortlist."""
 import logging
 from collections import Counter
 from django.contrib.auth.decorators import login_not_required, login_required
@@ -8,7 +8,6 @@ from django.views.decorators.http import require_GET, require_http_methods
 from django.http import JsonResponse
 from django.conf import settings
 
-from billing.models import Application, Tier
 from jobs.models import Vacancy
 from reference.models import SocDegreeMap, SocOccupation, SocSkillMap
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
@@ -18,6 +17,8 @@ from jobs.part_time import clean_town, searches
 
 logger = logging.getLogger(__name__)
 MAX_CV_BYTES = 5 * 1024 * 1024
+FREE_EMPLOYERS = 3   # PRD 8.1: free gets the match count and 3 named employers
+PAID_EMPLOYERS = 50  # shortcut: no paging yet, add it before selling a longer paid list
 
 @login_not_required
 @require_GET
@@ -112,12 +113,14 @@ def shortlist(request):
     location = request.GET.get("location", "").strip()
     band = request.GET.get("band", "").strip()
 
+    # The cap is applied on the server, so a free page never contains the other names.
+    paid = EntitlementService.can_access(EntitlementService.tier_for(request.user), "shortlist")
     service = ShortlistService()
     shortlist_items = service.build_shortlist(
         role_codes=role_codes,
         location=location,
         band=band,
-        limit=50,
+        limit=PAID_EMPLOYERS if paid else FREE_EMPLOYERS,
     )
 
     # Get role families for display
@@ -134,7 +137,8 @@ def shortlist(request):
 
     context = {
         "shortlist_items": shortlist_items,
-        "total": len(shortlist_items),
+        "total": service.count_employers(role_codes, location, band),
+        "paid": paid,
         "selected_roles": list(SocOccupation.objects.filter(code__in=role_codes)) if role_codes else [],
         "selected_location": location,
         "selected_band": band,
@@ -144,41 +148,6 @@ def shortlist(request):
         "all_role_families": SocOccupation.objects.all().order_by("title"),
     }
     return render(request, "jobs/shortlist.html", context)
-
-
-@login_required
-def dashboard(request):
-    """Candidate dashboard: applications pipeline, saved roles, profile completion."""
-    from accounts.models import Profile
-
-    profile = request.user.profile
-    is_full_time = profile.mode == Profile.Mode.FULL_TIME
-
-    tier = EntitlementService.tier_for(request.user)
-    can_access_cv = EntitlementService.can_access(tier, "cv_pack")
-
-    # Get user's applications
-    applications_qs = Application.objects.filter(user=request.user).select_related(
-        "sponsor", "sponsor__ch_match"
-    ).order_by("-created_at")
-
-    applications = {
-        "saved": applications_qs.filter(status=Application.Status.SAVED)[:10],
-        "applied": applications_qs.filter(status=Application.Status.APPLIED)[:10],
-        "in_review": applications_qs.filter(status=Application.Status.IN_REVIEW)[:10],
-        "interview": applications_qs.filter(status=Application.Status.INTERVIEW)[:10],
-        "offer": applications_qs.filter(status=Application.Status.OFFER)[:5],
-        "rejected": applications_qs.filter(status=Application.Status.REJECTED)[:10],
-    }
-
-    context = {
-        "is_full_time": is_full_time,
-        "applications": applications,
-        "user": request.user,
-        "can_access_cv": can_access_cv,
-        "current_tier": tier,
-    }
-    return render(request, "jobs/dashboard.html", context)
 
 
 @login_required
