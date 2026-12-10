@@ -3,6 +3,7 @@ Free tools for traffic and lead generation:
 - Visa Runway Planner
 - Plain-word Register Pages (SEO)
 """
+import calendar
 import json
 from datetime import date, timedelta
 from django.contrib.auth.decorators import login_not_required, login_required
@@ -14,6 +15,17 @@ from django.urls import reverse
 from sponsors.models import Sponsor
 from sponsors.stats import index_facts
 
+# https://www.gov.uk/graduate-visa, read 10 December 2026. The length depends on the application date.
+# A doctorate gets 3 years, which this tool does not count.
+GRADUATE_18_MONTHS_FROM = date(2027, 1, 1)
+
+
+def add_months(day, months):
+    """The same day some months later, kept inside that month (31 August + 18 months is 28 February)."""
+    years, month = divmod(day.month - 1 + months, 12)
+    year, month = day.year + years, month + 1
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
 
 @login_not_required
 @require_GET
@@ -22,7 +34,7 @@ def visa_runway_planner(request):
     # Get query params
     visa_type = request.GET.get("visa_type", "graduate")  # graduate, skilled_worker, student
     visa_expiry = request.GET.get("visa_expiry")  # YYYY-MM-DD
-    graduation_date = request.GET.get("graduation_date")  # YYYY-MM-DD
+    application_date = request.GET.get("application_date")  # YYYY-MM-DD, Graduate visa only
 
     today = date.today()
     result = {"visa_type": visa_type, "today": today.isoformat()}
@@ -54,14 +66,15 @@ def visa_runway_planner(request):
         except ValueError:
             result["error"] = "Invalid visa_expiry format. Use YYYY-MM-DD."
 
-    if visa_type == "graduate" and graduation_date:
+    if visa_type == "graduate" and application_date:
         try:
-            grad = date.fromisoformat(graduation_date)
-            # Graduate visa: 2 years (3 years for PhD)
-            # Assume 2 years unless PhD
-            visa_end = grad + timedelta(days=730)  # 2 years
+            applied = date.fromisoformat(application_date)
+            new_rule = applied >= GRADUATE_18_MONTHS_FROM
+            # The visa starts on approval, so counting from the application date errs on the early side.
+            visa_end = add_months(applied, 18 if new_rule else 24)
             result["visa_end_date"] = visa_end.isoformat()
-            result["visa_duration_years"] = 2
+            result["visa_length"] = "18 months" if new_rule else "2 years"
+            result["application_date"] = application_date
 
             if "days_left" not in result:
                 days_left = (visa_end - date.today()).days
@@ -69,7 +82,7 @@ def visa_runway_planner(request):
                 result["months_left"] = round(max(0, days_left / 30.44), 1)
 
         except ValueError:
-            result["error"] = "Invalid graduation_date format. Use YYYY-MM-DD."
+            result["error"] = "Invalid application_date format. Use YYYY-MM-DD."
 
     # Add contextual advice
     if result.get("days_left", 0) < 180 and not result.get("expired", False):

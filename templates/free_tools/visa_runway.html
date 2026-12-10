@@ -12,12 +12,12 @@
     <div class="hero">
       <p class="eyebrow">Free tool</p>
       <h1 class="t-display">Visa Runway Calculator</h1>
-      <p class="t-lead hero-lead">Calculate how long you can stay and work in the UK based on your visa expiry or graduation date.</p>
+      <p class="t-lead hero-lead">Calculate how long you can stay and work in the UK, from your visa expiry date or the date you apply for a Graduate visa.</p>
       <form method="get" action="{% url 'free_tools:visa_runway' %}" class="search-form">
         <div class="search-form__row">
           <label class="search-form__label" for="id_visa_type">Visa type</label>
           <select class="search-form__select" id="id_visa_type" name="visa_type" aria-label="Visa type">
-            <option value="graduate" {% if result.visa_type == "graduate" %}selected{% endif %}>Graduate (2 years)</option>
+            <option value="graduate" {% if result.visa_type == "graduate" %}selected{% endif %}>Graduate (2 years, or 18 months if you apply from 2027)</option>
             <option value="skilled_worker" {% if result.visa_type == "skilled_worker" %}selected{% endif %}>Skilled Worker (up to 5 years)</option>
             <option value="student" {% if result.visa_type == "student" %}selected{% endif %}>Student (course duration)</option>
           </select>
@@ -27,8 +27,8 @@
           <input type="date" class="search-form__input" id="id_visa_expiry" name="visa_expiry" value="{{ result.visa_expiry|default:'' }}" aria-label="Visa expiry date">
         </div>
         <div class="search-form__row">
-          <label class="search-form__label" for="id_graduation_date">Graduation date (for Graduate visa)</label>
-          <input type="date" class="search-form__input" id="id_graduation_date" name="graduation_date" value="{{ result.graduation_date|default:'' }}" aria-label="Graduation date">
+          <label class="search-form__label" for="id_application_date">Date you apply for the Graduate visa</label>
+          <input type="date" class="search-form__input" id="id_application_date" name="application_date" value="{{ result.application_date|default:'' }}" aria-label="Date you apply for the Graduate visa">
         </div>
         <div class="search-form__actions">
           <button type="submit" class="pill pill--primary">Calculate runway</button>
@@ -81,6 +81,10 @@
       {% endif %}
     </ul>
 
+    {% if result.visa_length %}
+    <p class="t-list-copy results-note">Counted as {{ result.visa_length }} from your application date. Your visa starts on the day it is approved, so it may end a little later. A PhD or other doctorate gets 3 years, which this tool does not count. <a href="https://www.gov.uk/graduate-visa">Check GOV.UK</a>.</p>
+    {% endif %}
+
     {% if result.advice %}
     <div class="section-head section-head--center mt-48">
       <h2 class="t-heading section-head__title">Advice</h2>
@@ -111,7 +115,7 @@
       <p class="eyebrow">Calculate your visa runway</p>
       <h2 class="t-heading section-head__title">Enter your visa details above</h2>
     </div>
-    <p class="t-body">Select your visa type and enter your visa expiry date (or graduation date for Graduate visa) to see how long you can stay and work in the UK.</    </p>
+    <p class="t-body">Select your visa type and enter your visa expiry date (or, for a Graduate visa, the date you apply) to see how long you can stay and work in the UK.</p>
   </div>
 </section>
 {% endif %}

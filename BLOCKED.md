@@ -18,7 +18,7 @@ State on 6 Dec 2026. Each line names what it waits on.
 - **Email provider.** Prod reads SMTP settings from env vars; dev prints emails to the console.
 - **Merchant of record.** SumUp checkout is built (`billing/views.py`), but `PRD.md` still lists Paddle or Lemon Squeezy, and no sandbox payment has been made.
 - **Part-time data source.** The part-time page (`/jobs/part-time/`) builds outbound Reed and Indeed searches for seven roles, plus work-hours guidance, so it needs no data source. Reed's link shape was checked against Reed's own links on 10 December 2026. For Indeed, the page loaded and returned part-time listings, but the filter chip was not seen. The editorial SOC list in `jobs/services.py` is used only by role discovery's `mode=part_time`, which nothing links to. An in-house part-time shortlist still needs a data source.
-- **Graduate visa length.** The visa runway calculator assumes 2 years. GOV.UK says 2 years for applications on or before 31 December 2026 and 18 months on or after 1 January 2027. Not yet changed.
+- **Graduate visa length.** The visa runway calculator now counts from the application date: 2 years up to 31 December 2026, 18 months from 1 January 2027 (GOV.UK, read 10 December 2026). It does not count the 3 years for a doctorate. Its under-6-months advice still mentions a visa extension, but GOV.UK says a Graduate visa cannot be extended.
 
 ## Waiting on outside review
 
