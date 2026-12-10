@@ -6,28 +6,8 @@
 {% endblock %}
 {% block content %}
 
-{# 1. Promise. The centred opening, then the actions. #}
-<section class="hero-screen" id="top">
-  <div class="container">
-    <div class="hero">
-      <p class="eyebrow">From the gov.uk sponsor register</p>
-      <h1 class="t-display">Know which employers hold a sponsor licence <span class="marker">before you apply</span>.</h1>
-      <p class="t-lead hero-lead">Every row of the gov.uk register, matched to a Companies House record, so you can see how solid an entry is.</p>
-      <div class="hero-actions">
-        {% if user.is_authenticated %}
-        <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>
-        {% else %}
-        <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
-        {% endif %}
-        <a class="pill pill--secondary" href="#method">See how it works</a>
-      </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
-    </div>
-  </div>
-</section>
-
-{# 2. The media reveal. The wordmark, drawn live, edge to edge. #}
-<div class="tech-text-hero" data-tech-text
+{# 1. The wordmark, drawn live, edge to edge. #}
+<div class="tech-text-hero tech-text-hero--lead" data-tech-text
      role="img"
      aria-label="UK Sponsorship Portal"
      data-text="UK Sponsorship Portal"
@@ -45,6 +25,26 @@
      data-speed="0.8">
   <canvas class="tech-text-canvas"></canvas>
 </div>
+
+{# 2. Promise. The centred opening, then the actions. #}
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero hero--reveal">
+      <p class="eyebrow">From the gov.uk sponsor register</p>
+      <h1 class="t-display">Build your approach to <span class="marker">UK&nbsp;sponsorship</span>.</h1>
+      <p class="t-lead hero-lead">Every row of the gov.uk register, matched to a Companies House record, so you can see how solid an entry is.</p>
+      <div class="hero-actions">
+        {% if user.is_authenticated %}
+        <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>
+        {% else %}
+        <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+        {% endif %}
+        <a class="pill pill--secondary" href="#method">See how it works</a>
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
+  </div>
+</section>
 
 {# 3. Stakes. The thesis on the left, its consequence on the right, then the numbered cards. #}
 <section class="contrast-band" id="stakes">
@@ -74,11 +74,14 @@
         <p class="eyebrow">What you can check</p>
         <h2 class="t-heading split-chapter__title">Read the licence, then read the match.</h2>
         <p class="t-body split-chapter__support">Every entry carries what the register says and how well we could match the name. A doubtful match reads as doubtful.</p>
-        {% include "partials/capability_list.html" with items=capability_items %}
+        {% if bands %}{% include "partials/capability_list.html" with items=capability_items %}{% endif %}
       </div>
       <div class="split-chapter__media">
+        {# With no match run there is no figure, so the list takes the second column. #}
         {% if bands %}
         {% include "partials/match_figure.html" with bands=bands total_label=band_total_label total_copy=band_total_copy %}
+        {% else %}
+        {% include "partials/capability_list.html" with items=capability_items %}
         {% endif %}
       </div>
     </div>

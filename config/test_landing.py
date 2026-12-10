@@ -128,15 +128,22 @@ class LandingPageTestCase(TestCase):
         self.assertNotRegex(html, r"\sstyle=")
         self.assertNotRegex(html, r"\son[a-z]+=")
 
-    def test_the_media_reveal_follows_the_promise(self):
-        """DESIGN.md's first screen puts the promise and the actions above the media."""
+    def test_the_animated_title_comes_before_the_promise(self):
         self.make_run()
         html = self.get_landing().content.decode()
-        promise = html.index("hero-screen")
-        actions = html.index("hero-actions")
-        media = html.index("tech-text-hero")
-        self.assertLess(promise, actions)
-        self.assertLess(actions, media)
+        self.assertLess(html.index("tech-text-hero"), html.index("hero-screen"))
+        self.assertLess(html.index("hero-screen"), html.index("hero-actions"))
+
+    def test_without_a_run_the_check_chapter_has_no_empty_column(self):
+        html = self.get_landing().content.decode()
+        media = html[html.index('class="split-chapter__media"') : html.index('class="statement-band"')]
+        self.assertIn("capability-list", media)
+
+    def test_the_headline_is_about_building_an_approach_to_sponsorship(self):
+        html = self.get_landing().content.decode()
+        headline = re.search(r"<h1[^>]*>(.*?)</h1>", html, flags=re.S).group(1)
+        # The non-breaking space keeps "UK sponsorship" on one line.
+        self.assertEqual(re.sub(r"<[^>]+>", "", headline), "Build your approach to UK&nbsp;sponsorship.")
 
     def test_the_two_actions_are_an_ink_pill_and_a_pale_pill(self):
         self.make_run()
