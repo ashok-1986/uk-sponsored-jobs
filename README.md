@@ -47,7 +47,7 @@ docker compose run --rm worker match_companies_house
 
 - **`ingest_register`** finds the latest register CSV through the gov.uk Content API, skips it if unchanged (sha256), checks the header and row count (a file under 80% of the active version's rows is rejected), loads it as a new version in one transaction, then keeps the newest 4 versions. On any error the active version stays live and the command exits non-zero.
 - **`match_companies_house`** downloads the Companies House free bulk snapshot (about 470 MB zipped) into `var/ch/`, loads it into `ch_company` once per snapshot, matches every register row by normalised name (exact first, then `pg_trgm` fuzzy, with town breaking ties), keeps unmatched rows, and prints a report. It writes 50 questionable matches to `reports/ch_match_sample_<date>.csv` for checking by hand. The first load takes a long time and several GB of disk inside Postgres.
-- **`load_soc`** loads the editable SOC mapping CSVs in `data/soc/` (headers only for now, see `BLOCKED.md`).
+- **`load_soc`** replaces the SOC mapping tables with the CSVs in `data/soc/`. The web container runs it at every start, so a CSV change goes live with the next deploy.
 
 ### Weekly schedule
 

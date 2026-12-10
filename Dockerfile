@@ -20,7 +20,8 @@ RUN useradd --create-home --uid 10001 app \
 USER app
 
 EXPOSE 8000
-# Static files are collected at start because prod settings need runtime secrets. Migrations run
-# here too (over DIRECT_DATABASE_URL, see config/settings.py) so a deploy needs no separate step.
+# Static files are collected at start because prod settings need runtime secrets. Migrations and
+# the SOC tables load here too (over DIRECT_DATABASE_URL, see config/settings.py) so a deploy
+# needs no separate step. load_soc replaces those tables in one transaction, so repeats are safe.
 # Render sets $PORT; 1 worker x 4 threads stays inside a 512 MB free instance.
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 4"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py load_soc && python manage.py collectstatic --noinput && gunicorn config.wsgi --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 4"]
