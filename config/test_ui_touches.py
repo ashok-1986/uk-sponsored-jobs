@@ -14,6 +14,10 @@ class RotatingWordTests(TestCase):
         self.assertIn("data-rotate-toggle", html)  # keyboard users can pause it
         self.assertIn("js/rotate.js", html)
 
+    def test_the_word_stops_if_reduced_motion_is_turned_on_later(self):
+        script = (settings.BASE_DIR / "static/js/rotate.js").read_text(encoding="utf-8")
+        self.assertIn("!reduced.matches", script.split("setInterval(")[1])
+
 
 class PillarTests(TestCase):
     def test_three_pillars_follow_the_hero_in_order(self):
@@ -31,5 +35,6 @@ class FindingRolesTests(TestCase):
         self.assertIn("js/finding.js", html)
         self.assertNotIn("<progress", html)  # nothing here knows how far along it is
         script = (settings.BASE_DIR / "static/js/finding.js").read_text(encoding="utf-8")
-        self.assertIn('"aria-busy"', script)
+        self.assertNotIn("aria-busy", script)  # a busy ancestor can silence the status message
+        self.assertIn('"data-busy"', script)
         self.assertIn("Finding roles...", script)
