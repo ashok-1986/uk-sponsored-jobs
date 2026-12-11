@@ -3,7 +3,7 @@
 
 A bridge between international students and the gov.uk Register of Licensed Sponsors. It shows whether an organisation holds a sponsor licence. It never claims that a licence means a job offer or an offer of sponsorship.
 
-This repo is the Pre-MVP foundation: data jobs, schema, auth and design tokens. `PLAN.md` holds the approved plan and its assumptions. `BLOCKED.md` lists what is waiting on someone else.
+As of 11 Dec 2026 the repo also holds role discovery, the shortlist (free cap 3, paid cap 50), vacancies, CV Pack code (switched off), a part-time search page, free tools, and SumUp checkout code (no buy button yet). `PLAN.md` holds the approved plan and its assumptions. `BLOCKED.md` lists what is waiting on someone else.
 
 ## Stack
 
@@ -81,7 +81,10 @@ CI (`.github/workflows/ci.yml`) runs the tests, `makemigrations --check`, `check
 | `accounts/` | Users, profiles, auth views, rate limits, audit log |
 | `sponsors/` | Register ingest, Companies House load and matching |
 | `reference/` | SOC mapping tables and loader, legal copy reader |
-| `billing/` | Orders and entitlements (schema only) |
+| `billing/` | Orders, entitlements and SumUp checkout (built, not on sale; only the £9.99 tier can be bought) |
+| `jobs/` | Sponsor search, role discovery, shortlist, part-time links, vacancies, CV Pack code |
+| `free_tools/` | Visa runway planner and register explainer |
+| `render.yaml` | Render Blueprint: one free web service, Neon database, GitHub Actions data jobs |
 | `content/legal_copy.toml` | Every legal line and disclaimer, in one file |
 | `static/` | Design tokens, components, `js/motion.js`, self-hosted fonts (Inter and Geist Mono, SIL OFL) |
 | `templates/` | Page templates and plain-text emails |

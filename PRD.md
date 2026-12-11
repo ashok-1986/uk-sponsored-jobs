@@ -26,7 +26,7 @@
 - **Full-time** — graduate roles requiring Skilled Worker sponsorship  
 - **Part-time** — hourly/casual work during study (no sponsor licence needed)  
 
-**Pricing (one-off, no subscription):**  
+**Pricing (one-off, no subscription).** *Status on 11 Dec 2026: only Single Scan (£9.99) can be bought, in code. Scan + CV Pack and 90-Day Access are switched off in `billing/views.py`, and no page has a buy button yet. The £16.99 tier students said yes to is the blocked one.*  
 | Tier | Price | Includes |
 |------|-------|----------|
 | Free | £0 | Match count + 3 named employers with careers links |
@@ -324,11 +324,15 @@ Landing → Role discovery → Shortlist (match count + 3 named employers with c
 | Tier | `entitlements.tier` | `features` JSON |
 |------|---------------------|-----------------|
 | Free | `free` | `{"shortlist": false, "cv_pack": false, "rescans_days": 0}` |
-| Single Scan | `single` | `{"shortlist": true, "cv_pack": false, "rescans_days": 0}` |
-| Scan + CV Pack | `cv_pack` | `{"shortlist": true, "cv_pack": true, "rescans_days": 0}` |
-| 90-Day | `access_90` | `{"shortlist": true, "cv_pack": true, "rescans_days": 90}` |
+| Single Scan | `single_scan` | `{"shortlist": true, "cv_pack": false, "rescans_days": 0}` |
+| Scan + CV Pack | `scan_cv_pack` | `{"shortlist": true, "cv_pack": true, "rescans_days": 0}` |
+| 90-Day | `access_90_day` | `{"shortlist": true, "cv_pack": true, "rescans_days": 90}` |
+
+*Corrected 11 Dec 2026: the tier values above are the ones in `billing/models.py`. The free cap (3 employers) and the paid cap (50) are enforced on the server in `jobs/views.py`.*
 
 ### 8.3 Payment Flow
+*Status 11 Dec 2026: SumUp hosted checkout is built (`billing/views.py`) and verifies each payment by re-reading it from SumUp. No sandbox payment has been made, there is no buy button, and `checkout_start` rejects `scan_cv_pack` and `access_90_day`. The 90-day daily re-scan is not scheduled: the `rescan_shortlists` command exists but nothing runs it.*
+
 1. User selects tier → redirected to the merchant of record (not chosen: SumUp checkout is built, the BRD names Paddle or Lemon Squeezy)
 2. Webhook confirms payment → create `Order` + `Entitlement` with tier + expiry
 3. UI gates features via `request.user.entitlement.features`
