@@ -64,7 +64,7 @@ Verify: `docker compose up db` works; the test suite runs green; `check --deploy
 - `ch_company`: staging table for the Companies House snapshot (number, name, normalised name, status, postcode, post town, SIC 1–4, snapshot date)
 - `companies_house_match`: one per sponsor row: CH number, name, status, postcode, SIC codes, `match_score`, `match_method` (exact | fuzzy | none), matched_at. Unmatched rows have null CH fields
 - `soc_occupation`, `soc_degree_map`, `soc_skill_map`: loaded from CSV files in `data/soc/` by a command, so the CSVs are the editable source. Each map row has a `reason` text for BR-06. Only fake rows until the adviser's data arrives
-- `entitlements`, `orders`: schema only, no payment logic
+- `entitlements`, `orders`: schema only, no payment logic *(11 Dec 2026: out of date. SumUp checkout code exists in `billing/views.py`; see PRD 8.3)*
 - `audit_log`: event, user, IP, timestamp, detail (never passwords or tokens)
 - `rate_limit`: key, window, count
 - Legal copy and disclaimers: one file, `content/legal_copy.toml`, read with the stdlib. It is written fresh and marked as a draft for the solicitor
@@ -89,7 +89,7 @@ Verify: unit tests for the normaliser (suffixes, `&`, `T/A`, punctuation) and th
 
 Register (email, password, mode) → always "check your email", so the response never reveals whether an account exists → signed verification link → login, blocked until verified → logout (POST only) → password reset (1-hour token, same response whether or not the email exists). Argon2id, `LoginRequiredMiddleware` (deny by default, public views opt out), DB sessions rotated at login, CSRF on every form, rate limits (A6, returning 429), and the same error message for an unknown email or a wrong password. Every query is scoped to `request.user`, with no object ids in URLs. Headers: CSP `default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`, HSTS (prod), nosniff, Referrer-Policy, X-Frame-Options DENY, COOP, Permissions-Policy.
 
-Verify (tests): hash starts `argon2$argon2id$`; identical error text for both login failures; registering an existing email gives an identical response; an unverified user can't log in; expired tokens are refused; reset works end to end; logout rejects GET; CSRF is enforced; the 6th login attempt returns 429; part-time → waitlist; every non-public URL redirects anonymous users; headers and CSP appear on every response; audit rows are written with no secrets; a banned-phrase test fails if any template or legal copy says "will sponsor" or "guaranteed".
+Verify (tests): hash starts `argon2$argon2id$`; identical error text for both login failures; registering an existing email gives an identical response; an unverified user can't log in; expired tokens are refused; reset works end to end; logout rejects GET; CSRF is enforced; the 6th login attempt returns 429; part-time → account page (the waitlist was replaced, see A9; 11 Dec 2026); every non-public URL redirects anonymous users; headers and CSP appear on every response; audit rows are written with no secrets; a banned-phrase test fails if any template or legal copy says "will sponsor" or "guaranteed".
 
 ### 7. Design tokens and components
 

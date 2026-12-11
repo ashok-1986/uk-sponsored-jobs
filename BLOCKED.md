@@ -1,6 +1,6 @@
 # What is still blocked
 
-State on 6 Dec 2026. Each line names what it waits on.
+State on 6 Dec 2026, updated 11 Dec 2026 (docs audit, see the dated notes). Each line names what it waits on.
 
 ## Waiting on the adviser
 
@@ -30,3 +30,9 @@ State on 6 Dec 2026. Each line names what it waits on.
 - **Leftovers of the job-board scope.** `PRD.md` 1.1 (7 Dec) dropped the applications pipeline, saved roles, employer posting and salaries, and puts the account page at `/account/`. `/jobs/dashboard/` is gone. Still in the code, to delete: the `SavedRole` and `billing.Application` models (each needs a migration), the orphan `templates/jobs/post.html`, and the unrouted `jobs.views.checkout_start`.
 - **Which pages need login.** `PRD.md` 1.1 records sponsor search, companies, vacancies, role discovery and the shortlist as public in the current build, which suits search traffic (§8A.1 and open question 8). It waits on the founder's confirmation; making any of them private means changing the `PUBLIC` list in `config/tests.py` on purpose.
 - **`PRD.md` and `PLAN.md` disagree on scope.** The PRD added payments, CV Pack and part-time mode, which the first build brief excluded. `PLAN.md` has not been reconciled with it.
+
+## Audit notes, 11 Dec 2026
+
+- **Price on sale.** Only Single Scan (£9.99) can be bought. `checkout_start` rejects Scan + CV Pack (£16.99) and 90-Day Access (£19.99), and no template has a buy button or a price. The £16.99 price students agreed to is not on sale.
+- **Data analyst (SOC 3544).** The GOV.UK Temporary Shortage List page (read 11 Dec 2026) lists 3544 Data analysts at £34,900 standard and £28,600 lower rate. The page shows no end date, only "Published 22 July 2025". The end date is still unconfirmed, so the 31 Dec 2026 claim has no source. Ask the Home Office or check the Migration Advisory Committee review before selling a data analyst route.
+- **Tests not run in this audit.** They need Python 3.13 and Postgres 17 (`pg_trgm`), which the audit sandbox lacks. The last result is whatever CI shows for `82af4d1`. About 170 test functions exist across the apps, plus Node tests for the motion maths.
