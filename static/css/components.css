@@ -1371,3 +1371,14 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 @media (min-width: 768px) {
   .pillars { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Waiting for role discovery: an indeterminate bar in ink, label only when motion is reduced. */
+.finding { grid-column: 1 / -1; width: 100%; }
+.finding__label { margin: 0 0 var(--space-8); }
+.finding__label:empty { margin: 0; }
+.finding__track { display: none; height: 3px; overflow: hidden; background-color: var(--color-rule); }
+@media (prefers-reduced-motion: no-preference) {
+  form[aria-busy="true"] .finding__track { display: block; }
+  .finding__track::after { content: ""; display: block; width: 40%; height: 100%; background-color: var(--color-ink); animation: finding 1.2s ease-in-out infinite; }
+}
+@keyframes finding { from { translate: -100% 0; } to { translate: 250% 0; } }

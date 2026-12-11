@@ -21,3 +21,15 @@ class PillarTests(TestCase):
         places = [html.index(t) for t in ("hero-note", "Pick the right role", "Find sponsors near you", "Know your runway")]
         self.assertEqual(places, sorted(places))
         self.assertEqual(html.count('class="pillar"'), 3)
+
+
+class FindingRolesTests(TestCase):
+    def test_role_discovery_announces_the_wait_without_faking_progress(self):
+        html = self.client.get(reverse("jobs:role_discover")).content.decode()
+        self.assertIn("data-finding", html)
+        self.assertIn('role="status"', html)
+        self.assertIn("js/finding.js", html)
+        self.assertNotIn("<progress", html)  # nothing here knows how far along it is
+        script = (settings.BASE_DIR / "static/js/finding.js").read_text(encoding="utf-8")
+        self.assertIn('"aria-busy"', script)
+        self.assertIn("Finding roles...", script)
