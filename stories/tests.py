@@ -11,6 +11,15 @@ class StoryTests(SimpleTestCase):
         self.assertContains(response, reverse("free_tools:register_plain"))  # covered by the plain-English guide
         self.assertNotContains(response, "Why a licence is not a job offer")  # not written yet
 
+    def test_the_section_is_called_guides_everywhere_a_reader_looks(self):
+        index = self.client.get(reverse("stories:index"))
+        self.assertContains(index, "<title>Guides · UK Sponsorship Portal</title>")
+        detail = self.client.get(reverse("stories:detail", args=["how-the-names-were-matched"]))
+        self.assertContains(detail, "Back to all guides")
+        for response in (index, detail):
+            for old in ("Stories", ">Notes<", "Read the note", "all notes", "What we have written"):
+                self.assertNotContains(response, old)
+
     def test_index_has_no_card_that_links_back_to_itself(self):
         self.assertNotContains(self.client.get(reverse("stories:index")), "Every note we have written")
 

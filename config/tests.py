@@ -83,6 +83,13 @@ class PlatformTests(TestCase):
         self.assertContains(response, f'<a class="masthead-link" href="{reverse("stories:index")}">Guides</a>')
         self.assertNotContains(response, ">Jobs</a>")  # the register lists licences, not jobs
 
+    def test_log_in_sits_beside_create_account(self):
+        header = self.client.get("/").content.decode().split("</header>")[0]
+        action = header.split('class="masthead-action"')[1]
+        self.assertIn(f'href="{reverse("login")}"', action)
+        self.assertLess(action.index(reverse("login")), action.index(reverse("register")))
+        self.assertEqual(header.count(f'href="{reverse("login")}"'), 1)
+
     def test_pages_dropped_from_the_nav_are_still_linked(self):
         self.assertContains(self.client.get(reverse("jobs:search")), f'href="{reverse("jobs:company_index")}"')
         self.assertContains(self.client.get(reverse("jobs:role_discover")), f'href="{reverse("disciplines:index")}"')
@@ -136,9 +143,15 @@ class PageBasicsTests(TestCase):
         clashes = {t: u for t, u in titles.items() if len(u) > 1}
         self.assertEqual(clashes, {})
 
+    def test_buttons_and_labels_are_15_2px(self):
+        tokens = (Path(settings.BASE_DIR) / "static/css/tokens.css").read_text(encoding="utf8")
+        for name in ("action", "eyebrow", "utility", "proof-date"):
+            with self.subTest(name=name):
+                self.assertRegex(tokens, rf"--type-{name}: 400 0\.95rem/")
+
     def test_headings_are_not_left_at_the_browser_bold(self):
         css = (Path(settings.BASE_DIR) / "static/css/components.css").read_text(encoding="utf8")
-        self.assertRegex(css, r"h1, h2, h3, h4, h5, h6 \{ font-weight: 500; \}")
+        self.assertRegex(css, r"h1, h2, h3, h4, h5, h6 \{ font-weight: 400; \}")
 
 
 class DatabaseUrlTests(SimpleTestCase):
@@ -166,3 +179,25 @@ class DatabaseUrlTests(SimpleTestCase):
     def test_workers_use_the_direct_url(self):
         for command in ("migrate", "ingest_register", "match_companies_house", "load_soc"):
             self.assertEqual(self.database_for(["manage.py", command])["HOST"], "ep-x.example.neon.tech", command)
+
+
+class NoPopoverTests(SimpleTestCase):
+    def test_the_menu_sheet_is_hidden_where_popovers_do_not_exist(self):
+        css = (settings.BASE_DIR / "static/css/components.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"@supports not selector\(:popover-open\)\s*\{\s*\.sheet, \.sheet-scrim \{ display: none; \}")
+
+
+class FontDisclosureTests(TestCase):
+    def test_the_privacy_notice_names_the_google_fonts_exception(self):
+        response = self.client.get(reverse("legal:privacy"))
+        self.assertContains(response, "except Google Fonts")
+        self.assertContains(response, "your browser connects to Google")
+
+
+class SketchTests(TestCase):
+    def test_each_page_shows_its_own_sketch_with_alt_text(self):
+        pages = {"/": "sketch-town", reverse("jobs:part_time"): "sketch-high-street", "/stories/": "sketch-records"}
+        for url, name in pages.items():
+            with self.subTest(url=url):
+                html = self.client.get(url).content.decode()
+                self.assertRegex(html, rf'<img src="/static/images/{name}\.webp"[^>]*\salt="Sketch of [^"]+"')

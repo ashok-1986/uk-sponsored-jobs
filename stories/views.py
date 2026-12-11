@@ -21,7 +21,7 @@ STORIES = [
     },
     {
         "url": "/stories/how-the-names-were-matched/",
-        "link_label": "Read the note",
+        "link_label": "Read the guide",
         "meta": "2026-12-05",
         "title": "How the names were matched",
         "copy": "The bands, the thresholds and what a questionable match means.",

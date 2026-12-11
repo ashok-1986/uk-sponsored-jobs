@@ -3,15 +3,39 @@
 {% block head_extra %}
   <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
   <script type="module" src="{% static 'js/TechText.js' %}"></script>
+  <script type="module" src="{% static 'js/rotate.js' %}"></script>
 {% endblock %}
 {% block content %}
 
-{# 1. Promise. The centred opening, then the actions. #}
-<section class="hero-screen" id="top">
+{# 1. The wordmark, drawn live, edge to edge. #}
+<div class="tech-text-hero tech-text-hero--lead" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="UK Sponsorship Portal"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#1d1d1d"
+     data-accent-color="#1d1d1d"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+{# 2. Promise. The centred opening, then the actions. #}
+<section class="hero-screen hero-screen--orbit" id="top">
+  <div class="orbit" aria-hidden="true"><span class="orbit__ring"></span><span class="orbit__ring orbit__ring--two"></span><span class="orbit__orb"></span></div>
   <div class="container">
-    <div class="hero">
+    <div class="hero hero--orbit hero--reveal">
       <p class="eyebrow">From the gov.uk sponsor register</p>
-      <h1 class="t-display">Know which employers hold a sponsor licence <span class="marker">before you apply</span>.</h1>
+      <h1 class="t-display"><span class="orbit-line">Find your</span> <span class="orbit-line orbit-line--end">path as</span> <span class="orbit-line"><span class="visually-hidden">a Business analyst, a Data analyst or an Administrator.</span><span aria-hidden="true" data-rotate="a Business analyst.|a Data analyst.|an Administrator.">a Business analyst.</span></span></h1>
+      <button type="button" class="rotate-toggle" data-rotate-toggle hidden>Pause words</button>
+      <p class="t-list-copy hero-roles-note">Administrator is part-time work only. It does not lead to sponsorship.</p>
       <p class="t-lead hero-lead">Every row of the gov.uk register, matched to a Companies House record, so you can see how solid an entry is.</p>
       <div class="hero-actions">
         {% if user.is_authenticated %}
@@ -26,25 +50,30 @@
   </div>
 </section>
 
-{# 2. The media reveal. The wordmark, drawn live, edge to edge. #}
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="UK Sponsorship Portal"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#121212"
-     data-accent-color="#861d2c"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
+<section class="chapter" aria-labelledby="pillars-title">
+  <div class="container">
+    <h2 class="visually-hidden" id="pillars-title">What you can do here</h2>
+    <ul class="pillars">
+      <li class="pillar">
+        <h3 class="t-card-heading">Pick the right role</h3>
+        <p class="t-card-copy">See which role codes your degree and skills point to.</p>
+      </li>
+      <li class="pillar">
+        <h3 class="t-card-heading">Find sponsors near you</h3>
+        <p class="t-card-copy">Search the sponsor register by town or city.</p>
+      </li>
+      <li class="pillar">
+        <h3 class="t-card-heading">Know your runway</h3>
+        <p class="t-card-copy">See how much time your Graduate visa gives you.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<figure class="sketch container">
+  <img src="{% static 'images/sketch-town.webp' %}" width="2000" height="1500" loading="lazy" decoding="async"
+       alt="Sketch of an invented street with terraced homes, an office, a college and a station, joined by a dotted walking route">
+</figure>
 
 {# 3. Stakes. The thesis on the left, its consequence on the right, then the numbered cards. #}
 <section class="contrast-band" id="stakes">
@@ -74,11 +103,14 @@
         <p class="eyebrow">What you can check</p>
         <h2 class="t-heading split-chapter__title">Read the licence, then read the match.</h2>
         <p class="t-body split-chapter__support">Every entry carries what the register says and how well we could match the name. A doubtful match reads as doubtful.</p>
-        {% include "partials/capability_list.html" with items=capability_items %}
+        {% if bands %}{% include "partials/capability_list.html" with items=capability_items %}{% endif %}
       </div>
       <div class="split-chapter__media">
+        {# With no match run there is no figure, so the list takes the second column. #}
         {% if bands %}
         {% include "partials/match_figure.html" with bands=bands total_label=band_total_label total_copy=band_total_copy %}
+        {% else %}
+        {% include "partials/capability_list.html" with items=capability_items %}
         {% endif %}
       </div>
     </div>

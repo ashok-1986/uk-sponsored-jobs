@@ -25,7 +25,7 @@ a { color: inherit; }
    that owns it, never from the browser's default margins. */
 h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol { margin: 0; }
 /* The design runs at weight 500 throughout; headings must not fall back to the UA bold. */
-h1, h2, h3, h4, h5, h6 { font-weight: 500; }
+h1, h2, h3, h4, h5, h6 { font-weight: 400; }
 
 /* Full bleed layout
    Sections are block-level, so they span the viewport by default. No 100vw: it ignores the
@@ -58,7 +58,7 @@ main { display: block; }
 /* A centred sentence across roughly two lines. The measure is held narrow
    enough that the marked clause stays whole on the second line. */
 .statement-band .t-statement {
-  max-width: 1000px;
+  max-width: 820px;
   margin-inline: auto;
   text-align: center;
 }
@@ -96,7 +96,7 @@ main { display: block; }
   top: 0;
   z-index: 10;
   background-color: var(--color-canvas);
-  border-bottom: 1px solid var(--color-rule);
+  border-bottom: 1px solid transparent;
 }
 
 .masthead {
@@ -176,19 +176,20 @@ a.wordmark:hover { color: var(--color-wine); }
   -webkit-tap-highlight-color: transparent;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
-.pill--primary { background-color: var(--color-ink); color: var(--color-canvas); }
-.pill--primary:hover, .pill--primary:active { background-color: var(--color-wine); }
-.pill--secondary { background-color: var(--color-mist); color: var(--color-ink); }
-.pill--secondary:hover, .pill--secondary:active { background-color: var(--color-marker); }
+/* Pale capsules: the primary one is told apart by its ink edge. */
+.pill--primary { background-color: var(--color-panel); border-color: var(--color-ink); color: var(--color-ink); }
+.pill--primary:hover, .pill--primary:active { background-color: var(--color-white); }
+.pill--secondary { background-color: var(--color-canvas); border-color: var(--color-rule); color: var(--color-ink); }
+.pill--secondary:hover, .pill--secondary:active { background-color: var(--color-panel); }
 
 /* Phones get a Menu button and a bottom sheet; wider screens keep the links in the masthead.
    Browsers without native popovers keep the links everywhere. */
 .masthead-menu { display: none; }
 @supports selector(:popover-open) {
-  @media (max-width: 767.98px) {
+  @media (max-width: 991.98px) {
     .masthead-nav { display: none; }
     .masthead-menu { display: inline-flex; }
-    .masthead-action .pill--primary { display: none; } /* the hero carries the primary action on phones */
+    .masthead-action .pill--primary, .masthead-login { display: none; } /* the hero carries the primary action on phones */
   }
 }
 
@@ -236,11 +237,11 @@ a.wordmark:hover { color: var(--color-wine); }
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
 }
-.eyebrow::before { content: ""; flex: none; width: 9px; height: 9px; background: var(--color-marker); }
+.eyebrow::before { content: ""; flex: none; width: 9px; height: 9px; background: var(--color-ink); }
 
 /* Highlighter: a hard-stop band through the lower letters of one short phrase */
 .marker {
-  background-image: linear-gradient(transparent 58%, var(--color-marker) 58%, var(--color-marker) 92%, transparent 92%);
+  background-image: none; /* the design keeps colour in the art, not under words */
   padding-inline: 0.06em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -261,7 +262,7 @@ a.wordmark:hover { color: var(--color-wine); }
 }
 .section-head--center { align-items: center; text-align: center; }
 .section-head__title { margin: 0; }
-.section-head__support { margin: 0; max-width: 700px; color: var(--color-copy); }
+.section-head__support { margin: 0; max-width: 56ch; color: var(--color-copy); }
 .section-head--center .section-head__support { margin-inline: auto; }
 
 /* Two-part contrast band: a thesis on the left, its consequence on the right. */
@@ -330,7 +331,7 @@ a.wordmark:hover { color: var(--color-wine); }
 }
 .split-chapter__rail { display: flex; flex-direction: column; gap: var(--space-24); max-width: 520px; }
 .split-chapter__title { margin: 0; }
-.split-chapter__support { margin: 0; color: var(--color-copy); }
+.split-chapter__support { margin: 0; max-width: 46ch; color: var(--color-copy); }
 .split-chapter__media { min-width: 0; }
 
 /* Editorial card: a linked story or technical note. */
@@ -402,7 +403,7 @@ a.wordmark:hover { color: var(--color-wine); }
   background-color: var(--color-canvas);
   clip-path: polygon(30px 0px, 100% 0px, 100% 100%, 0px 100%);
   color: var(--color-ink);
-  font: 500 26px/1 var(--font-sans);
+  font: 400 26px/1 var(--font-sans);
   letter-spacing: 0.2px;
 }
 
@@ -508,8 +509,8 @@ a.wordmark:hover { color: var(--color-wine); }
   text-align: center;
 }
 .hero > * { margin: 0; }
-.hero h1 { max-width: 1100px; }
-.hero-lead { max-width: 700px; color: var(--color-copy); }
+.hero h1 { max-width: 15ch; }
+.hero-lead { max-width: 46ch; color: var(--color-copy); }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -517,12 +518,23 @@ a.wordmark:hover { color: var(--color-wine); }
   gap: var(--space-12);
   margin-top: var(--space-8);
 }
-.hero-note { max-width: 700px; margin-top: var(--space-32); color: var(--color-copy); }
+.hero-note { max-width: 56ch; margin-top: var(--space-32); color: var(--color-copy); }
 
 /* The first screen: 104px of breathing room under the masthead, then the
    centred promise. The media reveal follows the actions, not the other way round. */
 .hero-screen { padding-block: var(--space-104) var(--space-56); }
 .hero-screen .container { padding-block: 0; }
+.tech-text-hero--lead + .hero-screen { padding-top: var(--space-24); }
+
+/* Mask reveal: the headline wipes up into view, then the line under it. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero--reveal h1, .hero--reveal .hero-lead { animation: hero-reveal 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .hero--reveal .hero-lead { animation-delay: 250ms; }
+}
+@keyframes hero-reveal {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(24px); }
+  to { clip-path: inset(-20% -5%); transform: none; }
+}
 
 /* An anchored chapter clears the sticky masthead when it is jumped to. */
 section[id] { scroll-margin-top: var(--masthead-offset); }
@@ -585,7 +597,7 @@ section[id] { scroll-margin-top: var(--masthead-offset); }
   gap: var(--space-40);
   align-items: start;
 }
-.mechanism__rail { display: flex; flex-direction: column; gap: var(--space-24); max-width: 380px; }
+.mechanism__rail { display: flex; flex-direction: column; gap: var(--space-24); max-width: 520px; }
 .mechanism__title { margin: 0; }
 .mechanism__body { margin: 0; color: var(--color-copy); }
 .mechanism__rule { height: 1px; margin: 0; border: 0; background-color: var(--color-ink); }
@@ -595,7 +607,7 @@ section[id] { scroll-margin-top: var(--masthead-offset); }
 
 /* The plate: shallow diamonds with an edge 9px below, an inset dashed
    diamond, a 1.5px ink stroke and leaders out to the numbered labels. */
-.plate { display: block; width: 100%; max-width: 756px; height: auto; }
+.plate { display: block; width: 100%; max-width: 860px; height: auto; overflow: visible; }
 .plate-slab {
   fill: var(--color-marker-wash);
   stroke: var(--color-ink);
@@ -743,14 +755,13 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 
 /* Breakpoint: 992px — the wide composition, where two tracks have room to sit side by side. */
 @media (min-width: 992px) {
-  .split-chapter { grid-template-columns: repeat(2, 1fr); gap: var(--space-56); }
-  .mechanism { grid-template-columns: 380px minmax(0, 1fr); gap: var(--space-64); }
+  .split-chapter, .mechanism { grid-template-columns: repeat(2, 1fr); gap: var(--space-56); }
+  .mechanism { align-items: start; }
 }
 
 /* Breakpoint: 768px — the desktop composition. */
 @media (min-width: 768px) {
   .masthead { padding-block: var(--space-28); }
-  .sheet, .sheet-scrim { display: none; }
   .chapter { padding-block: var(--space-120); }
   .contrast-band, .statement-band { padding-block: var(--space-112); }
   main > .container { padding-block: var(--space-48) var(--space-112); }
@@ -1258,3 +1269,116 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   .sic-list--inline .sic-item { border-color: CanvasText; }
   .pre-block { color: CanvasText; }
 }
+
+/* Design file: oversized uppercase words on one warm grey field, ivory panels, no coloured bands. */
+.contrast-band { background-color: var(--color-canvas); }
+.numbered-card, .band-figure, .result-item, .search-form__input, .search-form__select,
+.form input:not([type="radio"]):not([type="checkbox"]), .form textarea, .form select { background-color: var(--color-panel); }
+
+/* The one bounded colour scene. */
+.statement-band {
+  margin-inline: var(--page-pad);
+  border: 0;
+  border-radius: 30px;
+  background-image: linear-gradient(255deg, var(--color-marker), var(--color-pink) 30%, var(--color-blue) 65%, var(--color-white));
+}
+
+/* Orbital opening: a pearl-like sphere and two dashed rings behind three staggered phrases. */
+.hero-screen--orbit { position: relative; overflow: clip; }
+.hero-screen--orbit .container { position: relative; z-index: 1; }
+.orbit { position: absolute; top: 50%; left: 50%; width: min(560px, 80vw); aspect-ratio: 1; transform: translate(-50%, -55%); pointer-events: none; }
+.orbit span { position: absolute; inset: 0; border-radius: 50%; }
+.orbit .orbit__ring { inset: -30% -26% -34% -38%; border: 1px dashed var(--color-orbit); }
+.orbit .orbit__ring--two { inset: -48% -52% -46% -40%; }
+.orbit__orb {
+  background-image:
+    radial-gradient(circle at 74% 18%, var(--color-white) 0, transparent 14%),
+    radial-gradient(circle at 45% 55%, var(--color-white) 0, transparent 52%),
+    radial-gradient(circle at 10% 35%, var(--color-pink), transparent 55%),
+    radial-gradient(circle at 80% 10%, var(--color-marker), transparent 55%),
+    radial-gradient(circle at 65% 95%, var(--color-blue), transparent 60%),
+    linear-gradient(var(--color-panel), var(--color-panel));
+}
+.hero--orbit { align-items: flex-start; text-align: left; }
+.hero.hero--orbit h1 { width: 100%; max-width: none; }
+.orbit-line { display: block; }
+.orbit-line--end { text-align: right; }
+.hero--orbit .orbit-line + .orbit-line { margin-top: clamp(24px, 9vh, 112px); }
+.hero--orbit .hero-actions { justify-content: flex-start; }
+.hero--orbit .hero-note { margin-top: var(--space-16); }
+@media (prefers-reduced-motion: no-preference) {
+  .orbit__orb { animation: orb-drift 14s ease-in-out infinite alternate; }
+}
+@keyframes orb-drift { to { transform: translate(3%, -4%); } }
+
+/* A centred form keeps its buttons centred under both fields. */
+.hero .search-form__actions { grid-column: 1 / -1; justify-content: center; }
+
+/* Parallax, driven by the scroll position. Browsers without scroll timelines simply stay still. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .orbit { animation: parallax-behind linear both; animation-timeline: view(); }
+    .statement-band .t-statement { animation: parallax-front linear both; animation-timeline: view(); }
+  }
+}
+@keyframes parallax-behind { from { translate: 0 -120px; } to { translate: 0 220px; } }
+@keyframes parallax-front { from { translate: 0 48px; } to { translate: 0 -48px; } }
+
+/* One field and its button: centred as a pair, bottoms level. */
+.search-form.search-form--single { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; width: 100%; }
+.search-form--single .search-form__row { flex: 0 1 360px; }
+.search-form--single .search-form__actions { margin-top: 0; }
+
+/* The menu sheet is only for widths that show the Menu button. */
+@media (min-width: 992px) {
+  .sheet, .sheet-scrim { display: none; }
+}
+/* Without popover support the sheet is ordinary markup and would repeat the masthead links. */
+@supports not selector(:popover-open) {
+  .sheet, .sheet-scrim { display: none; }
+}
+
+/* The diagram assembles as it is scrolled to: stage 01 to 04, then the published platform.
+   Parts start faint rather than hidden, and browsers without scroll timelines show it complete. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mechanism__plate { view-timeline: --stages block; }
+    .stage { animation: stage-in cubic-bezier(0.22, 1, 0.36, 1) both; animation-timeline: --stages; }
+    .stage-1 { animation-range: entry 10% entry 45%; }
+    .stage-2 { animation-range: entry 25% entry 60%; }
+    .stage-3 { animation-range: entry 40% entry 75%; }
+    .stage-4 { animation-range: entry 55% entry 90%; }
+    .stage-5 { animation-range: entry 70% entry 100%; }
+  }
+}
+@keyframes stage-in { from { opacity: 0.12; translate: 0 -24px; } to { opacity: 1; translate: 0 0; } }
+
+/* Pencil sketches: the paper is lifted to white so multiply drops it into the canvas. */
+.sketch { margin-block: 0; }
+.sketch img { display: block; width: 100%; max-width: 960px; height: auto; margin-inline: auto; mix-blend-mode: multiply; filter: brightness(1.04); }
+
+/* The changing headline word, its pause control and the part-time note. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rotate-toggle { min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-ink); font: var(--type-utility); text-decoration: underline; cursor: pointer; }
+.rotate-toggle[hidden] { display: none; }
+.hero .hero-roles-note { margin-top: var(--space-16); }
+
+/* Three pillars: plain panels, one line each. */
+.pillars { display: grid; gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
+.pillar { padding: var(--space-24); border: 1px solid var(--color-rule); border-radius: var(--radius-media); background-color: var(--color-panel); }
+.pillar h3 { margin: 0; }
+.pillar p { margin: var(--space-8) 0 0; }
+@media (min-width: 768px) {
+  .pillars { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Waiting for role discovery: an indeterminate bar in ink, label only when motion is reduced. */
+.finding { grid-column: 1 / -1; width: 100%; }
+.finding__label { margin: 0 0 var(--space-8); }
+.finding__label:empty { margin: 0; }
+.finding__track { display: none; height: 3px; overflow: hidden; background-color: var(--color-rule); }
+@media (prefers-reduced-motion: no-preference) {
+  form[aria-busy="true"] .finding__track { display: block; }
+  .finding__track::after { content: ""; display: block; width: 40%; height: 100%; background-color: var(--color-ink); animation: finding 1.2s ease-in-out infinite; }
+}
+@keyframes finding { from { translate: -100% 0; } to { translate: 250% 0; } }

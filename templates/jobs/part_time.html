@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Part-time roles while you study · UK Sponsorship Portal{% endblock %}
 {% block content %}
 
@@ -8,7 +9,7 @@
       <p class="eyebrow">Part-time while you study</p>
       <h1 class="t-display">Find part-time roles that fit your degree.</h1>
       <p class="t-lead hero-lead">Pick a role and we open a part-time search for it on Reed or Indeed. Add your town to narrow it. These are ordinary jobs, so the employer does not need a sponsor licence.</p>
-      <form class="search-form" method="get" action="{% url 'jobs:part_time' %}">
+      <form class="search-form search-form--single" method="get" action="{% url 'jobs:part_time' %}">
         <div class="search-form__row">
           <label class="search-form__label" for="id_town">Town or city (optional)</label>
           <input type="text" class="search-form__input" id="id_town" name="town" value="{{ town }}" maxlength="60" placeholder="e.g. Milton Keynes" autocomplete="off">
@@ -23,6 +24,11 @@
     </div>
   </div>
 </section>
+
+<figure class="sketch container">
+  <img src="{% static 'images/sketch-high-street.webp' %}" width="2000" height="1500" loading="lazy" decoding="async"
+       alt="Sketch of a high street with a cafe, a bakery and an office reception, labelled 20 hours a week, term time and near campus">
+</figure>
 
 <section class="chapter">
   <div class="container">

@@ -46,3 +46,6 @@
     max-height: 400px;
   }
 }
+
+/* Leading the page: short enough that the headline is still on the first screen. */
+.tech-text-hero.tech-text-hero--lead { height: 32dvh; min-height: 220px; max-height: 340px; }

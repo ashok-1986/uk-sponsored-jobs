@@ -1,3 +1,5 @@
+from django.conf import settings
+from pathlib import Path
 """Phase 3: the landing narrative.
 
 Three things are checked here. The page tells the truth: every figure it states
@@ -128,15 +130,42 @@ class LandingPageTestCase(TestCase):
         self.assertNotRegex(html, r"\sstyle=")
         self.assertNotRegex(html, r"\son[a-z]+=")
 
-    def test_the_media_reveal_follows_the_promise(self):
-        """DESIGN.md's first screen puts the promise and the actions above the media."""
+    def test_the_animated_title_comes_before_the_promise(self):
         self.make_run()
         html = self.get_landing().content.decode()
-        promise = html.index("hero-screen")
-        actions = html.index("hero-actions")
-        media = html.index("tech-text-hero")
-        self.assertLess(promise, actions)
-        self.assertLess(actions, media)
+        self.assertLess(html.index("tech-text-hero"), html.index("hero-screen"))
+        self.assertLess(html.index("hero-screen"), html.index("hero-actions"))
+
+    def test_the_opening_stages_three_phrases_around_the_orb(self):
+        html = self.get_landing().content.decode()
+        self.assertIn('class="orbit" aria-hidden="true"', html)
+        self.assertEqual(html.count('class="orbit-line'), 3)
+
+    def test_the_match_diagram_shares_the_page_columns_and_builds_in_stage_order(self):
+        base = Path(settings.BASE_DIR)
+        css = (base / "static/css/components.css").read_text(encoding="utf-8")
+        self.assertIn(".split-chapter, .mechanism { grid-template-columns: repeat(2, 1fr); gap: var(--space-56); }", css)
+        html = self.get_landing().content.decode()
+        for stage in (1, 2, 3, 4):
+            with self.subTest(stage=stage):
+                self.assertIn(f"stage-{stage}", html)
+                self.assertIn(f".stage-{stage} {{ animation-range:", css)
+
+    def test_every_spacing_token_in_use_is_defined(self):
+        base = Path(settings.BASE_DIR) / "static/css"
+        tokens = (base / "tokens.css").read_text(encoding="utf-8")
+        used = re.findall(r"var\((--space-\d+)\)", (base / "components.css").read_text(encoding="utf-8"))
+        self.assertEqual(sorted({name for name in used if f"{name}:" not in tokens}), [])
+
+    def test_without_a_run_the_check_chapter_has_no_empty_column(self):
+        html = self.get_landing().content.decode()
+        media = html[html.index('class="split-chapter__media"') : html.index('class="statement-band"')]
+        self.assertIn("capability-list", media)
+
+    def test_the_headline_names_a_role_path(self):
+        html = self.get_landing().content.decode()
+        headline = re.search(r"<h1[^>]*>(.*?)</h1>", html, flags=re.S).group(1)
+        self.assertTrue(re.sub(r"<[^>]+>", "", headline).startswith("Find your path as "))
 
     def test_the_two_actions_are_an_ink_pill_and_a_pale_pill(self):
         self.make_run()

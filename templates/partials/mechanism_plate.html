@@ -7,47 +7,48 @@ burgundy mono number and a dark label.
 
 The colours are set in the stylesheet, because the palette lives in tokens.
 {% endcomment %}
-<svg class="plate" viewBox="0 0 756 620" role="img" xmlns="http://www.w3.org/2000/svg"
+<svg class="plate" viewBox="9 45 710 502" role="img" xmlns="http://www.w3.org/2000/svg"
      aria-label="An exploded diagram of four stages. One: the register is downloaded. Two: names are normalised. Three: they are matched to Companies House. Four: the result is indexed, dated and published.">
   <!-- Stage 4: the published index. Drawn first, so the slabs above it overlap it. -->
-  <g>
+  <g class="stage stage-4">
     <path class="plate-slab" d="M250 230 L410 285 L250 340 L90 285 Z" />
     <path class="plate-slab" d="M250 221 L410 276 L250 331 L90 276 Z" />
     <path class="plate-slab-edge" d="M250 226.5 L394 276 L250 325.5 L106 276 Z" />
   </g>
   <!-- Stage 3: the name match. -->
-  <g>
+  <g class="stage stage-3">
     <path class="plate-slab" d="M250 174 L410 229 L250 284 L90 229 Z" />
     <path class="plate-slab" d="M250 165 L410 220 L250 275 L90 220 Z" />
     <path class="plate-slab-edge" d="M250 170.5 L394 220 L250 269.5 L106 220 Z" />
   </g>
   <!-- Stage 2: the normalised names. -->
-  <g>
+  <g class="stage stage-2">
     <path class="plate-slab" d="M250 118 L410 173 L250 228 L90 173 Z" />
     <path class="plate-slab" d="M250 109 L410 164 L250 219 L90 164 Z" />
     <path class="plate-slab-edge" d="M250 114.5 L394 164 L250 213.5 L106 164 Z" />
   </g>
   <!-- Stage 1: the register as published. Its top face carries the stronger yellow. -->
-  <g>
+  <g class="stage stage-1">
     <path class="plate-slab" d="M250 62 L410 117 L250 172 L90 117 Z" />
     <path class="plate-slab plate-slab--face" d="M250 53 L410 108 L250 163 L90 108 Z" />
     <path class="plate-slab-edge" d="M250 58.5 L394 108 L250 157.5 L106 108 Z" />
   </g>
 
   <!-- Leaders out to the numbers and labels. -->
-  <path class="plate-leader" d="M410 108 H452" />
-  <path class="plate-leader" d="M410 164 H452" />
-  <path class="plate-leader" d="M410 220 H452" />
-  <path class="plate-leader" d="M410 276 H452" />
-  <text class="plate-number" x="452" y="113">01</text>
-  <text class="plate-label" x="486" y="113">Register downloaded</text>
-  <text class="plate-number" x="452" y="169">02</text>
-  <text class="plate-label" x="486" y="169">Names normalised</text>
-  <text class="plate-number" x="452" y="225">03</text>
-  <text class="plate-label" x="486" y="225">Matched to Companies House</text>
-  <text class="plate-number" x="452" y="281">04</text>
-  <text class="plate-label" x="486" y="281">Indexed, dated, published</text>
+  <path class="plate-leader stage stage-1" d="M410 108 H452" />
+  <path class="plate-leader stage stage-2" d="M410 164 H452" />
+  <path class="plate-leader stage stage-3" d="M410 220 H452" />
+  <path class="plate-leader stage stage-4" d="M410 276 H452" />
+  <text class="plate-number stage stage-1" x="452" y="113">01</text>
+  <text class="plate-label stage stage-1" x="486" y="113">Register downloaded</text>
+  <text class="plate-number stage stage-2" x="452" y="169">02</text>
+  <text class="plate-label stage stage-2" x="486" y="169">Names normalised</text>
+  <text class="plate-number stage stage-3" x="452" y="225">03</text>
+  <text class="plate-label stage stage-3" x="486" y="225">Matched to Companies House</text>
+  <text class="plate-number stage stage-4" x="452" y="281">04</text>
+  <text class="plate-label stage stage-4" x="486" y="281">Indexed, dated, published</text>
 
+  <g class="stage stage-5">
   <!-- The platform the stack is published onto, and the three jobs it runs. -->
   <path class="plate-signal" d="M250 340 V395" />
   <path class="plate-platform" d="M250 395 L490 470 L250 545 L10 470 Z" />
@@ -68,4 +69,5 @@ The colours are set in the stylesheet, because the palette lives in tokens.
   </g>
   <path class="plate-signal" d="M172 452 H218" />
   <path class="plate-signal" d="M282 452 H328" />
+  </g>
 </svg>

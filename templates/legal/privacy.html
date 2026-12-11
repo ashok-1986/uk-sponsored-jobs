@@ -26,8 +26,8 @@
      data-text="Privacy"
      data-font-size="180"
      data-font-weight="500"
-     data-color="#121212"
-     data-accent-color="#861d2c"
+     data-color="#1d1d1d"
+     data-accent-color="#1d1d1d"
      data-reveal="letter"
      data-intro="type"
      data-intro-duration="2.5"
@@ -43,7 +43,7 @@
   <div class="container">
     <div class="section-head section-head--center">
       <p class="eyebrow">Last updated</p>
-      <h2 class="t-heading section-head__title">2026-12-06</h2>
+      <h2 class="t-heading section-head__title">2026-12-11</h2>
     </div>
   </div>
 </section>
@@ -119,7 +119,7 @@
       <ul>
         <li>Passwords hashed with Argon2id</li>
         <li>HTTPS enforced (HSTS, secure cookies)</li>
-        <li>Content Security Policy blocks inline scripts and external resources</li>
+        <li>Content Security Policy blocks inline scripts and all external resources except Google Fonts (fonts.googleapis.com and fonts.gstatic.com)</li>
         <li>Database access restricted to application user only</li>
       </ul>
 
@@ -130,6 +130,7 @@
         <li>Email delivery service (for transactional emails only: account confirmation, password reset)</li>
         <li>SumUp, our payment processor, which handles card payments under its own privacy policy</li>
       </ul>
+      <p>Our pages load their fonts from Google Fonts. When a page loads, your browser connects to Google (fonts.googleapis.com and fonts.gstatic.com), so Google receives your IP address and browser details.</p>
 
       <h2>10. International transfers</h2>
       <p>We have not chosen our hosting provider yet. Before the service opens to the public, this section will name the country where your data is stored and any safeguards for transfers outside the UK. SumUp's privacy policy describes where it processes payment data.</p>
