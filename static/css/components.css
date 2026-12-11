@@ -1356,3 +1356,9 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 /* Pencil sketches: the paper is lifted to white so multiply drops it into the canvas. */
 .sketch { margin-block: 0; }
 .sketch img { display: block; width: 100%; max-width: 960px; height: auto; margin-inline: auto; mix-blend-mode: multiply; filter: brightness(1.04); }
+
+/* The changing headline word, its pause control and the part-time note. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rotate-toggle { min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-ink); font: var(--type-utility); text-decoration: underline; cursor: pointer; }
+.rotate-toggle[hidden] { display: none; }
+.hero .hero-roles-note { margin-top: var(--space-16); }
