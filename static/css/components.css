@@ -1333,6 +1333,10 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 @media (min-width: 992px) {
   .sheet, .sheet-scrim { display: none; }
 }
+/* Without popover support the sheet is ordinary markup and would repeat the masthead links. */
+@supports not selector(:popover-open) {
+  .sheet, .sheet-scrim { display: none; }
+}
 
 /* The diagram assembles as it is scrolled to: stage 01 to 04, then the published platform.
    Parts start faint rather than hidden, and browsers without scroll timelines show it complete. */

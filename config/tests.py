@@ -181,6 +181,19 @@ class DatabaseUrlTests(SimpleTestCase):
             self.assertEqual(self.database_for(["manage.py", command])["HOST"], "ep-x.example.neon.tech", command)
 
 
+class NoPopoverTests(SimpleTestCase):
+    def test_the_menu_sheet_is_hidden_where_popovers_do_not_exist(self):
+        css = (settings.BASE_DIR / "static/css/components.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"@supports not selector\(:popover-open\)\s*\{\s*\.sheet, \.sheet-scrim \{ display: none; \}")
+
+
+class FontDisclosureTests(TestCase):
+    def test_the_privacy_notice_names_the_google_fonts_exception(self):
+        response = self.client.get(reverse("legal:privacy"))
+        self.assertContains(response, "except Google Fonts")
+        self.assertContains(response, "your browser connects to Google")
+
+
 class SketchTests(TestCase):
     def test_each_page_shows_its_own_sketch_with_alt_text(self):
         pages = {"/": "sketch-town", reverse("jobs:part_time"): "sketch-high-street", "/stories/": "sketch-records"}
