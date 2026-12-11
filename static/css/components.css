@@ -1362,3 +1362,12 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .rotate-toggle { min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-ink); font: var(--type-utility); text-decoration: underline; cursor: pointer; }
 .rotate-toggle[hidden] { display: none; }
 .hero .hero-roles-note { margin-top: var(--space-16); }
+
+/* Three pillars: plain panels, one line each. */
+.pillars { display: grid; gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
+.pillar { padding: var(--space-24); border: 1px solid var(--color-rule); border-radius: var(--radius-media); background-color: var(--color-panel); }
+.pillar h3 { margin: 0; }
+.pillar p { margin: var(--space-8) 0 0; }
+@media (min-width: 768px) {
+  .pillars { grid-template-columns: repeat(3, 1fr); }
+}
