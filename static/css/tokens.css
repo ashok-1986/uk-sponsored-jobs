@@ -1,78 +1,72 @@
-/* Design tokens from DESIGN.md (visual style only).
-   Fonts: Inter (stand-in for Helvetica Now Display) and Geist Mono, both SIL OFL 1.1, see ../fonts/*-OFL.txt. */
-
-@font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-latin-wght.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Geist Mono";
-  src: url("../fonts/geist-mono-latin-wght.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* Design tokens (visual style only), following the OFF+BRAND style reference from December 2026.
+   Fonts: Instrument Serif and Plus Jakarta Sans from Google Fonts, linked in base.html. */
 
 :root {
   /* Colours */
-  --color-wine: #861d2c;
-  --color-marker: #ffc83c;
-  --color-ink: #121212;
-  --color-copy: #202020;
-  --color-rule: #e1e1e1;
-  --color-mist: #ececec;
-  --color-hover: #f5f5f5;
-  --color-canvas: #ffffff;
+  --color-wine: #1d1d1d;
+  --color-marker: #facb0e;
+  --color-ink: #1d1d1d;
+  --color-copy: #1d1d1d;
+  --color-rule: rgba(111, 111, 111, 0.2);
+  --color-mist: #f1f0ec;
+  --color-hover: #f1f0ec;
+  --color-canvas: #e5e4e0;
+
+  /* Design file: ivory panel, orbit line and the three lights of the orb. "wine" is now plain ink. */
+  --color-panel: #f1f0ec;
+  --color-orbit: #bfbebe;
+  --color-pink: #f06ba8;
+  --color-blue: #78bae6;
+  --color-white: #ffffff;
 
   /* Fonts */
-  --font-sans: "Helvetica Now Display", "Inter", Arial, sans-serif;
-  --font-mono: "Geist Mono", Arial, sans-serif;
-  --font-features: "ss01", "ss02", "ss05", "ss07";
+  --font-sans: "Instrument Serif", Georgia, serif; /* headings */
+  --font-mono: "Plus Jakarta Sans", Arial, sans-serif;
+  --font-body: "Plus Jakarta Sans", Arial, sans-serif;
+  --font-features: normal;
 
   /* Type recipes: weight size/line-height family, plus tracking.
      Sizes are rem (DESIGN.md px / 16) so the reader's browser text-size setting scales them.
      The three display tiers also scale down on small screens (PLAN.md A13). */
-  --type-display: 500 clamp(2.75rem, 6vw + 1rem, 5.75rem)/1.02 var(--font-sans);
-  --track-display: -0.04em;
-  --type-statement: 500 clamp(2.25rem, 4.5vw + 1rem, 4.25rem)/1.08 var(--font-sans);
-  --track-statement: -0.04em;
-  --type-heading: 500 clamp(2rem, 3.5vw + 1rem, 3.375rem)/1.06 var(--font-sans);
-  --track-heading: -0.03em;
-  --type-editorial-title: 500 1.625rem/1.25 var(--font-sans);
+  --type-display: 400 clamp(2rem, 7.15vw, 6.43rem)/1 var(--font-sans);
+  --track-display: normal;
+  --type-statement: 400 clamp(2rem, 5.3vw, 4.76rem)/1 var(--font-sans);
+  --track-statement: normal;
+  --type-heading: 400 clamp(1.75rem, 2.65vw + 0.5rem, 2.9rem)/1.1 var(--font-sans);
+  --track-heading: normal;
+  --type-editorial-title: 400 1.625rem/1.25 var(--font-sans);
   --track-editorial-title: -0.01em;
-  --type-card-heading: 500 1.5rem/1.2 var(--font-sans);
+  --type-card-heading: 400 1.5rem/1.2 var(--font-sans);
   --track-card-heading: 0.0067em;
-  --type-lead: 500 1.25rem/1.5 var(--font-sans);
-  --track-lead: 0.008em;
-  --type-body: 500 1.125rem/1.5 var(--font-sans);
-  --track-body: 0.009em;
-  --type-card-copy: 500 1rem/1.5 var(--font-sans);
-  --track-card-copy: 0.01em;
-  --type-list-copy: 500 0.9375rem/1.5 var(--font-sans);
-  --track-list-copy: 0.011em;
-  --type-action: 500 0.8125rem/1.5 var(--font-mono);
-  --track-action: 0.05em;
-  --type-eyebrow: 500 0.75rem/1.5 var(--font-mono);
-  --track-eyebrow: 0.06em;
-  --type-utility: 500 0.75rem/1.2 var(--font-mono);
-  --track-utility: 0.06em;
+  --type-lead: 400 1.25rem/1.5 var(--font-body);
+  --track-lead: -0.005em;
+  --type-body: 400 1.125rem/1.5 var(--font-body);
+  --track-body: -0.005em;
+  --type-card-copy: 400 1rem/1.5 var(--font-body);
+  --track-card-copy: -0.005em;
+  --type-list-copy: 400 0.9375rem/1.5 var(--font-body);
+  --track-list-copy: -0.005em;
+  --type-action: 400 0.95rem/1.5 var(--font-mono);
+  --track-action: 0.04em;
+  --type-eyebrow: 400 0.95rem/1.5 var(--font-mono);
+  --track-eyebrow: 0.04em;
+  --type-utility: 400 0.95rem/1.2 var(--font-mono);
+  --track-utility: 0.04em;
   /* Ledger and index recipes. Weight stays 500 across the board: scale and tracking carry the contrast. */
-  --type-index-display: 500 2.5rem/1.08 var(--font-sans);
+  --type-index-display: 400 2.5rem/1.08 var(--font-sans);
   --track-index-display: -0.03em;
-  --type-counterpoint: 500 1.75rem/1.25 var(--font-sans);
+  --type-counterpoint: 400 1.75rem/1.25 var(--font-sans);
   --track-counterpoint: -0.01em;
-  --type-proof-title: 500 1.375rem/1.2 var(--font-sans);
+  --type-proof-title: 400 1.375rem/1.2 var(--font-sans);
   --track-proof-title: -0.015em;
-  --type-proof-copy: 500 0.875rem/1.4 var(--font-sans);
-  --track-proof-copy: 0.0114em;
-  --type-proof-date: 500 0.8125rem/1.2 var(--font-mono);
-  --track-proof-date: 0.06em;
+  --type-proof-copy: 400 0.875rem/1.4 var(--font-body);
+  --track-proof-copy: -0.005em;
+  --type-proof-date: 400 0.95rem/1.2 var(--font-mono);
+  --track-proof-date: -0.005em;
 
   /* Spacing: 8px main step plus the tuned local gaps */
+  --space-4: 4px;
+  --space-6: 6px;
   --space-8: 8px;
   --space-10: 10px;
   --space-12: 12px;
@@ -91,10 +85,10 @@
 
   /* Radius */
   --radius-pill: 9999px;
-  --radius-media: 24px;
-  --radius-editorial: 22px;
-  --radius-card: 20px;
-  --radius-thumb: 14px;
+  --radius-media: 9.5px;
+  --radius-editorial: 21px;
+  --radius-card: 9.5px;
+  --radius-thumb: 9.5px;
 
   /* The yellow, washed back so it can sit under an ink line on the plate. */
   --color-marker-wash: rgba(255, 200, 60, 0.08);
@@ -112,8 +106,8 @@
   --size-arrow-notch-h: 68px;
 
   /* Page grid: 48px side padding from DESIGN.md at desktop; 20px on phones is our assumption */
-  --page-max: 1280px;
-  --page-pad: var(--space-20);
+  --page-max: none; /* full bleed: content runs edge to edge inside --page-pad */
+  --page-pad: 19px;
 
   /* Height of the sticky masthead, so focused controls are never hidden behind it (WCAG 2.4.11). */
   --masthead-offset: 73px;
@@ -121,7 +115,6 @@
 
 @media (min-width: 768px) {
   :root {
-    --page-pad: var(--space-48);
     --masthead-offset: 105px;
   }
 }

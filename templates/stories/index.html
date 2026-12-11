@@ -1,12 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Stories · UK Sponsorship Portal{% endblock %}
+{% load static %}
+{% block title %}Guides · UK Sponsorship Portal{% endblock %}
 {% block content %}
 
 <section class="chapter" id="top">
   <div class="container">
-    {% include "partials/section_head.html" with eyebrow="Notes" title="What we have written" support="Technical notes, matching explainers and the practical consequences of the data." align="center" h1=True %}
+    {% include "partials/section_head.html" with eyebrow="Guides" title="Understand the register data" support="What the register says, how the names were matched and what that means for you." align="center" h1=True %}
   </div>
 </section>
+
+<figure class="sketch container">
+  <img src="{% static 'images/sketch-records.webp' %}" width="2000" height="1500" loading="lazy" decoding="async"
+       alt="Sketch of a records room where a person reads a large register, labelled register, name match and your shortlist">
+</figure>
 
 <section class="chapter">
   <div class="container">

@@ -6,9 +6,6 @@
   <a class="masthead-link" href="{% url 'jobs:search' %}"{% if here == 'jobs:search' %} aria-current="page"{% endif %}>Sponsors</a>
   {# Companies is reached from Sponsors, Disciplines from Your roles. #}
   <a class="masthead-link" href="{% url 'stories:index' %}"{% if here == 'stories:index' %} aria-current="page"{% endif %}>Guides</a>
-  {% if variant == "masthead" and not user.is_authenticated %}{# the sheet has its own Log in pill #}
-  <a class="masthead-link" href="{% url 'login' %}"{% if here == 'login' %} aria-current="page"{% endif %}>Log in</a>
-  {% endif %}
 {% elif variant == "footer" %}
   <a class="footer-link" href="{% url 'jobs:part_time' %}">Part-time roles</a>
   <a class="footer-link" href="{% url 'jobs:search' %}">Sponsors</a>
