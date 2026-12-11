@@ -162,11 +162,10 @@ class LandingPageTestCase(TestCase):
         media = html[html.index('class="split-chapter__media"') : html.index('class="statement-band"')]
         self.assertIn("capability-list", media)
 
-    def test_the_headline_is_about_building_an_approach_to_sponsorship(self):
+    def test_the_headline_names_a_role_path(self):
         html = self.get_landing().content.decode()
         headline = re.search(r"<h1[^>]*>(.*?)</h1>", html, flags=re.S).group(1)
-        # The non-breaking space keeps "UK sponsorship" on one line.
-        self.assertEqual(re.sub(r"<[^>]+>", "", headline), "Build your approach to UK&nbsp;sponsorship.")
+        self.assertTrue(re.sub(r"<[^>]+>", "", headline).startswith("Find your path as "))
 
     def test_the_two_actions_are_an_ink_pill_and_a_pale_pill(self):
         self.make_run()

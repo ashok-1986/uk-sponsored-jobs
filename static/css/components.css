@@ -1356,3 +1356,29 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 /* Pencil sketches: the paper is lifted to white so multiply drops it into the canvas. */
 .sketch { margin-block: 0; }
 .sketch img { display: block; width: 100%; max-width: 960px; height: auto; margin-inline: auto; mix-blend-mode: multiply; filter: brightness(1.04); }
+
+/* The changing headline word, its pause control and the part-time note. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rotate-toggle { min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-ink); font: var(--type-utility); text-decoration: underline; cursor: pointer; }
+.rotate-toggle[hidden] { display: none; }
+.hero .hero-roles-note { margin-top: var(--space-16); }
+
+/* Three pillars: plain panels, one line each. */
+.pillars { display: grid; gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
+.pillar { padding: var(--space-24); border: 1px solid var(--color-rule); border-radius: var(--radius-media); background-color: var(--color-panel); }
+.pillar h3 { margin: 0; }
+.pillar p { margin: var(--space-8) 0 0; }
+@media (min-width: 768px) {
+  .pillars { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Waiting for role discovery: an indeterminate bar in ink, label only when motion is reduced. */
+.finding { grid-column: 1 / -1; width: 100%; }
+.finding__label { margin: 0 0 var(--space-8); }
+.finding__label:empty { margin: 0; }
+.finding__track { display: none; height: 3px; overflow: hidden; background-color: var(--color-rule); }
+@media (prefers-reduced-motion: no-preference) {
+  form[aria-busy="true"] .finding__track { display: block; }
+  .finding__track::after { content: ""; display: block; width: 40%; height: 100%; background-color: var(--color-ink); animation: finding 1.2s ease-in-out infinite; }
+}
+@keyframes finding { from { translate: -100% 0; } to { translate: 250% 0; } }
