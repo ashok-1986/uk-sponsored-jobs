@@ -2,7 +2,9 @@
 const word = document.querySelector("[data-rotate]");
 const toggle = document.querySelector("[data-rotate-toggle]");
 
-if (word && toggle && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+if (word && toggle && !reduced.matches) {
   const words = word.dataset.rotate.split("|");
   let index = 0;
   let hovered = false;
@@ -15,6 +17,6 @@ if (word && toggle && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     toggle.textContent = paused ? "Play words" : "Pause words";
   });
   setInterval(() => {
-    if (!hovered && !paused) word.textContent = words[(index = (index + 1) % words.length)];
+    if (!hovered && !paused && !reduced.matches) word.textContent = words[(index = (index + 1) % words.length)];
   }, 2500);
 }
