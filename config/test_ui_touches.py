@@ -16,7 +16,9 @@ class RotatingWordTests(TestCase):
 
     def test_the_word_stops_if_reduced_motion_is_turned_on_later(self):
         script = (settings.BASE_DIR / "static/js/rotate.js").read_text(encoding="utf-8")
-        self.assertIn("!reduced.matches", script.split("setInterval(")[1])
+        callback = script.split("setInterval(")[1]
+        # All three must hold together: any one of them keeps the word still.
+        self.assertIn("if (!hovered && !paused && !reduced.matches)", callback)
 
 
 class PillarTests(TestCase):
@@ -37,4 +39,7 @@ class FindingRolesTests(TestCase):
         script = (settings.BASE_DIR / "static/js/finding.js").read_text(encoding="utf-8")
         self.assertNotIn("aria-busy", script)  # a busy ancestor can silence the status message
         self.assertIn('"data-busy"', script)
+        self.assertIn('addEventListener("pageshow"', script)  # the back button restores the page from cache
+        handler = script.split('addEventListener("pageshow"')[1].split("});")[0]  # the handler's own body
+        self.assertIn('removeAttribute("data-busy")', handler)
         self.assertIn("Finding roles...", script)

@@ -1372,7 +1372,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   .pillars { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* Waiting for role discovery: an indeterminate bar in ink, label only when motion is reduced. */
+/* Waiting for role discovery: the label always, an indeterminate ink bar only when motion is allowed. */
 .finding { grid-column: 1 / -1; width: 100%; }
 .finding__label { margin: 0 0 var(--space-8); }
 .finding__label:empty { margin: 0; }
