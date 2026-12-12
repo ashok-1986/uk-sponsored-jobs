@@ -17,8 +17,8 @@ class RotatingWordTests(TestCase):
     def test_the_word_stops_if_reduced_motion_is_turned_on_later(self):
         script = (settings.BASE_DIR / "static/js/rotate.js").read_text(encoding="utf-8")
         callback = script.split("setInterval(")[1]
-        for guard in ("!hovered", "!paused", "!reduced.matches"):  # each one must hold the word still
-            self.assertIn(guard, callback)
+        # All three must hold together: any one of them keeps the word still.
+        self.assertIn("if (!hovered && !paused && !reduced.matches)", callback)
 
 
 class PillarTests(TestCase):
