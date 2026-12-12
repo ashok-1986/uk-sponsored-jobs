@@ -39,5 +39,6 @@ class FindingRolesTests(TestCase):
         script = (settings.BASE_DIR / "static/js/finding.js").read_text(encoding="utf-8")
         self.assertNotIn("aria-busy", script)  # a busy ancestor can silence the status message
         self.assertIn('"data-busy"', script)
-        self.assertIn('removeAttribute("data-busy")', script)  # the back button must not leave the bar on
+        self.assertIn('addEventListener("pageshow"', script)  # the back button restores the page from cache
+        self.assertIn('removeAttribute("data-busy")', script.split('addEventListener("pageshow"')[1])
         self.assertIn("Finding roles...", script)
