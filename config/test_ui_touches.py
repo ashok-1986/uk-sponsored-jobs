@@ -40,5 +40,6 @@ class FindingRolesTests(TestCase):
         self.assertNotIn("aria-busy", script)  # a busy ancestor can silence the status message
         self.assertIn('"data-busy"', script)
         self.assertIn('addEventListener("pageshow"', script)  # the back button restores the page from cache
-        self.assertIn('removeAttribute("data-busy")', script.split('addEventListener("pageshow"')[1])
+        handler = script.split('addEventListener("pageshow"')[1].split("});")[0]  # the handler's own body
+        self.assertIn('removeAttribute("data-busy")', handler)
         self.assertIn("Finding roles...", script)
