@@ -25,3 +25,4 @@ package-lock.json
 opencode.json
 .claude/
 server.log
+.neon
