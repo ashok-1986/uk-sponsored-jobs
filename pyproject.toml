@@ -11,7 +11,7 @@ dependencies = [
     "psycopg[binary]>=3.3.9",
     "pypdf>=7.2.0",
     "python-docx>=1.2.0",
-    "sumup>=0.4.3",
+    "sumup>=0.4.4",
     "tiktoken>=0.14.0",
     "whitenoise>=6.12.0",
 ]
