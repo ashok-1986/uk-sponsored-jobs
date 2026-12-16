@@ -8,7 +8,7 @@ dependencies = [
     "feedparser>=6.0.14",
     "gunicorn>=27.0.1 ; sys_platform != 'win32'",
     "openai>=3.65.0",
-    "psycopg[binary]>=3.3.9",
+    "psycopg[binary]>=3.3.10",
     "pypdf>=7.2.0",
     "python-docx>=1.2.0",
     "sumup>=0.4.3",
