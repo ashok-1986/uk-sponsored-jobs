@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -923,16 +923,16 @@ wheels = [
 
 [[package]]
 name = "sumup"
-version = "0.4.3"
+version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
     { name = "pydantic" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bc/84/96c967af42830d8c31dac6943072ed2e1ffe00f742c80ac077b01c70b6b4/sumup-0.4.3.tar.gz", hash = "sha256:a99a50eacf773ecd7aff7950bbc31475c5c50749ea603ffe0117ef985c249447", size = 105099, upload-time = "2026-11-17T15:07:58.815Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/89/5f/5d9e02c4f80a025bff6bd83e01d7eabd8464d9fbb46d43f852c14e7d7abb/sumup-0.4.4.tar.gz", hash = "sha256:a91d02b4387bbee70bd0a2a7379acb4e8c072f50fcf46bdb8c15856f9a16a5bf", size = 105316, upload-time = "2026-12-09T13:28:31.289Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7e/84/c7587bd2e939ba6b49214dfd4096c2399e51ec80fab7f3756fd410a8e26a/sumup-0.4.3-py3-none-any.whl", hash = "sha256:ee36858eabb4e8e0299cdaa4a40526e686a15198da73561c6db57bf6f9e66061", size = 108873, upload-time = "2026-11-17T15:07:57.367Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/a4/db98eed1887f5f89c3e463a7d2fd11996afa8876e48147b20988f4895c79/sumup-0.4.4-py3-none-any.whl", hash = "sha256:ac432bb8d9ddb6f3a487021995239c016721f9701749c864c309b5f6716947da", size = 111631, upload-time = "2026-12-09T13:28:29.784Z" },
 ]
 
 [[package]]
@@ -1049,7 +1049,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
     { name = "pypdf", specifier = ">=7.2.0" },
     { name = "python-docx", specifier = ">=1.2.0" },
-    { name = "sumup", specifier = ">=0.4.3" },
+    { name = "sumup", specifier = ">=0.4.4" },
     { name = "tiktoken", specifier = ">=0.14.0" },
     { name = "whitenoise", specifier = ">=6.12.0" },
 ]
