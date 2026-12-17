@@ -1,0 +1,116 @@
+"""Gemini skill extraction: scrubbing, quota, structured output and failure handling.
+
+Every test passes in a fake client. Nothing here touches the network or a real key.
+"""
+import json
+import re
+from pathlib import Path
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.test import TestCase, override_settings
+
+from jobs.gemini import GeminiError, GeminiQuotaError, extract_skills, scrub_cv_text
+
+FAKE_CV = """Jane Fake
+Date of birth: 01/02/1999
+Nationality: Fakeland
+Address: 12 Fake Street, Fake Town
+Visa number: ZZ1234567
+Share code: W12 345 678
+Based near Fake Town MK9 1AB.
+Skills: Python, SQL
+"""
+
+
+def fake_reply(skills, tokens=120):
+    return {
+        "candidates": [{"content": {"parts": [{"text": json.dumps({"skills": skills})}]}}],
+        "usageMetadata": {"totalTokenCount": tokens},
+    }
+
+
+class FakeClient:
+    def __init__(self, reply=None, error=None):
+        self.reply, self.error, self.payloads = reply or fake_reply(["python", "sql"]), error, []
+
+    def __call__(self, payload):
+        self.payloads.append(payload)
+        if self.error:
+            raise self.error
+        return self.reply
+
+
+@override_settings(
+    GEMINI_API_KEY="fake-key", GEMINI_MODEL="fake-model", GEMINI_THINKING_BUDGET=0,
+    GEMINI_MAX_OUTPUT_TOKENS=500, GEMINI_USER_DAILY_CALLS=2, GEMINI_DAILY_CALL_CAP=3,
+)
+class GeminiTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user("fake-one@example.invalid", "fake-pass-123456")
+
+    def test_scrub_removes_personal_details_and_keeps_skills(self):
+        clean = scrub_cv_text(FAKE_CV)
+        for private in ("01/02/1999", "Fakeland", "Fake Street", "ZZ1234567", "W12 345 678", "MK9 1AB"):
+            self.assertNotIn(private, clean)
+        self.assertIn("Python, SQL", clean)
+
+    def test_request_is_scrubbed_structured_and_low_thinking(self):
+        client = FakeClient()
+        skills = extract_skills(FAKE_CV, self.user, client=client)
+        self.assertEqual(skills, ["python", "sql"])
+        sent = json.dumps(client.payloads[0])
+        self.assertNotIn("1999", sent)
+        self.assertNotIn("ZZ1234567", sent)
+        self.assertNotIn("fake-key", sent)
+        config = client.payloads[0]["generationConfig"]
+        self.assertEqual(config["responseMimeType"], "application/json")
+        self.assertEqual(config["responseSchema"]["required"], ["skills"])
+        self.assertEqual(config["thinkingConfig"], {"thinkingBudget": 0})
+        self.assertEqual(config["maxOutputTokens"], 500)
+
+    def test_user_daily_quota_stops_the_third_call_before_the_client(self):
+        client = FakeClient()
+        extract_skills(FAKE_CV, self.user, client=client)
+        extract_skills(FAKE_CV, self.user, client=client)
+        with self.assertRaises(GeminiQuotaError):
+            extract_skills(FAKE_CV, self.user, client=client)
+        self.assertEqual(len(client.payloads), 2)
+
+    def test_overall_daily_cap_applies_across_users(self):
+        client = FakeClient()
+        others = [get_user_model().objects.create_user(f"fake-{n}@example.invalid", "fake-pass-123456") for n in (2, 3)]
+        extract_skills(FAKE_CV, self.user, client=client)
+        extract_skills(FAKE_CV, others[0], client=client)
+        extract_skills(FAKE_CV, others[1], client=client)
+        with self.assertRaises(GeminiQuotaError):
+            extract_skills(FAKE_CV, self.user, client=client)
+
+    def test_failure_is_logged_and_raised_not_hidden(self):
+        client = FakeClient(error=RuntimeError("boom"))
+        with self.assertLogs("jobs.gemini", level="ERROR") as logs:
+            with self.assertRaises(GeminiError):
+                extract_skills(FAKE_CV, self.user, client=client)
+        self.assertNotIn("Fake Street", "".join(logs.output))
+
+    def test_reply_that_breaks_the_schema_is_an_error(self):
+        for reply in ({"candidates": []}, fake_reply("python"), fake_reply([1, 2])):
+            with self.assertRaises(GeminiError):
+                extract_skills(FAKE_CV, self.user, client=FakeClient(reply=reply))
+
+    def test_missing_key_or_model_refuses_without_calling_out(self):
+        client = FakeClient()
+        for missing in ("GEMINI_API_KEY", "GEMINI_MODEL"):
+            with override_settings(**{missing: ""}):
+                with self.assertRaises(GeminiError):
+                    extract_skills(FAKE_CV, self.user, client=client)
+        self.assertEqual(client.payloads, [])
+
+    def test_no_openai_import_or_dependency_is_left(self):
+        root = Path(settings.BASE_DIR)
+        found = [
+            str(path) for path in root.glob("*/*.py")
+            if re.search(r"^\s*(import|from)\s+openai\b", path.read_text(encoding="utf-8"), re.M)
+        ]
+        self.assertEqual(found, [])
+        self.assertNotIn("openai", (root / "pyproject.toml").read_text(encoding="utf-8").lower())

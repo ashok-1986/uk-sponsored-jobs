@@ -209,6 +209,17 @@ REPORTS_DIR = BASE_DIR / "reports"
 SUMUP_API_KEY = env("SUMUP_API_KEY", "")
 SUMUP_MERCHANT_CODE = env("SUMUP_MERCHANT_CODE", "")
 
+# Gemini (CV skills). Optional until the AI features ship: with no key or model the call refuses.
+# The limits below are starting values to confirm. The real spend cap is the one set on the key at Google.
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "")
+GEMINI_THINKING_BUDGET = int(os.environ.get("GEMINI_THINKING_BUDGET", "0"))  # 0 = off; must suit the model
+GEMINI_MAX_INPUT_CHARS = 8000
+GEMINI_MAX_OUTPUT_TOKENS = 1000
+GEMINI_USER_DAILY_CALLS = 5
+GEMINI_DAILY_CALL_CAP = 200
+GEMINI_TIMEOUT_SECONDS = 20
+
 LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Europe/London"
 USE_I18N = False
