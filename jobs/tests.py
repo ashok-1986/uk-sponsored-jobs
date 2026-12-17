@@ -344,6 +344,12 @@ class ShortlistOrderTests(TestCase):
         self.add("Fake B Rated Ltd", rating="Worker (B rating)")
         self.assertEqual(self.names(), ["Fake Good Ltd"])
 
+    def test_premium_and_sme_plus_a_ratings_are_kept(self):
+        self.add("Fake Premium Ltd", rating="Worker (A (Premium))")
+        self.add("Fake Sme Ltd", rating="Worker (A (SME+))")
+        self.add("Fake B Rated Ltd", rating="Worker (B rating)")
+        self.assertEqual(sorted(self.names()), ["Fake Premium Ltd", "Fake Sme Ltd"])
+
     def test_main_business_with_a_clean_match_comes_first(self):
         self.add("Fake A Questionable Ltd", band="questionable")
         self.add("Fake B Side Ltd", sic_codes=("75000", "62090"))

@@ -263,7 +263,7 @@ class ShortlistService:
         Only A-rated Skilled Worker rows: the other routes and ratings are no use to a graduate.
         """
         sponsors = Sponsor.objects.select_related("ch_match").filter(
-            ingest__status="active", route="Skilled Worker", type_rating__icontains="A rating"
+            ingest__status="active", route="Skilled Worker", type_rating__startswith="Worker (A"
         )
 
         soc_codes = []
