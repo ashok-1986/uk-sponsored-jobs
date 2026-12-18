@@ -2,6 +2,10 @@
 
 Key and model come from the environment only. The CV is scrubbed before it leaves, calls are counted per
 user and per day, and a failure is logged and raised, never hidden behind a quiet fallback.
+
+Do not route user uploads here until templates/legal/privacy.html names Google as a recipient: it still says
+CVs are not sent to anyone else. Names are not removed from the text, only emails, phone numbers and the
+details listed in scrub_cv_text.
 """
 import json
 import logging
@@ -9,7 +13,7 @@ import re
 import urllib.request
 
 from django.conf import settings
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import F, Sum
 from django.utils import timezone
 
@@ -34,6 +38,9 @@ PRIVATE_LINE = re.compile(
     re.I,
 )
 POSTCODE = re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b", re.I)
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE = re.compile(r"\+?\d[\d\s().-]{7,}\d")  # 9 digits or more is checked in _mask_phone, so "2019 - 2021" stays
+CAP_LOCK = 5120001  # any fixed number; one Postgres advisory lock per reservation, so the overall cap cannot be raced
 
 
 class GeminiError(Exception):
@@ -44,20 +51,26 @@ class GeminiQuotaError(GeminiError):
     """A daily limit was reached; the model was not called."""
 
 
+def _mask_phone(match):
+    return "[removed]" if sum(c.isdigit() for c in match.group()) >= 9 else match.group()
+
+
 def scrub_cv_text(text):
-    """Drop lines holding a date of birth, nationality, address or visa details, and mask postcodes.
+    """Drop lines holding a date of birth, nationality, address or visa details; mask postcodes, emails, phones.
 
     Only text is ever sent, so a photo in the original file never leaves the server.
     """
-    kept = [line for line in text.splitlines() if not PRIVATE_LINE.search(line)]
-    return POSTCODE.sub("[removed]", "\n".join(kept))
+    kept = "\n".join(line for line in text.splitlines() if not PRIVATE_LINE.search(line))
+    return PHONE.sub(_mask_phone, POSTCODE.sub("[removed]", EMAIL.sub("[removed]", kept)))
 
 
 def _reserve_call(user):
     """Count one call for this user today, or refuse. Counted before the call so failed calls count too."""
     today = timezone.localdate()
     with transaction.atomic():
-        row, _ = AiUsage.objects.select_for_update().get_or_create(user=user, day=today)
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", [CAP_LOCK])
+        row, _ = AiUsage.objects.get_or_create(user=user, day=today)
         everyone = AiUsage.objects.filter(day=today).aggregate(n=Sum("calls"))["n"] or 0
         if row.calls >= settings.GEMINI_USER_DAILY_CALLS or everyone >= settings.GEMINI_DAILY_CALL_CAP:
             logger.warning("Gemini daily limit reached (user %s)", user.pk)

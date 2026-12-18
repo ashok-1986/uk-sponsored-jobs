@@ -4,11 +4,13 @@ Every test passes in a fake client. Nothing here touches the network or a real k
 """
 import json
 import re
+import threading
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.db import connection
+from django.test import TestCase, TransactionTestCase, override_settings
 
 from jobs.gemini import GeminiError, GeminiQuotaError, extract_skills, scrub_cv_text
 
@@ -54,6 +56,16 @@ class GeminiTests(TestCase):
         for private in ("01/02/1999", "Fakeland", "Fake Street", "ZZ1234567", "W12 345 678", "MK9 1AB"):
             self.assertNotIn(private, clean)
         self.assertIn("Python, SQL", clean)
+
+    def test_scrub_masks_email_and_phone_but_keeps_date_ranges(self):
+        clean = scrub_cv_text(
+            "Contact: fake.person@example.invalid, +44 7700 900123 or (01234) 567 890\n"
+            "Fake Co, Analyst, 2019 - 2021\nSkills: Python"
+        )
+        for private in ("fake.person", "example.invalid", "7700 900123", "567 890"):
+            self.assertNotIn(private, clean)
+        self.assertIn("2019 - 2021", clean)
+        self.assertIn("Skills: Python", clean)
 
     def test_request_is_scrubbed_structured_and_low_thinking(self):
         client = FakeClient()
@@ -114,3 +126,31 @@ class GeminiTests(TestCase):
         ]
         self.assertEqual(found, [])
         self.assertNotIn("openai", (root / "pyproject.toml").read_text(encoding="utf-8").lower())
+
+
+@override_settings(
+    GEMINI_API_KEY="fake-key", GEMINI_MODEL="fake-model", GEMINI_THINKING_BUDGET=0,
+    GEMINI_MAX_OUTPUT_TOKENS=500, GEMINI_USER_DAILY_CALLS=5, GEMINI_DAILY_CALL_CAP=3,
+)
+class GeminiCapRaceTests(TransactionTestCase):
+    def test_simultaneous_users_cannot_pass_the_overall_cap(self):
+        users = [get_user_model().objects.create_user(f"fake-race-{n}@example.invalid", "fake-pass-123456") for n in range(8)]
+        gate, outcomes = threading.Barrier(len(users)), []
+
+        def call(user):
+            try:
+                gate.wait()
+                extract_skills(FAKE_CV, user, client=FakeClient())
+                outcomes.append("ok")
+            except GeminiQuotaError:
+                outcomes.append("refused")
+            finally:
+                connection.close()
+
+        threads = [threading.Thread(target=call, args=(user,)) for user in users]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(outcomes.count("ok"), 3)
+        self.assertEqual(outcomes.count("refused"), 5)
