@@ -6,6 +6,9 @@ register lags new licences. So no verdict ever tells a student that an employer 
 """
 from dataclasses import dataclass, field
 
+from django.db.models import Value
+from django.db.models.functions import Replace
+
 from sponsors.matching import GENERIC, find_employer
 from sponsors.models import Sponsor, SponsorIngest
 from sponsors.normalise import normalise_name
@@ -62,17 +65,19 @@ def prefilter_key(query):
 
 
 def candidate_rows(query):
-    """Active register rows whose normalised name contains the query's key. The matcher then judges them.
+    """Active register rows whose name, ignoring spaces, contains the query's key. The matcher then judges them.
 
     shortcut: whole-phrase match, so a weak candidate that shares only one word of a long query is not
-    fetched; accents are not folded (the stored name drops them). Capped at 5000 rows. Add a trigram
-    index if this gets slow.
+    fetched; accents are not folded (the stored name drops them). No row cap, so a very common key reads
+    many rows: time it on the real register and add a trigram index if it is slow.
     """
-    key = prefilter_key(query)
+    key = prefilter_key(query).replace(" ", "")
     if not key:
         return []
-    rows = Sponsor.objects.filter(ingest__status=SponsorIngest.Status.ACTIVE, normalised_name__icontains=key)
-    return list(rows.values_list("organisation_name", "town", "type_rating", "route")[:5000])
+    rows = Sponsor.objects.filter(ingest__status=SponsorIngest.Status.ACTIVE).annotate(
+        compact=Replace("normalised_name", Value(" "), Value(""))
+    ).filter(compact__icontains=key)
+    return list(rows.values_list("organisation_name", "town", "type_rating", "route"))
 
 
 def check_employer(query):

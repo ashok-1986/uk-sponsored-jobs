@@ -105,9 +105,17 @@ class CandidateRowsTests(TestCase):
 
     def test_punctuation_variants_are_fetched(self):
         for query, found in [("B&Q", "B&Q Limited"), ("B and Q", "B&Q Limited"), ("P&O Ferries", "P&O Ferries Ltd"),
-                             ("OBrien Care", "O'Brien Care Limited"), ("Acme Group", "Acme Ltd")]:
+                             ("OBrien Care", "O'Brien Care Limited"), ("Acme Group", "Acme Ltd"), ("GoDaddy", "Go Daddy Ltd"), ("Go  Daddy", "Go Daddy Ltd")]:
             with self.subTest(query=query):
                 self.assertIn(found, [r[0] for r in candidate_rows(query)])
+
+    def test_no_candidate_is_dropped_when_a_key_is_common(self):
+        active = SponsorIngest.objects.get(sha256="a" * 64)
+        Sponsor.objects.bulk_create(
+            Sponsor(ingest=active, organisation_name=f"Zed {n} Ltd", normalised_name=f"ZED {n}", route="Skilled Worker")
+            for n in range(5200)
+        )
+        self.assertEqual(len(candidate_rows("Zed")), 5200)
 
     def test_only_the_active_register_is_read(self):
         self.assertEqual(candidate_rows("Old Co"), [])
