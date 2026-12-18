@@ -205,10 +205,11 @@ class NoPopoverTests(SimpleTestCase):
 
 
 class FontDisclosureTests(TestCase):
-    def test_the_privacy_notice_names_the_google_fonts_exception(self):
+    def test_the_privacy_notice_no_longer_names_google_fonts(self):
         response = self.client.get(reverse("legal:privacy"))
-        self.assertContains(response, "except Google Fonts")
-        self.assertContains(response, "your browser connects to Google")
+        self.assertNotContains(response, "Google Fonts")
+        self.assertNotContains(response, "fonts.g")
+        self.assertContains(response, "Our fonts are served from our own site")
 
 
 class SketchTests(TestCase):
