@@ -83,13 +83,11 @@ class Command(BaseCommand):
             # For now, we'll just log that we would re-scan
             logger.info(f"Would re-scan shortlist for user {user.id}")
 
-            if not dry_run:
-                # In a real implementation, you'd:
-                # 1. Get user's saved role preferences
-                # 2. Call ShortlistService.build_shortlist()
-                # 3. Save results to a cached shortlist model
-                # 4. Send notification if new matches found
-                updated += 1
+            # Not built yet, so nothing is saved and `updated` stays 0. A real rescan would:
+            # 1. Get user's saved role preferences
+            # 2. Call ShortlistService.build_shortlist()
+            # 3. Save results to a cached shortlist model (unless dry_run)
+            # 4. Send notification if new matches found
 
             processed += 1
 

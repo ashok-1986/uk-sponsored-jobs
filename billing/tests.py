@@ -1,8 +1,10 @@
 """Payment flow. SumUp is mocked; the rule under test is that only SumUp's own checkout status unlocks a tier."""
 from datetime import timedelta
+from io import StringIO
 from types import SimpleNamespace
 from unittest import mock
 
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import resolve, reverse
 from django.utils import timezone
@@ -169,3 +171,11 @@ class CheckoutSuccessTests(TestCase):
         self.assertEqual(response.status_code, 404)
         get_client.return_value.checkouts.get.assert_not_called()
         self.assertFalse(Entitlement.objects.exists())
+
+
+class RescanShortlistsTests(TestCase):
+    def test_nothing_is_reported_updated_because_no_shortlist_is_built_yet(self):
+        Entitlement.objects.create(user=make_user(), tier=Tier.CONVERSION)
+        out = StringIO()
+        call_command("rescan_shortlists", stdout=out)
+        self.assertIn("Processed 1 users, 0 shortlists updated", out.getvalue())
