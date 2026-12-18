@@ -61,6 +61,23 @@ class PlatformTests(TestCase):
                 self.assertEqual(response["Cross-Origin-Opener-Policy"], "same-origin")
                 self.assertIn("camera=()", response["Permissions-Policy"])
 
+    def test_fonts_are_our_own_files_and_the_csp_names_no_google_host(self):
+        response = self.client.get("/")
+        csp = response["Content-Security-Policy"]
+        self.assertNotIn("fonts.googleapis.com", csp)
+        self.assertNotIn("fonts.gstatic.com", csp)
+        self.assertRegex(csp, r"style-src 'self'(;|$)")
+        self.assertRegex(csp, r"font-src 'self'(;|$)")
+        self.assertNotContains(response, "fonts.g")
+        css_dir = Path(settings.BASE_DIR, "static", "css")
+        tokens = (css_dir / "tokens.css").read_text(encoding="utf-8")
+        for family in ("Instrument Serif", "Plus Jakarta Sans"):
+            self.assertRegex(tokens, rf"@font-face\s*{{\s*font-family:\s*\"{family}\"")
+        files = re.findall(r"url\(\"?([^)\"]+\.woff2)\"?\)", tokens)
+        self.assertEqual(len(files), 2)
+        for name in files:
+            self.assertTrue((css_dir / name).is_file(), name)
+
     def test_templates_need_nothing_the_csp_blocks(self):
         for path in Path(settings.BASE_DIR, "templates").rglob("*.html"):
             text = path.read_text(encoding="utf-8")
