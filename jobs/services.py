@@ -289,18 +289,27 @@ class EntitlementService:
     """Manages user entitlements and feature access."""
 
     # Keyed by Tier so they match what Entitlement.tier stores; ordered lowest to highest.
+    # The old keys give the same features as the tier that replaced them, so old buyers lose nothing.
+    _ENTRY = {"shortlist": True, "cv_pack": False, "rescans_days": 0}
+    _DIRECTION = {"shortlist": True, "cv_pack": True, "rescans_days": 0}
+    _CONVERSION = {"shortlist": True, "cv_pack": True, "rescans_days": 90}
+
     TIER_FEATURES = {
         Tier.FREE: {"shortlist": False, "cv_pack": False, "rescans_days": 0},
-        Tier.SINGLE_SCAN: {"shortlist": True, "cv_pack": False, "rescans_days": 0},
-        Tier.SCAN_CV_PACK: {"shortlist": True, "cv_pack": True, "rescans_days": 0},
-        Tier.ACCESS_90_DAY: {"shortlist": True, "cv_pack": True, "rescans_days": 90},
+        Tier.SINGLE_SCAN: _ENTRY,
+        Tier.ENTRY: _ENTRY,
+        Tier.SCAN_CV_PACK: _DIRECTION,
+        Tier.DIRECTION: _DIRECTION,
+        Tier.ACCESS_90_DAY: _CONVERSION,
+        Tier.CONVERSION: _CONVERSION,
     }
 
+    # Only the current tiers are priced; nothing may go above 1999 (£19.99).
     TIER_PRICES = {
         Tier.FREE: 0,
-        Tier.SINGLE_SCAN: 999,      # £9.99 in pence
-        Tier.SCAN_CV_PACK: 1699,    # £16.99
-        Tier.ACCESS_90_DAY: 1999,   # £19.99
+        Tier.ENTRY: 999,        # £9.99 in pence
+        Tier.DIRECTION: 1699,   # £16.99
+        Tier.CONVERSION: 1999,  # £19.99
     }
 
     @classmethod

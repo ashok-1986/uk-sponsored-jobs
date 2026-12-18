@@ -46,7 +46,7 @@ class Command(BaseCommand):
 
         # Find users with active 90-day access
         entitlements = Entitlement.objects.filter(
-            tier=Tier.ACCESS_90_DAY
+            tier__in=(Tier.CONVERSION, Tier.ACCESS_90_DAY)
         ).filter(
             Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now())
         ).select_related("user")

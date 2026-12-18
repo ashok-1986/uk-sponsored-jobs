@@ -11,7 +11,7 @@ State on 6 Dec 2026. Each line names what it waits on.
 
 ## Waiting on a founder decision
 
-- **Selling the shortlist.** The free tier is enforced: signed-out and free visitors get the match count and 3 employers, Single Scan and above get up to 50. Still in the way of a sale: no page has a price or a buy button, a paid list over 50 has no paging, no careers link is shown, and the adviser has not looked at the industry mapping. The cap is per search, so a different location or match-quality filter names a different 3.
+- **Selling the shortlist.** The free tier is enforced: signed-out and free visitors get the match count and 3 employers, Entry and above get up to 50. Still in the way of a sale: no page has a price or a buy button, a paid list over 50 has no paging, no careers link is shown, and the adviser has not looked at the industry mapping. The cap is per search, so a different location or match-quality filter names a different 3.
 - **The adviser's name in git history.** It was removed from every file on 6 Dec, but older commits and the message of commit `cae1a2f` still contain it, and the GitHub repo is public. Removing it needs a history rewrite and force-push, or making the repo private.
 - **Product name and domain.** The wordmark is plain text until then. The domain also decides HSTS preload, which is hard to undo, so it is off (`security.W021` is silenced with a comment).
 - **Hosting, region and the weekly scheduler.** The privacy policy says the country will be named before launch. The reverse proxy must also cap request size: Django only checks a CV's size after the upload has arrived.

@@ -156,7 +156,7 @@ def cv_pack(request):
     """CV Pack: upload CV + JD → match score, missing skills, tailored draft."""
     tier = EntitlementService.tier_for(request.user)
     if not EntitlementService.can_access(tier, "cv_pack"):
-        # Free+Single Scan pilot: CV Pack cannot be bought yet, and Single Scan does not include it.
+        # Direction (which includes the CV Pack) cannot be bought yet, and Entry does not include it.
         return render(request, "jobs/cv_pack.html", {"coming_soon": True})
 
     if request.method == "POST":

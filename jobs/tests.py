@@ -143,7 +143,7 @@ class CVParserTests(SimpleTestCase):
 class CvUploadTests(TestCase):
     def setUp(self):
         user = make_user()
-        Entitlement.objects.create(user=user, tier=Tier.SCAN_CV_PACK)
+        Entitlement.objects.create(user=user, tier=Tier.DIRECTION)
         self.client.force_login(user)
 
     def upload(self, data, name):
@@ -192,11 +192,18 @@ class TierForTests(TestCase):
     def test_highest_active_tier_wins_and_expired_ones_do_not_count(self):
         user = make_user()
         self.assertEqual(EntitlementService.tier_for(user), Tier.FREE)
-        Entitlement.objects.create(user=user, tier=Tier.SINGLE_SCAN)
-        Entitlement.objects.create(user=user, tier=Tier.ACCESS_90_DAY, expires_at=timezone.now() - timedelta(days=1))
-        self.assertEqual(EntitlementService.tier_for(user), Tier.SINGLE_SCAN)
+        Entitlement.objects.create(user=user, tier=Tier.ENTRY)
+        Entitlement.objects.create(user=user, tier=Tier.CONVERSION, expires_at=timezone.now() - timedelta(days=1))
+        self.assertEqual(EntitlementService.tier_for(user), Tier.ENTRY)
+        Entitlement.objects.create(user=user, tier=Tier.DIRECTION)
+        self.assertEqual(EntitlementService.tier_for(user), Tier.DIRECTION)
+
+    def test_old_tier_keys_still_rank_and_unlock_like_their_successors(self):
+        user = make_user()
         Entitlement.objects.create(user=user, tier=Tier.SCAN_CV_PACK)
-        self.assertEqual(EntitlementService.tier_for(user), Tier.SCAN_CV_PACK)
+        self.assertTrue(EntitlementService.can_access(EntitlementService.tier_for(user), "cv_pack"))
+        Entitlement.objects.create(user=user, tier=Tier.ACCESS_90_DAY)
+        self.assertEqual(EntitlementService.get_features(EntitlementService.tier_for(user))["rescans_days"], 90)
 
 
 class CvPackGateTests(TestCase):
@@ -205,14 +212,14 @@ class CvPackGateTests(TestCase):
         self.client.force_login(self.user)
 
     def test_free_user_is_told_it_is_not_on_sale_yet(self):
-        # Pilot: only Single Scan is sold, and it does not include CV Pack, so no checkout is offered.
+        # Only Entry is sold, and it does not include CV Pack, so no checkout is offered.
         response = self.client.get(reverse("jobs:cv_pack"))
         self.assertContains(response, "not available to buy yet")
         self.assertNotContains(response, "checkout")
         self.assertNotContains(response, 'name="cv_file"')
 
     def test_paid_user_gets_the_upload_form(self):
-        Entitlement.objects.create(user=self.user, tier=Tier.SCAN_CV_PACK)
+        Entitlement.objects.create(user=self.user, tier=Tier.DIRECTION)
         self.assertContains(self.client.get(reverse("jobs:cv_pack")), 'name="cv_file"')
 
 
@@ -233,7 +240,7 @@ class ShortlistPageTests(TestCase):
 
 
 class ShortlistCapTests(TestCase):
-    """PRD 8.1: free gets the match count and 3 named employers; Single Scan and above get more."""
+    """PRD 8.1: free gets the match count and 3 named employers; Entry and above get more."""
 
     def setUp(self):
         ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
@@ -267,10 +274,13 @@ class ShortlistCapTests(TestCase):
     def test_free_account_is_capped_too(self):
         self.assertEqual(len(self.names(self.page(Tier.FREE))), 3)
 
-    def test_single_scan_sees_every_match(self):
-        response = self.page(Tier.SINGLE_SCAN)
+    def test_entry_sees_every_match(self):
+        response = self.page(Tier.ENTRY)
         self.assertEqual(len(self.names(response)), 5)
         self.assertNotContains(response, "not open yet")
+
+    def test_an_old_single_scan_buyer_still_sees_every_match(self):
+        self.assertEqual(len(self.names(self.page(Tier.SINGLE_SCAN))), 5)
 
 
 class ShortlistRoleLinkTests(TestCase):
