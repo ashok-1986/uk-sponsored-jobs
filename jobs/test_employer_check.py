@@ -19,7 +19,7 @@ ROWS = [
     ("Smith and Sons Limited", "Bristol", "Worker (B rating)", "Skilled Worker"),
     ("Epic Games UK Limited", "London", "Worker (A rating)", "Skilled Worker"),
 ]
-FORBIDDEN = ("not a sponsor", "does not sponsor", "cannot sponsor", "not a licensed sponsor")
+FORBIDDEN = ("not a sponsor", "does not sponsor", "cannot sponsor", "not a licensed sponsor", "no sponsors match")
 
 
 class EmployerCheckViewTests(SimpleTestCase):
