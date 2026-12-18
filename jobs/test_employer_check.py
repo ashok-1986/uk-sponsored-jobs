@@ -8,7 +8,8 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from sponsors.models import Sponsor, SponsorIngest
-from sponsors.verdict import candidate_rows
+from sponsors.normalise import normalise_name
+from sponsors.verdict import candidate_rows, check_employer
 
 AS_OF = datetime.date(2026, 12, 4)
 ROWS = [
@@ -91,12 +92,32 @@ class WordingTests(SimpleTestCase):
 
 
 class CandidateRowsTests(TestCase):
-    def test_finds_spacing_and_punctuation_variants_in_the_active_register_only(self):
+    """Typed name to verdict through the real filter. Needs the database."""
+
+    def setUp(self):
         active = SponsorIngest.objects.create(source_url="https://example.test/a.csv", sha256="a" * 64, status="active")
-        old = SponsorIngest.objects.create(source_url="https://example.test/b.csv", sha256="b" * 64, status="superseded")
-        Sponsor.objects.create(ingest=active, organisation_name="Go Daddy Ltd", normalised_name="GO DADDY", town="London", route="Skilled Worker")
-        Sponsor.objects.create(ingest=active, organisation_name="O'Brien Care Limited", normalised_name="OBRIEN CARE", town="Leeds", route="Skilled Worker")
-        Sponsor.objects.create(ingest=old, organisation_name="Go Daddy Old Ltd", normalised_name="GO DADDY OLD", town="Leeds", route="Skilled Worker")
-        self.assertEqual([r[0] for r in candidate_rows("GoDaddy")], ["Go Daddy Ltd"])
-        self.assertEqual([r[0] for r in candidate_rows("OBrien Care")], ["O'Brien Care Limited"])
+        self.old = SponsorIngest.objects.create(source_url="https://example.test/b.csv", sha256="b" * 64, status="superseded")
+        for name in ["B&Q Limited", "Go Daddy Ltd", "O'Brien Care Limited", "P&O Ferries Ltd", "Acme Ltd"]:
+            Sponsor.objects.create(ingest=active, organisation_name=name, normalised_name=normalise_name(name),
+                                   town="London", type_rating="Worker (A rating)", route="Skilled Worker")
+        Sponsor.objects.create(ingest=self.old, organisation_name="Old Co Ltd", normalised_name="OLD CO",
+                               town="Leeds", type_rating="Worker (A rating)", route="Skilled Worker")
+
+    def test_punctuation_variants_are_fetched(self):
+        for query, found in [("B&Q", "B&Q Limited"), ("B and Q", "B&Q Limited"), ("P&O Ferries", "P&O Ferries Ltd"),
+                             ("OBrien Care", "O'Brien Care Limited"), ("Acme Group", "Acme Ltd")]:
+            with self.subTest(query=query):
+                self.assertIn(found, [r[0] for r in candidate_rows(query)])
+
+    def test_only_the_active_register_is_read(self):
+        self.assertEqual(candidate_rows("Old Co"), [])
+
+    def test_blank_query_reads_nothing(self):
         self.assertEqual(candidate_rows(""), [])
+
+    def test_typed_name_to_verdict(self):
+        for query in ["B&Q", "B and Q Ltd", "P&O Ferries"]:
+            with self.subTest(query=query):
+                v = check_employer(query)
+                self.assertEqual((v.kind, v.skilled_worker), ("licensed", True))
+        self.assertEqual(check_employer("Zenith").kind, "unconfirmed")

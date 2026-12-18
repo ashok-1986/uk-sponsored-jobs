@@ -6,11 +6,9 @@ register lags new licences. So no verdict ever tells a student that an employer 
 """
 from dataclasses import dataclass, field
 
-from django.db.models import F, Value
-from django.db.models.functions import Replace
-
-from sponsors.matching import clean_words, find_employer
+from sponsors.matching import GENERIC, find_employer
 from sponsors.models import Sponsor, SponsorIngest
+from sponsors.normalise import normalise_name
 
 LICENSED, AMBIGUOUS, UNCONFIRMED = "licensed", "ambiguous", "unconfirmed"
 MAX_BATCH = 20
@@ -34,7 +32,8 @@ def build_verdict(query, result):
     if verdict.kind == LICENSED:
         sw_rows = [r for org in result.organisations for r in org.rows if r[3].strip().casefold() == SKILLED_WORKER]
         verdict.skilled_worker = bool(sw_rows)
-        verdict.rating = sw_rows[0][2] if sw_rows else ""
+        ratings = {r[2] for r in sw_rows}
+        verdict.rating = ratings.pop() if len(ratings) == 1 else ""  # rows that disagree are shown, not guessed
     return verdict
 
 
@@ -54,22 +53,26 @@ def register_date():
     return version.published_on if version else None
 
 
-def candidate_rows(query):
-    """Active register rows whose name starts like the query once spaces and punctuation are ignored.
+def prefilter_key(query):
+    """The stored-name text to look for: the query normalised like the register, minus trailing filler."""
+    words = normalise_name(query).split()
+    while len(words) > 1 and words[-1].casefold() in GENERIC:
+        words.pop()
+    return " ".join(words)
 
-    shortcut: a 3-letter prefix keeps accents and odd punctuation from hiding a row, at the cost of
-    handing the matcher a few thousand rows. Add a trigram index if this gets slow.
+
+def candidate_rows(query):
+    """Active register rows whose normalised name contains the query's key. The matcher then judges them.
+
+    shortcut: whole-phrase match, so a weak candidate that shares only one word of a long query is not
+    fetched; accents are not folded (the stored name drops them). Capped at 5000 rows. Add a trigram
+    index if this gets slow.
     """
-    words = clean_words(query)
-    if not words:
+    key = prefilter_key(query)
+    if not key:
         return []
-    compact = F("organisation_name")
-    for char in (" ", "'", "’", ".", "-"):
-        compact = Replace(compact, Value(char), Value(""))
-    rows = Sponsor.objects.filter(ingest__status=SponsorIngest.Status.ACTIVE).annotate(compact=compact)
-    return list(rows.filter(compact__icontains="".join(words)[:3]).values_list(
-        "organisation_name", "town", "type_rating", "route"
-    ))
+    rows = Sponsor.objects.filter(ingest__status=SponsorIngest.Status.ACTIVE, normalised_name__icontains=key)
+    return list(rows.values_list("organisation_name", "town", "type_rating", "route")[:5000])
 
 
 def check_employer(query):

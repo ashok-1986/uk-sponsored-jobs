@@ -2,7 +2,7 @@
 from django.test import SimpleTestCase
 
 from sponsors.matching import find_employer
-from sponsors.verdict import AMBIGUOUS, LICENSED, UNCONFIRMED, batch_summary, build_verdict
+from sponsors.verdict import AMBIGUOUS, LICENSED, UNCONFIRMED, batch_summary, build_verdict, prefilter_key
 
 
 def row(name, route="Skilled Worker", rating="Worker (A rating)", town="London"):
@@ -26,6 +26,10 @@ class VerdictTests(SimpleTestCase):
         v = verdict("Acme", [row("Acme Ltd", rating="Worker (B rating)")])
         self.assertEqual(v.rating, "Worker (B rating)")
 
+    def test_headline_rating_is_blank_when_skilled_worker_rows_disagree(self):
+        v = verdict("Acme", [row("Acme Ltd", rating="Worker (A rating)", town="Leeds"), row("Acme Ltd", rating="Worker (B rating)", town="Bristol")])
+        self.assertEqual((v.kind, v.skilled_worker, v.rating), (LICENSED, True, ""))
+
     def test_two_organisations_are_ambiguous_and_none_is_picked(self):
         v = verdict("Smith and Sons", [row("Smith & Sons Ltd"), row("Smith and Sons Limited")])
         self.assertEqual((v.kind, v.total, len(v.organisations)), (AMBIGUOUS, 2, 2))
@@ -42,6 +46,25 @@ class VerdictTests(SimpleTestCase):
 
     def test_blank_query_is_unconfirmed(self):
         self.assertEqual(verdict("", [row("Acme Ltd")]).kind, UNCONFIRMED)
+
+
+class PrefilterKeyTests(SimpleTestCase):
+    """The key is matched against the stored normalised_name, so it must be built the same way."""
+
+    def test_keys(self):
+        for query, key in [
+            ("B&Q", "B AND Q"),
+            ("B and Q Limited", "B AND Q"),
+            ("P&O Ferries Ltd", "P AND O FERRIES"),
+            ("The Acme Ltd", "ACME"),
+            ("Acme Group Holdings", "ACME"),
+            ("Group", "GROUP"),
+            ("O'Brien Care", "OBRIEN CARE"),
+            ("", ""),
+            ("Ltd", ""),
+        ]:
+            with self.subTest(query=query):
+                self.assertEqual(prefilter_key(query), key)
 
 
 class BatchSummaryTests(SimpleTestCase):
