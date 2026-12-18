@@ -3,9 +3,13 @@
 Every test passes in a fake client. Nothing here touches the network or a real key.
 """
 import json
+import os
 import re
+import subprocess
+import sys
 import threading
 from pathlib import Path
+from unittest import mock
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -106,9 +110,33 @@ class GeminiTests(TestCase):
         self.assertNotIn("Fake Street", "".join(logs.output))
 
     def test_reply_that_breaks_the_schema_is_an_error(self):
-        for reply in ({"candidates": []}, fake_reply("python"), fake_reply([1, 2])):
-            with self.assertRaises(GeminiError):
-                extract_skills(FAKE_CV, self.user, client=FakeClient(reply=reply))
+        for n, reply in enumerate(({"candidates": []}, fake_reply("python"), fake_reply([1, 2]))):
+            user = get_user_model().objects.create_user(f"fake-bad-{n}@example.invalid", "fake-pass-123456")
+            client = FakeClient(reply=reply)
+            with self.assertRaises(GeminiError) as caught:
+                extract_skills(FAKE_CV, user, client=client)
+            self.assertNotIsInstance(caught.exception, GeminiQuotaError)
+            self.assertEqual(len(client.payloads), 1)  # the reply was really checked, not refused by quota
+
+    def test_a_failed_quota_lookup_is_logged_and_raised_as_gemini_error(self):
+        client = FakeClient()
+        with mock.patch("jobs.gemini._reserve_call", side_effect=RuntimeError("db down")):
+            with self.assertLogs("jobs.gemini", level="ERROR"):
+                with self.assertRaises(GeminiError) as caught:
+                    extract_skills(FAKE_CV, self.user, client=client)
+        self.assertNotIsInstance(caught.exception, GeminiQuotaError)
+        self.assertEqual(client.payloads, [])
+
+    def test_an_empty_thinking_budget_variable_means_the_default(self):
+        code = "import django.conf as c; print(c.settings.GEMINI_THINKING_BUDGET)"
+        env = {**os.environ, "DJANGO_SETTINGS_MODULE": "config.settings", "GEMINI_THINKING_BUDGET": ""}
+        done = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, cwd=settings.BASE_DIR)
+        self.assertEqual((done.returncode, done.stdout.strip()), (0, "0"), done.stderr[-300:])
+
+    def test_quota_refusal_stays_a_quota_error(self):
+        with mock.patch("jobs.gemini._reserve_call", side_effect=GeminiQuotaError("limit")):
+            with self.assertRaises(GeminiQuotaError):
+                extract_skills(FAKE_CV, self.user, client=FakeClient())
 
     def test_missing_key_or_model_refuses_without_calling_out(self):
         client = FakeClient()

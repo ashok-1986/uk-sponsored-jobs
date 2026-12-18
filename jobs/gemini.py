@@ -94,7 +94,13 @@ def extract_skills(text, user, *, client=None):
     """Return a sorted list of skills Gemini finds in the CV text. Raises GeminiError on any problem."""
     if not (settings.GEMINI_API_KEY and settings.GEMINI_MODEL):
         raise GeminiError("Gemini is not configured")
-    _reserve_call(user)
+    try:
+        _reserve_call(user)
+    except GeminiQuotaError:
+        raise
+    except Exception as exc:  # the reservation is its own transaction, so a later model failure keeps it counted
+        logger.error("Gemini quota check failed: %s: %s", type(exc).__name__, str(exc)[:200])
+        raise GeminiError("Gemini quota check failed") from exc
     payload = {
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": [{"text": scrub_cv_text(text)[: settings.GEMINI_MAX_INPUT_CHARS]}]}],

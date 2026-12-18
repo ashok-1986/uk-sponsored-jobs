@@ -213,7 +213,7 @@ SUMUP_MERCHANT_CODE = env("SUMUP_MERCHANT_CODE", "")
 # The limits below are starting values to confirm. The real spend cap is the one set on the key at Google.
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "")
-GEMINI_THINKING_BUDGET = int(os.environ.get("GEMINI_THINKING_BUDGET", "0"))  # 0 = off; must suit the model
+GEMINI_THINKING_BUDGET = int(os.environ.get("GEMINI_THINKING_BUDGET") or "0")  # 0 = off; must suit the model; empty means default
 GEMINI_MAX_INPUT_CHARS = 8000
 GEMINI_MAX_OUTPUT_TOKENS = 1000
 GEMINI_USER_DAILY_CALLS = 5
