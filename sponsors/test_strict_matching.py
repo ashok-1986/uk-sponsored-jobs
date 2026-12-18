@@ -52,11 +52,16 @@ class LevelTests(SimpleTestCase):
             ("McDonalds Restaurants", "McDonald's Restaurants Limited", "exact"),
             ("Accenture", "Accenture (UK) Limited", "exact"),
             # strong: only generic filler differs
-            ("Siemens", "Siemens Digital Industries Software", "strong"),
+            ("Rolls Royce", "RollsRoyce Ltd", "exact"),
             ("Capita", "Capita Group PLC", "strong"),
             ("Apex Care", "Apex Care Holdings Limited", "strong"),
-            ("Northgate", "Northgate International Services Ltd", "strong"),
-            ("Infosys", "Infosys Technologies Limited", "strong"),
+            ("Northgate", "Northgate International Services Ltd", "weak"),
+            ("Infosys", "Infosys Technologies Limited", "weak"),
+            ("Siemens", "Siemens Digital Industries Software", "weak"),
+            ("Apex", "Apex Systems Ltd", "weak"),
+            ("Apex Care", "Apex Care Services Ltd", "weak"),
+            # spacing may differ, but the letters must split the same way: "A BC" is not "AB C"
+            ("A BC", "AB C Ltd", None),
             # weak: one extra distinctive word changes the company, so it is only a candidate
             ("Epic", "Epic Games UK Limited", "weak"),
             ("Blue", "Blue Cloud Ventures Ltd", "weak"),
@@ -91,7 +96,7 @@ class FindEmployerTests(SimpleTestCase):
         self.assertEqual(len(result.organisations[0].rows), 3)
 
     def test_strong_match_when_only_filler_differs(self):
-        result = find_employer("Siemens", [row("Siemens Digital Industries Software")])
+        result = find_employer("Capita", [row("Capita Group PLC")])
         self.assertEqual((result.status, result.level), ("match", "strong"))
 
     def test_epic_is_not_epic_games(self):
@@ -115,7 +120,7 @@ class FindEmployerTests(SimpleTestCase):
         self.assertEqual((result.status, result.total), ("ambiguous", 2))
 
     def test_ambiguous_never_picks_one(self):
-        rows = [row("Apex Care Holdings Ltd"), row("Apex Care Services Ltd")]
+        rows = [row("Apex Care Holdings Ltd"), row("Apex Care Group Ltd")]
         result = find_employer("Apex Care", rows)
         self.assertEqual(result.status, "ambiguous")
         self.assertEqual(len(result.organisations), 2)

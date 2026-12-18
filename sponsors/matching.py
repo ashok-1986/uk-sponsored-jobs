@@ -17,13 +17,9 @@ LEGAL_ENDINGS = {
     "ltd", "limited", "plc", "llp", "lp", "llc", "inc", "corp", "corporation", "co", "uk",
     "cic", "cyf", "cyfyngedig",
 }
-# Words that describe a kind of business, not which business. Unreviewed: the owner should check this list.
-# "digital", "industries" and "software" are here so that "Siemens" matches "Siemens Digital Industries Software".
-GENERIC = {
-    "group", "holdings", "holding", "services", "service", "solutions", "technologies", "technology",
-    "consulting", "consultancy", "capital", "international", "industries", "industry", "digital",
-    "software", "global", "systems",
-}
+# Corporate-structure words only. Words like "systems", "capital" or "digital" can name a different company
+# ("Apex" is not "Apex Systems"), so they are not here. Unreviewed: the owner should check this list.
+GENERIC = {"group", "holdings", "holding"}
 JOINERS = {"and"}
 
 _BRACKETS = re.compile(r"\([^)]*\)|\[[^\]]*\]")
@@ -53,15 +49,26 @@ def _distinctive(words):
     return words[:end]
 
 
+def _same_spacing(a, b):
+    """True when two word lists differ only by where the spaces fall: "go daddy" and "godaddy", not "a bc" and "ab c"."""
+    if not a or not b:
+        return not a and not b
+    if a[0] == b[0] and _same_spacing(a[1:], b[1:]):
+        return True
+    return any("".join(a[:k]) == b[0] and _same_spacing(a[k:], b[1:]) for k in range(2, len(a) + 1)) or any(
+        "".join(b[:k]) == a[0] and _same_spacing(a[1:], b[k:]) for k in range(2, len(b) + 1)
+    )
+
+
 def match_level(query, register_name):
     """"exact", "strong", "weak" or None. Spacing is ignored, so "Go Daddy" equals "GoDaddy"."""
     q, r = clean_words(query), clean_words(register_name)
     if not q or not r:
         return None
-    if "".join(q) == "".join(r):
+    if _same_spacing(q, r):
         return "exact"
     qd, rd = _distinctive(q), _distinctive(r)
-    if "".join(qd) == "".join(rd):
+    if _same_spacing(qd, rd):
         return "strong"
     if set(qd) & set(rd):
         return "weak"
