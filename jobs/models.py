@@ -89,3 +89,14 @@ class SavedRole(models.Model):
 
     def __str__(self):
         return f"{self.user.email} → {self.role_title}"
+
+
+class AiUsage(models.Model):
+    """AI calls per user per day. Counts only: no CV text is stored."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="ai_usage")
+    day = models.DateField()
+    calls = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "ai_usage"
+        unique_together = ["user", "day"]
