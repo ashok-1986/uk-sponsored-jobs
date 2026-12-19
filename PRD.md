@@ -29,10 +29,12 @@
 **Pricing (one-off, no subscription).** *Status on 11 Dec 2026: only Single Scan (£9.99) can be bought, in code. Scan + CV Pack and 90-Day Access are switched off in `billing/views.py`, and no page has a buy button yet. The £16.99 tier students said yes to is the blocked one.*  
 | Tier | Price | Includes |
 |------|-------|----------|
-| Free | £0 | Match count + 3 named employers with careers links |
-| Single Scan | £9.99 | Ranked shortlist + careers links + live vacancies |
-| Scan + CV Pack | £16.99 | + CV match score, skill extraction, tailored CV draft |
-| 90-Day Access | £19.99 | Everything + re-scans for 90 days |
+| No purchase | £0 | Not a plan. What visitors see before they buy: match count + 3 named employers. Free access beyond that is an invite-only grant |
+| Entry | £9.99 | Ranked shortlist + careers links + live vacancies. The only tier on sale today |
+| Direction | £16.99 | + CV match score, skill extraction, tailored CV draft (AI). Not on sale until those features are built |
+| Conversion | £19.99 | Everything + re-scans for 90 days. Not on sale until built. Nothing is priced above £19.99 |
+
+Old tiers (Single Scan £9.99, Scan + CV Pack £16.99, 90-Day Access £19.99) are no longer sold. Their orders and access stay readable and work as Entry, Direction and Conversion.
 
 **Design authority:** `DESIGN.md` (amini.ai design system) — visual tokens, components, section recipes, writing rules.  
 **UX structure:** BPCO (bpco.kr) — narrative flow, numbered manifesto, dual-audience branching, proof-through-work, calm static cards.  
@@ -206,7 +208,7 @@ International students in the UK don't know which roles their degree/strengths q
 - **Role discovery:** degree + skills → 3–5 role families, each with its SOC code and a plain-English reason. The copy calls the links our own suggestions and tells the student to check each role against the official list
 - **Shortlist:** ranked employers for the selected roles, filtered by location and match band, with the match band shown as text
 - **Role-to-employer link:** the register holds no occupation data, so an employer is linked to a role through the SIC codes on its Companies House record, using `data/soc/sic_map.csv` (editorial, unreviewed by the adviser). The page says so. Employers with no Companies House match, or no industry code, do not appear once a role is selected
-- **Tiers:** free shows the match count and 3 named employers with careers links; Single Scan and above show the full ranked list (§8). The cap is enforced in the build: free sees 3 employers, paid sees up to 50. Not built: careers links on the page, and paging for longer paid lists
+- **Tiers:** free shows the match count and 3 named employers with careers links; Entry and above show the full ranked list (§8). The cap is enforced in the build: free sees 3 employers, paid sees up to 50. Not built: careers links on the page, and paging for longer paid lists
 
 ---
 
@@ -219,7 +221,7 @@ Landing → "Create account" → Register (email, password, mode=full-time)
   → 3–5 role families with SOC codes + reasoning
   → Select role → Employer shortlist (ranked, filtered by location/band)
   → Company page or vacancy page → "Apply on the employer's site" (the employer runs the application)
-  → CV Pack tier: Upload CV + JD → Match score + missing skills + tailored draft
+  → Direction tier: Upload CV + JD → Match score + missing skills + tailored draft
 ```
 
 ### 5.2 Part-time Candidate (Free, outbound links)
@@ -315,20 +317,22 @@ Landing → Role discovery → Shortlist (match count + 3 named employers with c
 ### 8.1 Tiers (One-off, No Subscription)
 | Tier | Price | Features |
 |------|-------|----------|
-| Free | £0 | Match count + 3 named employers with careers links |
-| Single Scan | £9.99 | Ranked shortlist + careers links + live vacancies |
-| Scan + CV Pack | £16.99 | + CV match score, skill extraction, tailored CV draft |
-| 90-Day Access | £19.99 | Everything + re-scans for 90 days |
+| No purchase | £0 | Not a plan. Match count + 3 named employers; more only by invite-only grant |
+| Entry | £9.99 | Ranked shortlist + careers links + live vacancies. Only tier on sale today |
+| Direction | £16.99 | + CV match score, skill extraction, tailored CV draft. Not on sale until built |
+| Conversion | £19.99 | Everything + re-scans for 90 days. Not on sale until built |
+
+Nothing is priced above £19.99. Old tiers (Single Scan, Scan + CV Pack, 90-Day Access) are not sold any more; their history stays readable.
 
 ### 8.2 Entitlement Model
 | Tier | `entitlements.tier` | `features` JSON |
 |------|---------------------|-----------------|
-| Free | `free` | `{"shortlist": false, "cv_pack": false, "rescans_days": 0}` |
-| Single Scan | `single_scan` | `{"shortlist": true, "cv_pack": false, "rescans_days": 0}` |
-| Scan + CV Pack | `scan_cv_pack` | `{"shortlist": true, "cv_pack": true, "rescans_days": 0}` |
-| 90-Day | `access_90_day` | `{"shortlist": true, "cv_pack": true, "rescans_days": 90}` |
+| No purchase | `free` | `{"shortlist": false, "cv_pack": false, "rescans_days": 0}` |
+| Entry | `entry` (old: `single_scan`) | `{"shortlist": true, "cv_pack": false, "rescans_days": 0}` |
+| Direction | `direction` (old: `scan_cv_pack`) | `{"shortlist": true, "cv_pack": true, "rescans_days": 0}` |
+| Conversion | `conversion` (old: `access_90_day`) | `{"shortlist": true, "cv_pack": true, "rescans_days": 90}` |
 
-*Corrected 11 Dec 2026: the tier values above are the ones in `billing/models.py`. The free cap (3 employers) and the paid cap (50) are enforced on the server in `jobs/views.py`.*
+*Tier values are the ones in `billing/models.py`. The free cap (3 employers) and the paid cap (50) are enforced on the server in `jobs/views.py`.*
 
 ### 8.3 Payment Flow
 *Status 11 Dec 2026: SumUp hosted checkout is built (`billing/views.py`) and verifies each payment by re-reading it from SumUp. No sandbox payment has been made, there is no buy button, and `checkout_start` rejects `scan_cv_pack` and `access_90_day`. The 90-day daily re-scan is not scheduled: the `rescan_shortlists` command exists but nothing runs it.*
@@ -515,9 +519,9 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 ### Phase 2 (Full-time MVP)
 - [ ] Registration → email verify → login → role discovery → shortlist → payment → account page
 - [x] Free tier: count + 3 named employers
-- [ ] Single Scan: ranked shortlist + careers links + live vacancies
-- [ ] Scan + CV Pack: CV upload → match score + missing skills + tailored draft
-- [ ] 90-Day: re-scans for 90 days
+- [ ] Entry: ranked shortlist + careers links + live vacancies
+- [ ] Direction: CV upload → match score + missing skills + tailored draft
+- [ ] Conversion: re-scans for 90 days
 - [ ] Payment webhook creates `Entitlement` with correct tier/features
 - [ ] All private routes require login; mode-based access works
 - [ ] Zero CSP violations; zero inline scripts/styles
