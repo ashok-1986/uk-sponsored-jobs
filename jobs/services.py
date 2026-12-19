@@ -5,7 +5,7 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import List, Optional, Tuple
 from django.db.models import Count, Q, Case, When, IntegerField
-from django.db.models.functions import Upper
+from django.db.models.functions import MD5, Concat, Upper
 
 from billing.models import Tier
 from reference.models import SocDegreeMap, SocOccupation, SocSicMap, SocSkillMap
@@ -198,7 +198,9 @@ class ShortlistService:
         Returns:
             List of ShortlistItem objects, ranked by relevance
         """
-        # Annotate with match quality score for ranking
+        # Best match band first, then employers whose first industry code fits the role. Inside a group
+        # the order is a hash of name and town: not alphabetical, and the same on every reload, so
+        # refreshing cannot walk a free visitor past the employer cap.
         sponsors = self._matching(role_codes, location, band).annotate(
             match_quality=Case(
                 When(ch_match__band="clean", then=3),
@@ -206,8 +208,14 @@ class ShortlistService:
                 When(ch_match__band="unmatched", then=1),
                 default=0,
                 output_field=IntegerField(),
-            )
-        ).order_by("-match_quality", "organisation_name", "town", "route")
+            ),
+            main_business=Case(
+                When(ch_match__sic_codes__0__in=self._sic_codes(role_codes), then=1),
+                default=0,
+                output_field=IntegerField(),
+            ),
+            mixed=MD5(Concat("normalised_name", Upper("town"))),
+        ).order_by("-match_quality", "-main_business", "mixed", "route")
 
         # The register has one row per route, so gather rows into one entry per employer.
         # shortcut: reads at most 20 rows per employer asked for, raise it if one ever holds more.
@@ -250,8 +258,13 @@ class ShortlistService:
         return rows.values("normalised_name", town_key=Upper("town")).distinct().count()
 
     def _matching(self, role_codes: List[str], location: str, band: str):
-        """Register rows of the active version that pass the role, location and match-quality filters."""
-        sponsors = Sponsor.objects.select_related("ch_match").filter(ingest__status="active")
+        """Register rows of the active version that pass the role, location and match-quality filters.
+
+        Only A-rated Skilled Worker rows: the other routes and ratings are no use to a graduate.
+        """
+        sponsors = Sponsor.objects.select_related("ch_match").filter(
+            ingest__status="active", route="Skilled Worker", type_rating__startswith="Worker (A"
+        )
 
         soc_codes = []
         if role_codes:
@@ -273,8 +286,10 @@ class ShortlistService:
         The register has no occupation data, so the link is data/soc/sic_map.csv (editorial, unreviewed).
         Sponsors with no Companies House match, or no industry code on it, drop out.
         """
-        sic_codes = SocSicMap.objects.filter(soc_id__in=soc_codes).values_list("sic_code", flat=True).distinct()
-        return sponsors.filter(ch_match__sic_codes__overlap=list(sic_codes))
+        return sponsors.filter(ch_match__sic_codes__overlap=self._sic_codes(soc_codes))
+
+    def _sic_codes(self, soc_codes: List[str]) -> List[str]:
+        return list(SocSicMap.objects.filter(soc_id__in=soc_codes).values_list("sic_code", flat=True).distinct())
 
     def _get_careers_url(self, match: Optional[CompaniesHouseMatch]) -> str:
         """Generate careers page URL for a company."""

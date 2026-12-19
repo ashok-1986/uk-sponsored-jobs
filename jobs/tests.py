@@ -222,7 +222,7 @@ class ShortlistPageTests(TestCase):
         ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
         sponsor = Sponsor.objects.create(
             ingest=ingest, organisation_name="Example Analytics Ltd", normalised_name="EXAMPLE ANALYTICS",
-            town="London", route="Skilled Worker",
+            town="London", route="Skilled Worker", type_rating="Worker (A rating)",
         )
         CompaniesHouseMatch.objects.create(sponsor=sponsor, match_score=0, match_method="none", band="unmatched")
         self.assertContains(self.client.get(reverse("jobs:shortlist")), "Example Analytics Ltd")
@@ -242,7 +242,7 @@ class ShortlistCapTests(TestCase):
             for route in ("Skilled Worker", "Creative Worker"):
                 Sponsor.objects.create(
                     ingest=ingest, organisation_name=f"Fake {letter} Ltd", normalised_name=f"FAKE {letter}",
-                    town="London", route=route,
+                    town="London", route=route, type_rating="Worker (A rating)",
                 )
 
     def page(self, tier=None):
@@ -259,9 +259,12 @@ class ShortlistCapTests(TestCase):
     def test_signed_out_visitor_gets_the_count_and_three_different_employers(self):
         response = self.page()
         self.assertEqual(response.context["total"], 5)
-        self.assertEqual(self.names(response), ["Fake A Ltd", "Fake B Ltd", "Fake C Ltd"])
-        self.assertNotContains(response, "Fake D Ltd")
-        self.assertContains(response, "Creative Worker, Skilled Worker")
+        shown = self.names(response)
+        self.assertEqual(len(set(shown)), 3)
+        for hidden in {f"Fake {letter} Ltd" for letter in "ABCDE"} - set(shown):
+            self.assertNotContains(response, hidden)
+        self.assertEqual(shown, self.names(self.page()))  # a reload must not reveal other names
+        self.assertNotContains(response, "Creative Worker")
         self.assertContains(response, "not open yet")
 
     def test_free_account_is_capped_too(self):
@@ -285,6 +288,7 @@ class ShortlistRoleLinkTests(TestCase):
         ]:
             sponsor = Sponsor.objects.create(
                 ingest=ingest, organisation_name=name, normalised_name=name.upper(), route="Skilled Worker",
+                type_rating="Worker (A rating)",
             )
             CompaniesHouseMatch.objects.create(
                 sponsor=sponsor, match_score=95, match_method="exact", band="clean", sic_codes=sic_codes,
@@ -311,6 +315,53 @@ class ShortlistRoleLinkTests(TestCase):
         self.assertContains(response, "Fake Software Ltd")
         self.assertNotContains(response, "Fake Vets Ltd")
         self.assertContains(response, "industry codes")  # the link is our draft, so the page says so
+
+
+class ShortlistOrderTests(TestCase):
+    """Only A-rated Skilled Worker sponsors; main business first; no alphabet order inside a group."""
+
+    def setUp(self):
+        self.ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
+        SocOccupation.objects.create(code="9991", title="Fake software role")
+        SocSicMap.objects.create(soc_id="9991", sic_code="62090", reason="Fake reason for tests")
+
+    def add(self, name, sic_codes=("62090",), band="clean", route="Skilled Worker", rating="Worker (A rating)"):
+        sponsor = Sponsor.objects.create(
+            ingest=self.ingest, organisation_name=name, normalised_name=name.upper(),
+            town="London", route=route, type_rating=rating,
+        )
+        CompaniesHouseMatch.objects.create(
+            sponsor=sponsor, match_score=95, match_method="exact", band=band, sic_codes=list(sic_codes),
+        )
+
+    def names(self):
+        from jobs.services import ShortlistService
+        return [item.organisation_name for item in ShortlistService().build_shortlist(["9991"])]
+
+    def test_only_a_rated_skilled_worker_sponsors(self):
+        self.add("Fake Good Ltd")
+        self.add("Fake Creative Ltd", route="Creative Worker")
+        self.add("Fake B Rated Ltd", rating="Worker (B rating)")
+        self.assertEqual(self.names(), ["Fake Good Ltd"])
+
+    def test_premium_and_sme_plus_a_ratings_are_kept(self):
+        self.add("Fake Premium Ltd", rating="Worker (A (Premium))")
+        self.add("Fake Sme Ltd", rating="Worker (A (SME+))")
+        self.add("Fake B Rated Ltd", rating="Worker (B rating)")
+        self.assertEqual(sorted(self.names()), ["Fake Premium Ltd", "Fake Sme Ltd"])
+
+    def test_main_business_with_a_clean_match_comes_first(self):
+        self.add("Fake A Questionable Ltd", band="questionable")
+        self.add("Fake B Side Ltd", sic_codes=("75000", "62090"))
+        self.add("Fake C Main Ltd")
+        self.assertEqual(self.names(), ["Fake C Main Ltd", "Fake B Side Ltd", "Fake A Questionable Ltd"])
+
+    def test_order_is_not_alphabetical_and_does_not_change_on_reload(self):
+        for letter in "ABCDEFGHIJKL":
+            self.add(f"Fake {letter} Ltd")
+        first = self.names()
+        self.assertNotEqual(first, sorted(first))
+        self.assertEqual(first, self.names())
 
 
 class VacancyDetailTests(TestCase):
