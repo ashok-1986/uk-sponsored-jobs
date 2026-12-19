@@ -192,7 +192,9 @@ test.describe('Navigation Component Accessibility', () => {
     // Scan the button, any dialog, and the menu the button controls
     const menuId = await menuButton.getAttribute('aria-controls');
     expect(menuId, 'menu button needs aria-controls').toBeTruthy();
+    await menuButton.evaluate((el) => el.setAttribute('data-a11y-trigger', ''));
     const results = await new AxeBuilder({ page })
+      .include('[data-a11y-trigger]')
       .include('[role="dialog"], [aria-expanded="true"]')
       .include(`[id="${menuId}"]`)
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -248,7 +250,11 @@ test.describe('Form Accessibility', () => {
     for (const id of ids) {
       const described = page.locator(`[id="${id}"]`);
       await expect(described).toBeAttached();
-      if ((await described.getAttribute('role')) === 'alert') {
+      // the error itself, or a container around it, may be the live region
+      const announced = await described.evaluate(
+        (el) => el.closest('[role="alert"], [aria-live="polite"], [aria-live="assertive"]') !== null
+      );
+      if (announced) {
         await expect(described).toBeVisible();
         errorIds.push(id);
       }
@@ -297,7 +303,8 @@ test.describe('Keyboard Navigation', () => {
         '[role="tablist"], [role="menu"], [role="menubar"], [role="listbox"], ' +
         '[role="grid"], [role="tree"], [role="toolbar"], [role="radiogroup"]';
       return elements
-        .filter((el) => el.getAttribute('tabindex') !== '-1' && !el.parentElement?.closest(composite))
+        // tabindex="-1" alone is not an excuse: mark a deliberate exception with data-a11y-no-tab
+        .filter((el) => !el.matches('[data-a11y-no-tab]') && !el.parentElement?.closest(composite))
         .map((el, i) => {
           el.setAttribute('data-tab-target', String(i));
           return `${i}:${el.tagName}:${el.textContent?.trim().substring(0, 30)}`;
@@ -306,7 +313,8 @@ test.describe('Keyboard Navigation', () => {
     expect(expected.length).toBeGreaterThan(0);
 
     const reached = new Set<string>();
-    for (let i = 0; i < expected.length + 10; i++) {
+    // radios and composite widgets add Tab stops too, hence the generous limit
+    for (let i = 0; i < 500 && reached.size < expected.length; i++) {
       await page.keyboard.press('Tab');
       const id = await page.evaluate(() => document.activeElement?.getAttribute('data-tab-target'));
       if (id) reached.add(id);
@@ -319,7 +327,8 @@ test.describe('Keyboard Navigation', () => {
     await page.goto('/');
 
     // Open a modal
-    await page.getByRole('button', { name: 'Open dialog' }).click();
+    const trigger = page.getByRole('button', { name: 'Open dialog' });
+    await trigger.click();
 
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
@@ -334,15 +343,25 @@ test.describe('Keyboard Navigation', () => {
       }
     }
 
+    // Cross both ends on purpose (assumes the ends are not radio buttons)
+    const controls = dialog
+      .locator(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), ' +
+          'textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+      .filter({ visible: true });
+    await controls.last().focus();
+    await page.keyboard.press('Tab');
+    await expect(controls.first()).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(controls.last()).toBeFocused();
+
     // Escape should close dialog
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 
     // Focus should return to trigger element
-    const triggerFocused = await page.evaluate(() =>
-      document.activeElement?.textContent?.includes('Open dialog')
-    );
-    expect(triggerFocused).toBe(true);
+    await expect(trigger).toBeFocused();
   });
 
   test('tabs should support arrow key navigation', async ({ page }) => {
@@ -392,7 +411,24 @@ test.describe('Color Contrast', () => {
   test('focus indicators should be visible', async ({ page }) => {
     await page.goto('/');
 
-    // Check every Tab stop for an outline or a box-shadow.
+    // Record how each element looks before focus: a permanent shadow is not an indicator.
+    await page.evaluate(() => {
+      const indicator = (el: Element) => {
+        const s = window.getComputedStyle(el);
+        const outline =
+          s.outlineStyle !== 'none' && s.outlineWidth !== '0px'
+            ? `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`
+            : '';
+        return `${outline}|${s.boxShadow}`;
+      };
+      (window as any).indicator = indicator;
+      for (const el of document.querySelectorAll('body *')) {
+        el.setAttribute('data-resting', indicator(el));
+      }
+    });
+
+    // Every Tab stop must gain or change an outline or box-shadow. Also check by eye
+    // that the change is easy to see.
     // Items reached only by arrow keys need the same check in their widget tests.
     const missing: string[] = [];
     let checked = 0;
@@ -403,13 +439,11 @@ test.describe('Color Contrast', () => {
         if (!el || el === document.body) return null;
         const repeat = el.hasAttribute('data-focus-checked');
         el.setAttribute('data-focus-checked', '');
-        const styles = window.getComputedStyle(el);
+        const focused: string = (window as any).indicator(el);
         return {
           repeat,
           name: `${el.tagName}:${el.textContent?.trim().substring(0, 30)}`,
-          visible:
-            (styles.outlineStyle !== 'none' && styles.outlineWidth !== '0px') ||
-            styles.boxShadow !== 'none',
+          visible: focused !== '|none' && focused !== el.getAttribute('data-resting'),
         };
       });
       if (!stop) continue;

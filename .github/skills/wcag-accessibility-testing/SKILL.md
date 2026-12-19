@@ -93,9 +93,17 @@ const pa11y = require('pa11y');
   const results = await pa11y('http://localhost:3000', {
     standard: 'WCAG2AA', // Pa11y accepts WCAG2A, WCAG2AA or WCAG2AAA (AAA: htmlcs runner only)
     runners: ['htmlcs', 'axe'],
+    includeWarnings: true, // axe reports moderate violations as warnings
   });
-  for (const issue of results.issues) console.log(issue.type, issue.code, issue.selector);
-  process.exitCode = results.issues.some((i) => i.type === 'error') ? 1 : 0;
+  const needsReview = (i) => i.runnerExtras?.needsFurtherReview === true;
+  // confirmed: any error, or an axe warning; htmlcs warnings are prompts for a manual check
+  const violations = results.issues.filter(
+    (i) => !needsReview(i) && (i.type === 'error' || i.runner === 'axe')
+  );
+  for (const issue of results.issues) {
+    console.log(violations.includes(issue) ? 'FAIL' : 'REVIEW', issue.code, issue.selector);
+  }
+  process.exitCode = violations.length ? 1 : 0;
 })();
 ```
 
@@ -123,10 +131,9 @@ Check names, roles and structure automatically, then listen with a real screen r
 test('landmarks and names are exposed', async ({ page }) => {
   await page.goto('/');
   const heading = 'Find your role'; // the h1 text your scenario expects
-  await expect(page.getByRole('main')).toMatchAriaSnapshot(`
-    - main:
-      - heading "${heading}" [level=1]
-  `);
+  // a locator needs no YAML escaping, so colons and quotes in the heading are safe
+  const title = page.getByRole('main').getByRole('heading', { name: heading, exact: true, level: 1 });
+  await expect(title).toBeVisible();
 });
 ```
 
