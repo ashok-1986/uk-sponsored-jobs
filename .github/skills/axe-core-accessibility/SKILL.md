@@ -486,6 +486,13 @@ test.describe('Color Contrast', () => {
             : '';
         return `${outline}|${s.boxShadow}|${border}`;
       };
+      // Compare each part on its own: a part that only disappears is not an indicator
+      (window as any).gained = (el: Element) => {
+        const before = (el.getAttribute('data-resting') ?? '').split('|');
+        return indicator(el)
+          .split('|')
+          .some((part, i) => part !== '' && part !== 'none' && part !== before[i]);
+      };
       (window as any).indicator = indicator;
       // An autofocused control must be recorded unfocused
       let focusedNow = document.activeElement;
@@ -523,9 +530,8 @@ test.describe('Color Contrast', () => {
         if (!el || el === document.body) return null;
         const repeat = el.hasAttribute('data-focus-checked');
         el.setAttribute('data-focus-checked', '');
-        const focused: string = (window as any).indicator(el);
         // Check if element or any ancestor has a focus indicator change
-        let hasIndicator = focused !== '|none|' && focused !== el.getAttribute('data-resting');
+        let hasIndicator: boolean = (window as any).gained(el);
         if (!hasIndicator) {
           // Check ancestors for outline/border changes (focus-within)
           const up = (node: Element) => {
@@ -534,11 +540,7 @@ test.describe('Color Contrast', () => {
           };
           let ancestor = up(el);
           while (ancestor && !hasIndicator) {
-            const ancestorFocused = (window as any).indicator(ancestor);
-            const ancestorResting = ancestor.getAttribute('data-resting');
-            if (ancestorFocused !== '|none|' && ancestorFocused !== ancestorResting) {
-              hasIndicator = true;
-            }
+            hasIndicator = (window as any).gained(ancestor);
             ancestor = up(ancestor);
           }
         }
