@@ -37,12 +37,12 @@ def checkout_start(request, tier: str):
     if tier not in dict(Tier.choices):
         return JsonResponse({"error": "Invalid tier"}, status=400)
 
-    # Block undelivered features during Free+Single Scan pilot
-    if tier in (Tier.SCAN_CV_PACK, Tier.ACCESS_90_DAY):
-        return JsonResponse({"error": "Not yet available"}, status=400)
-
     if tier == Tier.FREE:
         return redirect("jobs:shortlist")
+
+    # Only Entry is delivered. Direction and Conversion wait for the AI features; old keys are not sold.
+    if tier != Tier.ENTRY:
+        return JsonResponse({"error": "Not yet available"}, status=400)
 
     amount_pence = EntitlementService.get_price(tier)
     if not amount_pence:
@@ -102,7 +102,8 @@ def sync_order(order: Order) -> Order:
             return order
         if status == "PAID":
             order.status = Order.Status.PAID
-            expires_at = timezone.now() + timedelta(days=90) if order.tier == Tier.ACCESS_90_DAY else None
+            days = EntitlementService.get_features(order.tier)["rescans_days"]
+            expires_at = timezone.now() + timedelta(days=days) if days else None
             Entitlement.objects.update_or_create(
                 user=order.user, tier=order.tier, defaults={"order": order, "expires_at": expires_at}
             )

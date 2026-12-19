@@ -15,7 +15,7 @@ from billing.models import Entitlement, Tier
 from config.test_landing import BANNED_PHRASES
 from jobs.cv_services import CVParser
 from jobs.models import Vacancy
-from jobs.part_time import ROLES, clean_town, indeed_url, reed_url
+from jobs.part_time import ROLES, clean_town, nhs_url
 from jobs.services import EntitlementService
 from jobs.vacancy_services import RSSSource, VacancyIngestionService
 from reference.legal import legal_copy
@@ -53,22 +53,15 @@ def docx_bytes(text):
 
 
 class PartTimeLinkTests(SimpleTestCase):
-    def test_links_follow_the_sites_own_part_time_urls(self):
+    def test_links_follow_nhs_jobs_own_part_time_urls(self):
         self.assertEqual(
-            reed_url("HR assistant", "Milton Keynes"),
-            "https://www.reed.co.uk/jobs/part-time-hr-assistant-jobs-in-milton-keynes"
-            "?keywords=hr+assistant&partTime=true&hideTrainingJobs=true&locationName=Milton+Keynes",
+            nhs_url("HR assistant", "Milton Keynes"),
+            "https://www.jobs.nhs.uk/candidate/search/results"
+            "?keyword=hr+assistant&workingPattern=part-time&location=Milton+Keynes&distance=20",
         )
         self.assertEqual(
-            reed_url("Data analyst"),
-            "https://www.reed.co.uk/jobs/part-time-data-analyst-jobs?keywords=data+analyst&partTime=true&hideTrainingJobs=true",
-        )
-        self.assertEqual(
-            indeed_url("Data analyst", "London"),
-            "https://uk.indeed.com/jobs?q=data+analyst&sc=0kf%3Ajt%28parttime%29%3B&l=London",
-        )
-        self.assertEqual(
-            indeed_url("Administrator"), "https://uk.indeed.com/jobs?q=administrator&sc=0kf%3Ajt%28parttime%29%3B"
+            nhs_url("Data analyst"),
+            "https://www.jobs.nhs.uk/candidate/search/results?keyword=data+analyst&workingPattern=part-time",
         )
 
     def test_town_is_cleaned_before_it_reaches_a_link(self):
@@ -77,26 +70,25 @@ class PartTimeLinkTests(SimpleTestCase):
         self.assertEqual(len(clean_town("a" * 100)), 60)
 
     def test_a_hostile_town_cannot_change_the_site_or_the_path(self):
-        url = reed_url("Administrator", "../evil.test/?x=1#")
-        self.assertTrue(url.startswith("https://www.reed.co.uk/jobs/part-time-administrator-jobs-in-evil-test-x-1?"), url)
-        self.assertIn("locationName=..%2Fevil.test%2F%3Fx%3D1%23", url)
+        url = nhs_url("Administrator", "../evil.test/?x=1#")
+        self.assertTrue(url.startswith("https://www.jobs.nhs.uk/candidate/search/results?"), url)
+        self.assertIn("location=..%2Fevil.test%2F%3Fx%3D1%23", url)
 
 
 class PartTimePageTests(TestCase):
     def get(self, **params):
         return self.client.get(reverse("jobs:part_time"), params)
 
-    def test_page_is_public_and_offers_every_role_on_both_sites(self):
+    def test_page_is_public_and_offers_every_role_on_nhs_jobs(self):
         response = self.get()
         self.assertEqual(response.status_code, 200)
         for role in ROLES:
             with self.subTest(role=role):
-                self.assertContains(response, escape(reed_url(role)))
-                self.assertContains(response, escape(indeed_url(role)))
+                self.assertContains(response, escape(nhs_url(role)))
 
     def test_town_is_carried_into_the_links(self):
         response = self.get(town="Milton Keynes")
-        self.assertContains(response, escape(reed_url("Administrator", "Milton Keynes")))
+        self.assertContains(response, escape(nhs_url("Administrator", "Milton Keynes")))
         self.assertContains(response, 'value="Milton Keynes"')
 
     def test_a_hostile_town_is_escaped(self):
@@ -143,7 +135,7 @@ class CVParserTests(SimpleTestCase):
 class CvUploadTests(TestCase):
     def setUp(self):
         user = make_user()
-        Entitlement.objects.create(user=user, tier=Tier.SCAN_CV_PACK)
+        Entitlement.objects.create(user=user, tier=Tier.DIRECTION)
         self.client.force_login(user)
 
     def upload(self, data, name):
@@ -192,11 +184,18 @@ class TierForTests(TestCase):
     def test_highest_active_tier_wins_and_expired_ones_do_not_count(self):
         user = make_user()
         self.assertEqual(EntitlementService.tier_for(user), Tier.FREE)
-        Entitlement.objects.create(user=user, tier=Tier.SINGLE_SCAN)
-        Entitlement.objects.create(user=user, tier=Tier.ACCESS_90_DAY, expires_at=timezone.now() - timedelta(days=1))
-        self.assertEqual(EntitlementService.tier_for(user), Tier.SINGLE_SCAN)
+        Entitlement.objects.create(user=user, tier=Tier.ENTRY)
+        Entitlement.objects.create(user=user, tier=Tier.CONVERSION, expires_at=timezone.now() - timedelta(days=1))
+        self.assertEqual(EntitlementService.tier_for(user), Tier.ENTRY)
+        Entitlement.objects.create(user=user, tier=Tier.DIRECTION)
+        self.assertEqual(EntitlementService.tier_for(user), Tier.DIRECTION)
+
+    def test_old_tier_keys_still_rank_and_unlock_like_their_successors(self):
+        user = make_user()
         Entitlement.objects.create(user=user, tier=Tier.SCAN_CV_PACK)
-        self.assertEqual(EntitlementService.tier_for(user), Tier.SCAN_CV_PACK)
+        self.assertTrue(EntitlementService.can_access(EntitlementService.tier_for(user), "cv_pack"))
+        Entitlement.objects.create(user=user, tier=Tier.ACCESS_90_DAY)
+        self.assertEqual(EntitlementService.get_features(EntitlementService.tier_for(user))["rescans_days"], 90)
 
 
 class CvPackGateTests(TestCase):
@@ -205,14 +204,14 @@ class CvPackGateTests(TestCase):
         self.client.force_login(self.user)
 
     def test_free_user_is_told_it_is_not_on_sale_yet(self):
-        # Pilot: only Single Scan is sold, and it does not include CV Pack, so no checkout is offered.
+        # Only Entry is sold, and it does not include CV Pack, so no checkout is offered.
         response = self.client.get(reverse("jobs:cv_pack"))
         self.assertContains(response, "not available to buy yet")
         self.assertNotContains(response, "checkout")
         self.assertNotContains(response, 'name="cv_file"')
 
     def test_paid_user_gets_the_upload_form(self):
-        Entitlement.objects.create(user=self.user, tier=Tier.SCAN_CV_PACK)
+        Entitlement.objects.create(user=self.user, tier=Tier.DIRECTION)
         self.assertContains(self.client.get(reverse("jobs:cv_pack")), 'name="cv_file"')
 
 
@@ -222,7 +221,7 @@ class ShortlistPageTests(TestCase):
         ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
         sponsor = Sponsor.objects.create(
             ingest=ingest, organisation_name="Example Analytics Ltd", normalised_name="EXAMPLE ANALYTICS",
-            town="London", route="Skilled Worker",
+            town="London", route="Skilled Worker", type_rating="Worker (A rating)",
         )
         CompaniesHouseMatch.objects.create(sponsor=sponsor, match_score=0, match_method="none", band="unmatched")
         self.assertContains(self.client.get(reverse("jobs:shortlist")), "Example Analytics Ltd")
@@ -233,7 +232,7 @@ class ShortlistPageTests(TestCase):
 
 
 class ShortlistCapTests(TestCase):
-    """PRD 8.1: free gets the match count and 3 named employers; Single Scan and above get more."""
+    """PRD 8.1: free gets the match count and 3 named employers; Entry and above get more."""
 
     def setUp(self):
         ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
@@ -242,7 +241,7 @@ class ShortlistCapTests(TestCase):
             for route in ("Skilled Worker", "Creative Worker"):
                 Sponsor.objects.create(
                     ingest=ingest, organisation_name=f"Fake {letter} Ltd", normalised_name=f"FAKE {letter}",
-                    town="London", route=route,
+                    town="London", route=route, type_rating="Worker (A rating)",
                 )
 
     def page(self, tier=None):
@@ -259,18 +258,24 @@ class ShortlistCapTests(TestCase):
     def test_signed_out_visitor_gets_the_count_and_three_different_employers(self):
         response = self.page()
         self.assertEqual(response.context["total"], 5)
-        self.assertEqual(self.names(response), ["Fake A Ltd", "Fake B Ltd", "Fake C Ltd"])
-        self.assertNotContains(response, "Fake D Ltd")
-        self.assertContains(response, "Creative Worker, Skilled Worker")
+        shown = self.names(response)
+        self.assertEqual(len(set(shown)), 3)
+        for hidden in {f"Fake {letter} Ltd" for letter in "ABCDE"} - set(shown):
+            self.assertNotContains(response, hidden)
+        self.assertEqual(shown, self.names(self.page()))  # a reload must not reveal other names
+        self.assertNotContains(response, "Creative Worker")
         self.assertContains(response, "not open yet")
 
     def test_free_account_is_capped_too(self):
         self.assertEqual(len(self.names(self.page(Tier.FREE))), 3)
 
-    def test_single_scan_sees_every_match(self):
-        response = self.page(Tier.SINGLE_SCAN)
+    def test_entry_sees_every_match(self):
+        response = self.page(Tier.ENTRY)
         self.assertEqual(len(self.names(response)), 5)
         self.assertNotContains(response, "not open yet")
+
+    def test_an_old_single_scan_buyer_still_sees_every_match(self):
+        self.assertEqual(len(self.names(self.page(Tier.SINGLE_SCAN))), 5)
 
 
 class ShortlistRoleLinkTests(TestCase):
@@ -285,6 +290,7 @@ class ShortlistRoleLinkTests(TestCase):
         ]:
             sponsor = Sponsor.objects.create(
                 ingest=ingest, organisation_name=name, normalised_name=name.upper(), route="Skilled Worker",
+                type_rating="Worker (A rating)",
             )
             CompaniesHouseMatch.objects.create(
                 sponsor=sponsor, match_score=95, match_method="exact", band="clean", sic_codes=sic_codes,
@@ -311,6 +317,53 @@ class ShortlistRoleLinkTests(TestCase):
         self.assertContains(response, "Fake Software Ltd")
         self.assertNotContains(response, "Fake Vets Ltd")
         self.assertContains(response, "industry codes")  # the link is our draft, so the page says so
+
+
+class ShortlistOrderTests(TestCase):
+    """Only A-rated Skilled Worker sponsors; main business first; no alphabet order inside a group."""
+
+    def setUp(self):
+        self.ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
+        SocOccupation.objects.create(code="9991", title="Fake software role")
+        SocSicMap.objects.create(soc_id="9991", sic_code="62090", reason="Fake reason for tests")
+
+    def add(self, name, sic_codes=("62090",), band="clean", route="Skilled Worker", rating="Worker (A rating)"):
+        sponsor = Sponsor.objects.create(
+            ingest=self.ingest, organisation_name=name, normalised_name=name.upper(),
+            town="London", route=route, type_rating=rating,
+        )
+        CompaniesHouseMatch.objects.create(
+            sponsor=sponsor, match_score=95, match_method="exact", band=band, sic_codes=list(sic_codes),
+        )
+
+    def names(self):
+        from jobs.services import ShortlistService
+        return [item.organisation_name for item in ShortlistService().build_shortlist(["9991"])]
+
+    def test_only_a_rated_skilled_worker_sponsors(self):
+        self.add("Fake Good Ltd")
+        self.add("Fake Creative Ltd", route="Creative Worker")
+        self.add("Fake B Rated Ltd", rating="Worker (B rating)")
+        self.assertEqual(self.names(), ["Fake Good Ltd"])
+
+    def test_premium_and_sme_plus_a_ratings_are_kept(self):
+        self.add("Fake Premium Ltd", rating="Worker (A (Premium))")
+        self.add("Fake Sme Ltd", rating="Worker (A (SME+))")
+        self.add("Fake B Rated Ltd", rating="Worker (B rating)")
+        self.assertEqual(sorted(self.names()), ["Fake Premium Ltd", "Fake Sme Ltd"])
+
+    def test_main_business_with_a_clean_match_comes_first(self):
+        self.add("Fake A Questionable Ltd", band="questionable")
+        self.add("Fake B Side Ltd", sic_codes=("75000", "62090"))
+        self.add("Fake C Main Ltd")
+        self.assertEqual(self.names(), ["Fake C Main Ltd", "Fake B Side Ltd", "Fake A Questionable Ltd"])
+
+    def test_order_is_not_alphabetical_and_does_not_change_on_reload(self):
+        for letter in "ABCDEFGHIJKL":
+            self.add(f"Fake {letter} Ltd")
+        first = self.names()
+        self.assertNotEqual(first, sorted(first))
+        self.assertEqual(first, self.names())
 
 
 class VacancyDetailTests(TestCase):
