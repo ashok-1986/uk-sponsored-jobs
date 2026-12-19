@@ -102,7 +102,7 @@ const pa11y = require('pa11y');
     (i) => !needsReview(i) && (i.type === 'error' || i.runner === 'axe')
   );
   for (const issue of results.issues) {
-    console.log(violations.includes(issue) ? 'FAIL' : 'REVIEW', issue.code, issue.selector);
+    console.log(violations.includes(issue) ? 'FAIL' : 'REVIEW', issue.code, issue.selector, issue.message);
   }
   process.exitCode = violations.length ? 1 : 0;
 })();

@@ -21,9 +21,9 @@ The full values, CSS, and state specifications are in the design.md file; the ap
 
 | Token | Value | Job Portal Assignment |
 | --- | --- | --- |
-| Near-black ink | #121212 | Headlines, diagrams, Primary pill ("Apply now"), single reversed index tile |
+| Near-black ink | #121212 | Headlines, diagrams, Primary pill ("Apply on the employer's site"), single reversed index tile |
 | Body charcoal | #202020 | Job descriptions and supporting copy |
-| Burgundy | #861d2c | Eyebrows, posting dates, application status text links, hover states, proof links |
+| Burgundy | #861d2c | Eyebrows, posting dates, hover states, proof links |
 | Highlighter yellow | #ffc83d | "New" and "Closing soon" square ticks, highlighter strip on the hero payoff, ledger pins |
 | Hairline gray | #e1e1e1 | Result-list dividers, card borders, editorial media backing |
 | Pale gray | #ececec | Contrast band, editorial card shells, Secondary pill |
@@ -37,15 +37,15 @@ Status color policy: the system allows chroma only through burgundy and yellow. 
 | --- | --- |
 | display, 92px/1.02, -0.04em | Landing hero promise, for example "Work that moves your career forward." |
 | statement, 68px | Ruled thesis pause between chapters |
-| heading, 54px | Chapter titles: Open roles, How hiring works, For employers |
+| heading, 54px | Chapter titles: Open roles, How hiring works, Your account |
 | editorial-title, 26px | Job titles in featured cards and success-story headlines |
-| card-heading, 24px | Numbered card titles in the application flow |
+| card-heading, 24px | Numbered card titles |
 | lead, 20px | Capability rows: what candidates can do |
 | body, 18px | Job descriptions |
 | card-copy, 16px | Card descriptions |
-| action, Geist Mono 13px uppercase | Pill labels: "Apply now", "Post a role", "Save job" |
+| action, Geist Mono 13px uppercase | Pill labels: "Apply on the employer's site", "Create account", "See how it works" |
 | eyebrow, Geist Mono 12px uppercase | Job metadata: `[REQ-1042]`, `[SEOUL · FULL-TIME · HYBRID]`, section indices |
-| proof-date, Geist Mono 13px burgundy | Posting dates and application timestamps |
+| proof-date, Geist Mono 13px burgundy | Posting dates and register run dates |
 | index-display, 40px reversed | Collection index card: "All 214 open roles" |
 
 Weight stays at 500 throughout; scale and tracking carry the contrast, exactly as the system requires.
@@ -66,11 +66,11 @@ The page follows the design system's page flow, with BPCO's narrative structure 
 
 Built exactly on the "Centered promise and film reveal" recipe.
 
-- Masthead: wordmark left, mono anchor links centered (Jobs, Companies, Salaries, Stories), Primary pill "Post a role" at right; anchor hover to burgundy.
+- Masthead: wordmark left, mono anchor links centered (Your roles, Sponsors, Guides), Log in at right for anonymous visitors; anchor hover to burgundy.
 - Display headline in three stacked lines under the masthead, with the highlighter strip behind the final payoff phrase, period outside the strip. Example pattern: "Find the work / only you can do, / with people who hire for it." (New copy is required; the design.md writing table shows the pattern only.)
-- Lead copy in a 700px measure, then Primary pill "Create your profile" and Secondary pill "Browse open roles", 12px apart. The secondary pill's hover goes yellow per the system.
-- Media reveal: a 1184px × 600px documentary still of a real workplace (a working engineer, a studio floor, a hospital ward, matched to the portal's dominant industries), rounded 24px, no copy on the image.
-- BPCO's loading counter becomes a skeleton of this exact layout over real data; it never adds artificial delay.
+- Lead copy in a 700px measure, then Primary pill "Create account" and Secondary pill "See how it works", 12px apart. The secondary pill's hover goes yellow per the system.
+- Media reveal: the TechText wordmark carries the reveal. There is no documentary still (owner decision, 6 Dec 2026, see PRD.md).
+- A skeleton of this exact layout renders first; a counter runs 0 to 100 over the real data fetch, then the wordmark draws letter by letter. It never adds artificial delay.
 
 ### 3.2 Work in context and credibility
 
@@ -83,11 +83,11 @@ On the #ececec band with 40px between tracks:
 
 - Left: Square eyebrow "01-N HOW IT WORKS" and a 54px heading stating the principle, for example "Hiring should be decided by evidence, not keywords."
 - Right: one short counterpoint sentence at 28px with its conclusion marked, for example "When the right person applies, nobody should scroll past them."
-- Below, three Numbered cards (16px apart, 32px inset, zero-padded burgundy indices): 01 Create a profile, 02 Get matched, 03 Interview and sign. This is BPCO's numbered manifesto rebuilt with the system's card component, no buttons or illustrations inside the cards.
+- Below, three Numbered cards (16px apart, 32px inset, zero-padded burgundy indices): 01 every licensed sponsor, 02 the organisations behind them, 03 how many were checked against Companies House. This is BPCO's numbered manifesto rebuilt with the system's card component, no buttons or illustrations inside the cards.
 
 ### 3.4 Capability and context split
 
-Two columns, 64px gap: left the Square eyebrow, heading, and Capability rows (yellow square, 20px lead title, 15px list-copy beneath); right a 560px × 600px working portrait of a person mid-task. Rows describe what the reader controls: "Set salary expectations", "Track every application", "Get matched on skills, not buzzwords".
+Two columns, 64px gap: left the Square eyebrow, heading, and Capability rows (yellow square, 20px lead title, 15px list-copy beneath); right a 560px × 600px working portrait of a person mid-task. Rows describe what the reader controls: "Check the route", "Check the rating", "Check the match".
 
 ### 3.5 Thesis pause
 
@@ -103,12 +103,12 @@ The design system's Architecture chapter explains the matching mechanism:
 ### 3.7 Editorial proof
 
 - Center Square eyebrow, heading, and body, then the 3-column Editorial grid at 20px gutters.
-- Cards carry success stories and hiring notes: inset 240px-tall thumbnail at 14px radius, burgundy date eyebrow, 26px headline, body-size reading link bottom-left, Diagonal arrow notch bottom-right (96px × 68px white wedge, single 26px ink arrow, never ringed).
-- The final column is the Collection index card: #121212 fill, yellow eyebrow, 40px reversed title "All placement stories", white mono action and arrow; hover to burgundy per the system.
+- Cards carry guides: inset 240px-tall thumbnail at 14px radius, burgundy date eyebrow, 26px headline, body-size reading link bottom-left, Diagonal arrow notch bottom-right (96px × 68px white wedge, single 26px ink arrow, never ringed).
+- The final column is the Collection index card: #121212 fill, yellow eyebrow, 40px reversed title "All guides", white mono action and arrow; hover to burgundy per the system.
 
 ### 3.8 Dated evidence and sign-off
 
-- One continuous Proof ledger (8 columns, 0px gap, hairline dividers, 9px yellow squares pinned astride each divider top): dated placements and verifiable milestones, proof-date in burgundy mono, 22px proof-title, 14px proof-copy, burgundy ↗ utility links. Hover #f5f5f5. This replaces BPCO's quote interstitials with dated, checkable proof, which the system prefers.
+- One continuous Proof ledger (8 columns, 0px gap, hairline dividers, 9px yellow squares pinned astride each divider top): dated register runs and verifiable milestones, proof-date in burgundy mono, 22px proof-title, 14px proof-copy, burgundy ↗ utility links. Hover #f5f5f5. This replaces BPCO's quote interstitials with dated, checkable proof, which the system prefers.
 - Utility footer: wordmark left, contact and policy links center (12px row, 24px column gaps), copyright right, all Geist Mono 12px uppercase under a single hairline; link hover to burgundy. The footer stays compact, never a dark multi-column sitemap.
 
 ## 4. Functional Screens
@@ -125,8 +125,7 @@ The design system's Architecture chapter explains the matching mechanism:
 - Employer hero: one 24px-radius, edge-to-edge documentary image of the actual workplace (Inset media), no copy on it.
 - Below: burgundy eyebrow metadata line, editorial-title job name at 26px (statement scale is reserved for landing pages), then a 720px-feel body column at 18px for the description.
 - Responsibilities, requirements, and compensation are Capability rows: yellow square, 20px lead label, list-copy detail, stacked 20px apart, unboxed.
-- Actions: Primary pill "Apply now" (ink, hover burgundy) and Secondary pill "Save job" (pale gray, hover yellow), 12px apart. The apply form itself opens as a white inset panel, following the numbered-card pattern of Section 3.3. The apply steps are not specified yet.
-- Application status, once applied, replaces the actions with burgundy mono status text and the dated ledger entry for this application.
+- Actions: one Primary pill "Apply on the employer's site" (ink, hover burgundy), an outbound link. No in-site application and no saved jobs (PRD.md 2.2).
 
 ### 4.3 Employer profile
 
@@ -135,16 +134,13 @@ The design system's Architecture chapter explains the matching mechanism:
 - A Collection index card closes the row: "View all N open roles", reversed ink tile with yellow eyebrow.
 - Proof ledger beneath the grid carries dated hiring milestones (founded, team size at dates, funding, roles filled), reinforcing the system's preference for dated proof over vanity numbers.
 
-### 4.4 Candidate dashboard
+### 4.4 Account page
 
-- Chapter structure with Square eyebrows: `[APPLICATIONS: 3 IN REVIEW]`, `[SAVED ROLES: 7]`, `[PROFILE: 82% COMPLETE]`.
-- The application pipeline is three Numbered cards on a contrast band (Applied, In review, Decision), each card listing its roles in card-copy with burgundy mono dates.
-- New activity is marked with yellow square pins on the relevant rows, each accompanied by a visible text label "New" or "Updated" in burgundy mono (Geist Mono 12px uppercase) for contrast against white cards, never with badges or colored bubbles.
+- Signed-in email, the mode chosen at registration, and the next step (find your roles). No applications pipeline, saved roles or completion score.
 
-### 4.5 Post a job (employer)
+### 4.5 Sponsor search
 
-- A three-step numbered-card flow mirroring Section 3.3: 01 Role details, 02 Requirements and compensation, 03 Review and publish. Each step is a white 20px-radius card with a zero-padded burgundy index, card-heading title, and form fields at card-copy scale.
-- The publish action is the Primary pill; a Secondary pill "Save draft" sits beside it. No third action is offered, matching the system's two-pill discipline.
+- Search the licensed sponsor register by name, with filters for route, match band and town. Each row shows the licence entry and how well it matched Companies House.
 
 ## 5. BPCO UX Patterns, Translated
 
@@ -152,11 +148,11 @@ The design system's Architecture chapter explains the matching mechanism:
 | --- | --- |
 | Loading counter and 3D anticipation | Skeleton of the real layout over data; one signature static mechanism plate instead of site-wide 3D |
 | Three-line text wordmark | Kept: compact dark wordmark left in the masthead, per the system's 106px × 22px mark |
-| Numbered manifesto | Numbered cards on the contrast band (Section 3.3) and the numbered flows (apply panel, Section 4.2, steps not yet specified; post a job, Section 4.5) |
+| Numbered manifesto | Numbered cards on the contrast band (Section 3.3) and the numbered flows (Section 3.3 only) |
 | Discipline tag wall | Mono uppercase link grid under a Square eyebrow (Section 3.2), no chip outlines |
 | Recent projects showcase | Editorial proof chapter with the Collection index card (Section 3.7) |
 | Quote interstitials | Replaced by the dated Proof ledger, since the system asks for verifiable milestones over claims |
-| Dual-audience branching | The hero's two pills: "Create your profile" for candidates, masthead "Post a role" for employers; both audiences read the same page |
+| Dual-audience branching | The hero's two pills: "Create account" and "See how it works"; one audience, the student |
 | Static calm, no hover-lift | Already native to the system: hover is fill and ink change only, 0.2s transitions |
 
 ## 6. Writing Rules for the Portal
@@ -166,9 +162,9 @@ The design.md writing section governs all copy.
 - Sentence-case declarative headlines with periods; uppercase reserved for mono labels.
 - Hero pattern: team or product + active verb + capability + short payoff. For a portal: "We connect engineers to the teams actually building things."
 - Challenger line names a concrete failure: "Good candidates should not die in an inbox."
-- Actions are plain verbs: "Apply now", "Post a role", "See the salary data".
+- Actions are plain verbs: "Create account", "See how it works", "Apply on the employer's site".
 - Use: build, hire, match, prove, the experience you already have. Avoid: revolutionary, limitless, unlock your future, dream job, best-in-class.
-- Metadata uses actual dates and source categories (posted date, response time, placements), not vanity counts.
+- Metadata uses actual dates and source categories (posted date, register run date, match band), not vanity counts.
 - Every broad claim is followed immediately by a practical implication.
 
 ## 7. Do and Do Not for the Portal Build

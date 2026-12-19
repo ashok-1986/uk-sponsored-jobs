@@ -189,18 +189,18 @@ test.describe('Navigation Component Accessibility', () => {
     const menuButton = page.getByRole('button', { name: /menu/i });
     await menuButton.click();
 
-    // Support both ARIA menu widgets and disclosure navigation with ordinary links.
-    // For ARIA menus: button has aria-controls pointing to a role="menu" and focuses a menuitem.
-    // For disclosure navigation: button toggles a nav/section with links, no aria-controls needed.
+    // ARIA menus and plain disclosure navigation both work. aria-expanded sits on the
+    // button, so find the panel through aria-controls, or your app's own selector.
     const menuId = await menuButton.getAttribute('aria-controls');
-    const controlled = menuId ? page.locator(`[id="${menuId}"]`) : null;
-    const controlledRole = controlled ? await controlled.getAttribute('role') : null;
-    const isAriaMenu = controlledRole === 'menu';
+    const panelSelector = menuId ? `[id="${menuId}"]` : '#mobile-nav'; // use your selector
+    const panel = page.locator(panelSelector);
+    await expect(panel).toBeVisible();
+    const isAriaMenu = (await panel.getAttribute('role')) === 'menu';
     await menuButton.evaluate((el) => el.setAttribute('data-a11y-trigger', ''));
     const results = await new AxeBuilder({ page })
       .include('[data-a11y-trigger]')
       .include('[role="dialog"], [aria-expanded="true"]')
-      .include(isAriaMenu ? `[id="${menuId}"]` : 'nav[aria-expanded="true"], [role="navigation"][aria-expanded="true"]')
+      .include(panelSelector)
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
 
@@ -215,9 +215,8 @@ test.describe('Navigation Component Accessibility', () => {
       // Disclosure navigation: check aria-expanded on the disclosure button
       const expanded = await menuButton.getAttribute('aria-expanded');
       expect(expanded === 'true', 'Disclosure button should have aria-expanded="true"').toBe(true);
-      // Focus stays on button or moves to first link in expanded section
-      const expandedNav = page.locator('nav[aria-expanded="true"], [role="navigation"][aria-expanded="true"]').first();
-      const firstLink = expandedNav.getByRole('link').first();
+      // Focus may stay on the button; the links must be shown
+      const firstLink = panel.getByRole('link').first();
       await expect(firstLink).toBeVisible();
     }
   });
@@ -250,47 +249,36 @@ test.describe('Form Accessibility', () => {
   test('form errors should be announced to screen readers', async ({ page }) => {
     await page.goto('/login');
 
-    // Record initial state of live regions before submission
-    const liveRegions = page.locator('[role="alert"], [aria-live="polite"], [aria-live="assertive"]');
-    const initialStates = await liveRegions.evaluateAll((elements) =>
-      elements.map((el) => ({ id: el.id, text: el.textContent?.trim() || '' }))
-    );
+    const emailInput = page.getByLabel('Email');
+    // The visible validation text that describes this field AND is announced
+    const emailError = () =>
+      emailInput.evaluate((input) =>
+        (input.getAttribute('aria-describedby') ?? '')
+          .split(/\s+/)
+          .map((id) => document.getElementById(id))
+          .filter(
+            (el) =>
+              el?.closest('[role="alert"], [aria-live="polite"], [aria-live="assertive"]') &&
+              el.checkVisibility()
+          )
+          .map((el) => el!.textContent?.trim() ?? '')
+          .filter((text) => /invalid|error|required|format/i.test(text))
+          .join(' ')
+      );
+    const before = await emailError();
 
     // Submit empty form
     await page.getByRole('button', { name: 'Sign in' }).click();
 
-    // Wait for a submission-triggered content change in live regions
-    // Retry comparing current states with initialStates until a region has nonempty text that differs
-    await expect.poll(async () => {
-      const currentStates = await liveRegions.evaluateAll((elements) =>
-        elements.map((el) => ({ id: el.id, text: el.textContent?.trim() || '' }))
-      );
-      return currentStates.some(
-        (after, i) => after.text !== initialStates[i]?.text && after.text.length > 0
-      );
-    }, { timeout: 5000, message: 'Live region should have new or updated error content after submission' }).toBe(true);
-
-    // Check aria-describedby links errors to inputs
-    const emailInput = page.getByLabel('Email');
-    // aria-describedby is a space-separated list of IDs
-    const ids = (await emailInput.getAttribute('aria-describedby'))?.split(/\s+/).filter(Boolean) ?? [];
-    const errorIds: string[] = [];
-    for (const id of ids) {
-      const described = page.locator(`[id="${id}"]`);
-      await expect(described).toBeAttached();
-      // Verify the described element contains the expected validation message
-      // and is associated with the email input (not just any live-region text)
-      const text = await described.textContent();
-      const isValidationError = text && /invalid|error|required|format/i.test(text);
-      const announced = await described.evaluate(
-        (el) => el.closest('[role="alert"], [aria-live="polite"], [aria-live="assertive"]') !== null
-      );
-      if (announced && isValidationError) {
-        await expect(described).toBeVisible();
-        errorIds.push(id);
-      }
-    }
-    expect(errorIds, 'aria-describedby must include the error ID with validation message').not.toEqual([]);
+    await expect
+      .poll(
+        async () => {
+          const now = await emailError();
+          return now !== '' && now !== before;
+        },
+        { message: 'Submit should announce a new error that describes the email field' }
+      )
+      .toBe(true);
   });
 
   test('required fields should be exposed as required', async ({ page }) => {
@@ -325,7 +313,7 @@ test.describe('Keyboard Navigation', () => {
     // Also include contenteditable elements with tabindex="-1" which are editors
     // that should be keyboard-reachable but often aren't.
     // Include custom interactive roles (checkbox, switch, slider, etc.) even without tabindex.
-    // Exclude elements effectively disabled by an ancestor fieldset.
+    // Leave out anything that is really disabled.
     const targets = page
       .locator(
         'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]):not([type="radio"]), ' +
@@ -335,22 +323,17 @@ test.describe('Keyboard Navigation', () => {
           '[tabindex]:not([tabindex="-1"]), [contenteditable="true"][tabindex="-1"]'
       )
       .filter({ visible: true });
-    // Exclude elements disabled by an ancestor fieldset using evaluateAll
-    const filteredTargets = await targets.evaluateAll((elements) =>
-      elements.filter((el) => !el.closest('fieldset[disabled]'))
-    );
-    // Re-create locator from filtered elements (using data attributes for identification)
-    for (let i = 0; i < filteredTargets.length; i++) {
-      await filteredTargets[i].evaluate((el) => el.setAttribute('data-a11y-target', String(i)));
-    }
-    const finalTargets = page.locator('[data-a11y-target]');
-    const expected: string[] = await finalTargets.evaluateAll((elements) => {
+    const expected: string[] = await targets.evaluateAll((elements) => {
       const composite =
         '[role="tablist"], [role="menu"], [role="menubar"], [role="listbox"], ' +
         '[role="grid"], [role="tree"], [role="toolbar"], [role="radiogroup"]';
       return elements
+        // :disabled follows the fieldset rules, so links and first-legend controls stay in.
         // tabindex="-1" alone is not an excuse: mark a deliberate exception with data-a11y-no-tab
-        .filter((el) => !el.matches('[data-a11y-no-tab]') && !el.parentElement?.closest(composite))
+        .filter(
+          (el) =>
+            !el.matches(':disabled, [data-a11y-no-tab]') && !el.parentElement?.closest(composite)
+        )
         .map((el, i) => {
           el.setAttribute('data-tab-target', String(i));
           return `${i}:${el.tagName}:${el.textContent?.trim().substring(0, 30)}`;
@@ -399,16 +382,11 @@ test.describe('Keyboard Navigation', () => {
           while (active && active.shadowRoot && active.shadowRoot.activeElement) {
             active = active.shadowRoot.activeElement;
           }
-          // Check composed ancestry: walk up through shadow hosts and DOM parents
-          let current = active;
+          // Walk up the DOM; parentNode reaches a ShadowRoot, then continue at its host
+          let current: Node | null = active;
           while (current) {
             if (current === el) return true;
-            // If current is in a shadow root, check the shadow host
-            if (current.getRootNode() instanceof ShadowRoot) {
-              current = current.getRootNode().host;
-            } else {
-              current = current.parentElement;
-            }
+            current = current instanceof ShadowRoot ? current.host : current.parentNode;
           }
           return false;
         });
@@ -420,7 +398,7 @@ test.describe('Keyboard Navigation', () => {
     // Include only sequentially focusable controls, excluding tabindex="-1" even on native controls
     const controls = dialog
       .locator(
-        'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), ' +
+        'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), ' +
           'select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), ' +
           '[tabindex]:not([tabindex="-1"])'
       )
@@ -502,10 +480,17 @@ test.describe('Color Contrast', () => {
             ? `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`
             : '';
         // Also check border changes and ancestor outlines
-        const border = `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}`;
+        const border =
+          s.borderTopStyle !== 'none' && s.borderTopWidth !== '0px'
+            ? `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}`
+            : '';
         return `${outline}|${s.boxShadow}|${border}`;
       };
       (window as any).indicator = indicator;
+      // An autofocused control must be recorded unfocused
+      let focusedNow = document.activeElement;
+      while (focusedNow?.shadowRoot?.activeElement) focusedNow = focusedNow.shadowRoot.activeElement;
+      (focusedNow as HTMLElement | null)?.blur();
       // Collect all elements including those in open shadow roots
       const allElements: Element[] = [];
       const walk = (root: Document | ShadowRoot) => {
@@ -543,14 +528,18 @@ test.describe('Color Contrast', () => {
         let hasIndicator = focused !== '|none|' && focused !== el.getAttribute('data-resting');
         if (!hasIndicator) {
           // Check ancestors for outline/border changes (focus-within)
-          let ancestor = el.parentElement;
+          const up = (node: Element) => {
+            const root = node.getRootNode();
+            return node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+          };
+          let ancestor = up(el);
           while (ancestor && !hasIndicator) {
             const ancestorFocused = (window as any).indicator(ancestor);
             const ancestorResting = ancestor.getAttribute('data-resting');
             if (ancestorFocused !== '|none|' && ancestorFocused !== ancestorResting) {
               hasIndicator = true;
             }
-            ancestor = ancestor.parentElement;
+            ancestor = up(ancestor);
           }
         }
         return {
