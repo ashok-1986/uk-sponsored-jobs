@@ -14,6 +14,7 @@ from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 from jobs.services import RoleDiscoveryService, ShortlistService, EntitlementService
 from jobs.cv_services import CVParser, JDParser, CVMatcher
 from jobs.part_time import clean_town, searches
+from sponsors.verdict import MAX_BATCH, batch_summary, check_employer, register_date
 
 logger = logging.getLogger(__name__)
 MAX_CV_BYTES = 5 * 1024 * 1024
@@ -87,6 +88,21 @@ def role_discover(request):
         "role_families": role_families,
     }
     return render(request, "jobs/role_discover.html", context)
+
+
+@login_not_required
+@require_GET
+def employer_check(request):
+    """Is this employer on the register? One legal name, or one per line (up to MAX_BATCH)."""
+    text = request.GET.get("q", "")[:2000]
+    names = [line.strip()[:200] for line in text.splitlines() if line.strip()][:MAX_BATCH]
+    verdicts = [check_employer(name) for name in names]
+    return render(request, "jobs/employer_check.html", {
+        "query": text,
+        "verdicts": verdicts,
+        "summary": batch_summary(verdicts) if len(verdicts) > 1 else None,
+        "register_date": register_date(),
+    })
 
 
 @login_not_required

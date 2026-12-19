@@ -205,6 +205,7 @@ class AuditTests(TestCase):
 
 class CopyTests(SimpleTestCase):
     BANNED = ("will sponsor", "guarantee", "psychometric", "complete list")
+    REQUIRED_DISCLAIMER = "no job or visa is guaranteed."  # the one sentence every verdict screen must carry
 
     def test_user_facing_copy_never_promises_sponsorship(self):
         base = Path(settings.BASE_DIR)
@@ -215,6 +216,6 @@ class CopyTests(SimpleTestCase):
         ]
         self.assertTrue(files)
         for path in files:
-            text = path.read_text(encoding="utf-8").lower()
+            text = path.read_text(encoding="utf-8").lower().replace(self.REQUIRED_DISCLAIMER, "")
             for phrase in self.BANNED:
                 self.assertNotIn(phrase, text, f"{phrase!r} in {path.relative_to(base)}")

@@ -133,7 +133,7 @@
       </li>
       {% empty %}
       <li class="result-item result-item--empty">
-        <p class="t-body">No sponsors match your filters.</p>
+        <p class="t-body">No results for these filters. A name that is missing is not a no: the register lists legal company names. Try the legal name, or <a href="{% url 'jobs:employer_check' %}">check an employer by name</a>.</p>
       </li>
       {% endfor %}
     </ul>

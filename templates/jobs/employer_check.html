@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Check an employer · UK Sponsorship Portal{% endblock %}
+{% block content %}
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Check an employer</p>
+      <h1 class="t-heading section-head__title">Is this employer on the sponsor register?</h1>
+      <p class="section-head__support">Enter the employer's legal company name. For several employers, put one name on each line (up to 20).</p>
+    </div>
+
+    <form class="search-form" method="get" action="{% url 'jobs:employer_check' %}">
+      <div class="search-form__row">
+        <label class="search-form__label" for="id_q">Employer legal name</label>
+        <textarea class="search-form__input" id="id_q" name="q" rows="4">{{ query }}</textarea>
+      </div>
+      <div class="search-form__actions">
+        <button type="submit" class="pill pill--primary">Check register</button>
+      </div>
+    </form>
+
+    {% if summary %}
+    <p class="t-list-copy">Checked {{ summary.total }} employers: {{ summary.licensed }} licensed ({{ summary.skilled_worker }} on the Skilled Worker route), {{ summary.ambiguous }} ambiguous, {{ summary.unconfirmed }} unconfirmed.</p>
+    {% endif %}
+
+    {% for v in verdicts %}
+    <article class="company-route">
+      <div class="company-route__details">
+        <h2 class="company-route__name">{{ v.query }}</h2>
+        <p class="t-eyebrow">{{ v.kind|title }}</p>
+
+        {% if v.kind == "licensed" %}
+          {% with org=v.organisations.0 %}
+          <p class="t-body"><strong>{{ org.name }}</strong> {% if v.skilled_worker %}holds a licence on the Skilled Worker route.{% if v.rating %} Rating: {{ v.rating }}.{% endif %}{% else %}is on the register, but NOT on the Skilled Worker route.{% endif %}</p>
+          <ul class="company-routes">
+            {% for r in org.rows %}
+            <li class="company-route__meta">
+              <span class="company-route__route t-eyebrow">{{ r.3 }}</span>
+              {% if r.2 %}<span class="company-route__rating t-eyebrow">{{ r.2 }}</span>{% endif %}
+              {% if r.1 %}<span class="company-route__town t-eyebrow">{{ r.1 }}</span>{% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% endwith %}
+          <p class="t-list-copy">A licence is not a job offer. Employers choose whether to sponsor a role.</p>
+
+        {% elif v.kind == "ambiguous" %}
+          <p class="t-body">{{ v.total }} organisations on the register could be this employer. We do not pick one for you. Read the list and choose the right company.</p>
+          <ul class="company-routes">
+            {% for org in v.organisations %}
+            <li class="company-route__meta">
+              <strong>{{ org.name }}</strong>
+              {% for r in org.rows %}<span class="t-eyebrow">{{ r.3 }}{% if r.2 %}, {{ r.2 }}{% endif %}{% if r.1 %}, {{ r.1 }}{% endif %}</span> {% endfor %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% if v.total > v.organisations|length %}<p class="t-list-copy">Showing {{ v.organisations|length }} of {{ v.total }}.</p>{% endif %}
+
+        {% else %}
+          <p class="t-body">Not found in the register{% if register_date %} as of {{ register_date|date:"j M Y" }}{% endif %}. This is unconfirmed, not a no. Check the employer's legal company name, then search again.</p>
+          {% if v.weak %}
+          <p class="t-list-copy">Similar names on the register. These may be different companies:</p>
+          <ul class="company-routes">
+            {% for org in v.weak %}<li class="company-route__meta">{{ org.name }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+
+    <p class="t-list-copy">{% if register_date %}Register as of {{ register_date|date:"j M Y" }}. {% endif %}Source: Home Office, Register of licensed sponsors: workers. Not legal advice. No job or visa is guaranteed.</p>
+  </div>
+</section>
+
+{% endblock %}
