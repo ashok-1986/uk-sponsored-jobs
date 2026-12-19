@@ -227,7 +227,7 @@ Landing → "Create account" → Register (email, password, mode=full-time)
 ### 5.2 Part-time Candidate (Free, outbound links)
 ```
 Landing or the "Part-time" nav link (no account needed) → /jobs/part-time/
-  → One Reed and one Indeed part-time search per role (the seven roles the adviser's students ask for), optional town
+  → One NHS Jobs part-time search per role (the seven roles the adviser's students ask for), optional town
   → Student-visa work-hours guidance: up to 20 hours a week in term time at degree level, per Immigration Rules Appendix Student
   → The job site's own listing, then the employer's own application
 ```
@@ -479,7 +479,7 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 | **0. Backtest** | Before any code | Run the adviser's 10 students through VisaAtlas/Tarve. Hand-make 5 Sponsor Route Maps at real price. | 3 of 5 say it changed target roles | 1–2 weeks |
 | **1. Index + Role Mapping** | Backtest passes | Sponsor index + degree→role mapping. Compare with the adviser's shortlists. | Our output matches/beats the adviser's | ~1 week |
 | **2. Full-time MVP** | Phase 1 passes | Registration, role discovery, shortlist, payment, free tier | First paid students (not the adviser's) | 2–3 weeks |
-| **3. Part-time Mode** | Link-based v1 ships with the pilot | v1: outbound Reed and Indeed searches plus work-hours guidance. Later: an in-house part-time shortlist, which needs a data source | Students use the links | v1 done; shortlist after Phase 2 |
+| **3. Part-time Mode** | Link-based v1 ships with the pilot | v1: outbound NHS Jobs part-time searches (NHS employers only) plus work-hours guidance. Later: an in-house part-time shortlist, which needs a data source | Students use the links | v1 done; shortlist after Phase 2 |
 | **4. Vacancies + CV Pack** | Phase 2 passes | Live vacancy feeds + CV layer | Students use them | ~2 weeks |
 | **5. Free Tools + Traffic** | Alongside Phase 2 | Runway planner + plain-word pages | Clear cost per sign-up | Ongoing |
 
@@ -528,7 +528,7 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 - [ ] The full test suite passes in CI
 
 ### Phase 3 (Part-time)
-- [x] Link-based part-time page (`/jobs/part-time/`): Reed and Indeed searches per role, work-hours guidance
+- [x] Link-based part-time page (`/jobs/part-time/`): NHS Jobs search per role, work-hours guidance
 - [ ] Data source chosen + integrated (only for an in-house part-time shortlist)
 - [ ] Part-time shortlist renders with same UI patterns
 - [ ] Mode switch works (user can change mode in profile)

@@ -15,7 +15,7 @@ from billing.models import Entitlement, Tier
 from config.test_landing import BANNED_PHRASES
 from jobs.cv_services import CVParser
 from jobs.models import Vacancy
-from jobs.part_time import ROLES, clean_town, indeed_url, reed_url
+from jobs.part_time import ROLES, clean_town, nhs_url
 from jobs.services import EntitlementService
 from jobs.vacancy_services import RSSSource, VacancyIngestionService
 from reference.legal import legal_copy
@@ -53,22 +53,15 @@ def docx_bytes(text):
 
 
 class PartTimeLinkTests(SimpleTestCase):
-    def test_links_follow_the_sites_own_part_time_urls(self):
+    def test_links_follow_nhs_jobs_own_part_time_urls(self):
         self.assertEqual(
-            reed_url("HR assistant", "Milton Keynes"),
-            "https://www.reed.co.uk/jobs/part-time-hr-assistant-jobs-in-milton-keynes"
-            "?keywords=hr+assistant&partTime=true&hideTrainingJobs=true&locationName=Milton+Keynes",
+            nhs_url("HR assistant", "Milton Keynes"),
+            "https://www.jobs.nhs.uk/candidate/search/results"
+            "?keyword=hr+assistant&workingPattern=part-time&location=Milton+Keynes&distance=20",
         )
         self.assertEqual(
-            reed_url("Data analyst"),
-            "https://www.reed.co.uk/jobs/part-time-data-analyst-jobs?keywords=data+analyst&partTime=true&hideTrainingJobs=true",
-        )
-        self.assertEqual(
-            indeed_url("Data analyst", "London"),
-            "https://uk.indeed.com/jobs?q=data+analyst&sc=0kf%3Ajt%28parttime%29%3B&l=London",
-        )
-        self.assertEqual(
-            indeed_url("Administrator"), "https://uk.indeed.com/jobs?q=administrator&sc=0kf%3Ajt%28parttime%29%3B"
+            nhs_url("Data analyst"),
+            "https://www.jobs.nhs.uk/candidate/search/results?keyword=data+analyst&workingPattern=part-time",
         )
 
     def test_town_is_cleaned_before_it_reaches_a_link(self):
@@ -77,26 +70,25 @@ class PartTimeLinkTests(SimpleTestCase):
         self.assertEqual(len(clean_town("a" * 100)), 60)
 
     def test_a_hostile_town_cannot_change_the_site_or_the_path(self):
-        url = reed_url("Administrator", "../evil.test/?x=1#")
-        self.assertTrue(url.startswith("https://www.reed.co.uk/jobs/part-time-administrator-jobs-in-evil-test-x-1?"), url)
-        self.assertIn("locationName=..%2Fevil.test%2F%3Fx%3D1%23", url)
+        url = nhs_url("Administrator", "../evil.test/?x=1#")
+        self.assertTrue(url.startswith("https://www.jobs.nhs.uk/candidate/search/results?"), url)
+        self.assertIn("location=..%2Fevil.test%2F%3Fx%3D1%23", url)
 
 
 class PartTimePageTests(TestCase):
     def get(self, **params):
         return self.client.get(reverse("jobs:part_time"), params)
 
-    def test_page_is_public_and_offers_every_role_on_both_sites(self):
+    def test_page_is_public_and_offers_every_role_on_nhs_jobs(self):
         response = self.get()
         self.assertEqual(response.status_code, 200)
         for role in ROLES:
             with self.subTest(role=role):
-                self.assertContains(response, escape(reed_url(role)))
-                self.assertContains(response, escape(indeed_url(role)))
+                self.assertContains(response, escape(nhs_url(role)))
 
     def test_town_is_carried_into_the_links(self):
         response = self.get(town="Milton Keynes")
-        self.assertContains(response, escape(reed_url("Administrator", "Milton Keynes")))
+        self.assertContains(response, escape(nhs_url("Administrator", "Milton Keynes")))
         self.assertContains(response, 'value="Milton Keynes"')
 
     def test_a_hostile_town_is_escaped(self):

@@ -8,7 +8,7 @@
     <div class="hero">
       <p class="eyebrow">Part-time while you study</p>
       <h1 class="t-display">Find part-time roles that fit your degree.</h1>
-      <p class="t-lead hero-lead">Pick a role and we open a part-time search for it on Reed or Indeed. Add your town to narrow it. These are ordinary jobs, so the employer does not need a sponsor licence.</p>
+      <p class="t-lead hero-lead">Pick a role and we open a part-time search for it on NHS Jobs. Add your town to narrow it. These are NHS roles only, so also check your university's jobs board. The employer does not need a sponsor licence for part-time work within your visa hours.</p>
       <form class="search-form search-form--single" method="get" action="{% url 'jobs:part_time' %}">
         <div class="search-form__row">
           <label class="search-form__label" for="id_town">Town or city (optional)</label>
@@ -44,8 +44,7 @@
           <h3 class="result-item__name">{{ s.role }}</h3>
         </div>
         <div class="form-actions">
-          <a class="pill pill--primary" href="{{ s.reed }}" target="_blank" rel="noopener noreferrer" aria-label="Part-time {{ s.role }} jobs on Reed, opens in a new tab">Reed</a>
-          <a class="pill pill--secondary" href="{{ s.indeed }}" target="_blank" rel="noopener noreferrer" aria-label="Part-time {{ s.role }} jobs on Indeed, opens in a new tab">Indeed</a>
+          <a class="pill pill--primary" href="{{ s.nhs }}" target="_blank" rel="noopener noreferrer" aria-label="Part-time {{ s.role }} jobs on NHS Jobs, opens in a new tab">NHS Jobs</a>
         </div>
       </li>
       {% endfor %}
