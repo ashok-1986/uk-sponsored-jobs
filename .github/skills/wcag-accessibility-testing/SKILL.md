@@ -94,6 +94,7 @@ const pa11y = require('pa11y');
     standard: 'WCAG2AA', // Pa11y accepts WCAG2A, WCAG2AA or WCAG2AAA (AAA: htmlcs runner only)
     runners: ['htmlcs', 'axe'],
     includeWarnings: true, // axe reports moderate violations as warnings
+    includeNotices: true, // include minor-impact notices in results
   });
   const needsReview = (i) => i.runnerExtras?.needsFurtherReview === true;
   // confirmed: any error, or an axe warning; htmlcs warnings are prompts for a manual check

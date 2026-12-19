@@ -238,9 +238,9 @@ test.describe('Form Accessibility', () => {
     // Submit empty form
     await page.getByRole('button', { name: 'Sign in' }).click();
 
-    // Error messages should have appropriate ARIA attributes
-    const errorMessages = page.locator('[role="alert"]');
-    await expect(errorMessages.first()).toBeVisible();
+    // Wait for a message in an alert or a live region
+    const liveRegions = page.locator('[role="alert"], [aria-live="polite"], [aria-live="assertive"]');
+    await expect(liveRegions.filter({ hasText: /\S/ }).first()).toBeVisible();
 
     // Check aria-describedby links errors to inputs
     const emailInput = page.getByLabel('Email');
@@ -250,16 +250,19 @@ test.describe('Form Accessibility', () => {
     for (const id of ids) {
       const described = page.locator(`[id="${id}"]`);
       await expect(described).toBeAttached();
-      // the error itself, or a container around it, may be the live region
+      // Verify the described element contains the expected validation message
+      // and is associated with the email input (not just any live-region text)
+      const text = await described.textContent();
+      const isValidationError = text && /invalid|error|required|format/i.test(text);
       const announced = await described.evaluate(
         (el) => el.closest('[role="alert"], [aria-live="polite"], [aria-live="assertive"]') !== null
       );
-      if (announced) {
+      if (announced && isValidationError) {
         await expect(described).toBeVisible();
         errorIds.push(id);
       }
     }
-    expect(errorIds, 'aria-describedby must include the error ID').not.toEqual([]);
+    expect(errorIds, 'aria-describedby must include the error ID with validation message').not.toEqual([]);
   });
 
   test('required fields should be exposed as required', async ({ page }) => {
@@ -291,11 +294,13 @@ test.describe('Keyboard Navigation', () => {
     // Every visible control that should take keyboard focus.
     // Radio groups and ARIA composites (menus, tabs) use arrow keys, so they are
     // left out here and tested separately.
+    // Also include contenteditable elements with tabindex="-1" which are editors
+    // that should be keyboard-reachable but often aren't.
     const targets = page
       .locator(
         'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]):not([type="radio"]), ' +
           'select:not([disabled]), textarea:not([disabled]), summary, [role="button"], ' +
-          '[tabindex]:not([tabindex="-1"])'
+          '[tabindex]:not([tabindex="-1"]), [contenteditable="true"][tabindex="-1"]'
       )
       .filter({ visible: true });
     const expected: string[] = await targets.evaluateAll((elements) => {
