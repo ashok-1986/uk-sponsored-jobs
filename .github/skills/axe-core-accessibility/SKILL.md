@@ -363,8 +363,7 @@ test.describe('Keyboard Navigation', () => {
     await menuButton.focus();
     await page.keyboard.press('Enter');
 
-    // Arrow down should move to first item
-    await page.keyboard.press('ArrowDown');
+    // Enter opens the menu and focuses the first item (WAI-ARIA menu button)
     const firstItem = page.getByRole('menuitem').first();
     await expect(firstItem).toBeFocused();
 
@@ -393,29 +392,34 @@ test.describe('Color Contrast', () => {
   test('focus indicators should be visible', async ({ page }) => {
     await page.goto('/');
 
-    // Tab to first link
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    // Check every Tab stop for an outline or a box-shadow.
+    // Items reached only by arrow keys need the same check in their widget tests.
+    const missing: string[] = [];
+    let checked = 0;
+    for (let i = 0; i < 500; i++) {
+      await page.keyboard.press('Tab');
+      const stop = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return null;
+        const repeat = el.hasAttribute('data-focus-checked');
+        el.setAttribute('data-focus-checked', '');
+        const styles = window.getComputedStyle(el);
+        return {
+          repeat,
+          name: `${el.tagName}:${el.textContent?.trim().substring(0, 30)}`,
+          visible:
+            (styles.outlineStyle !== 'none' && styles.outlineWidth !== '0px') ||
+            styles.boxShadow !== 'none',
+        };
+      });
+      if (!stop) continue;
+      if (stop.repeat) break; // wrapped round to the start
+      checked++;
+      if (!stop.visible) missing.push(stop.name);
+    }
 
-    // Check that the focused element has a visible focus indicator
-    const focusOutline = await page.evaluate(() => {
-      const el = document.activeElement;
-      if (!el) return null;
-      const styles = window.getComputedStyle(el);
-      return {
-        outline: styles.outline,
-        outlineWidth: styles.outlineWidth,
-        boxShadow: styles.boxShadow,
-      };
-    });
-
-    // Should have either outline or box-shadow for focus
-    const hasFocusIndicator = Boolean(
-      (focusOutline?.outlineWidth && focusOutline.outlineWidth !== '0px') ||
-        (focusOutline?.boxShadow && focusOutline.boxShadow !== 'none')
-    );
-
-    expect(hasFocusIndicator).toBe(true);
+    expect(checked).toBeGreaterThan(0);
+    expect(missing).toEqual([]);
   });
 });
 ```
