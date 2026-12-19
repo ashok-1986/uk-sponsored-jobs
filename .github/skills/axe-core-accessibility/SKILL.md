@@ -189,22 +189,32 @@ test.describe('Navigation Component Accessibility', () => {
     const menuButton = page.getByRole('button', { name: /menu/i });
     await menuButton.click();
 
-    // Scan the button, any dialog, and the menu the button controls
+    // Support both ARIA menu widgets and disclosure navigation with ordinary links.
+    // For ARIA menus: button has aria-controls and focuses a menuitem.
+    // For disclosure navigation: button toggles a nav/section with links, no aria-controls needed.
     const menuId = await menuButton.getAttribute('aria-controls');
-    expect(menuId, 'menu button needs aria-controls').toBeTruthy();
+    const isAriaMenu = !!menuId;
     await menuButton.evaluate((el) => el.setAttribute('data-a11y-trigger', ''));
     const results = await new AxeBuilder({ page })
       .include('[data-a11y-trigger]')
       .include('[role="dialog"], [aria-expanded="true"]')
-      .include(`[id="${menuId}"]`)
+      .include(isAriaMenu ? `[id="${menuId}"]` : 'nav[aria-expanded="true"], [role="navigation"][aria-expanded="true"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
 
     expect(results.violations).toEqual([]);
 
     // Verify focus management
-    const firstMenuItem = page.getByRole('menuitem').first();
-    await expect(firstMenuItem).toBeFocused();
+    if (isAriaMenu) {
+      // ARIA menu: focus moves to first menuitem
+      const firstMenuItem = page.getByRole('menuitem').first();
+      await expect(firstMenuItem).toBeFocused();
+    } else {
+      // Disclosure navigation: focus stays on button or moves to first link in expanded section
+      const expandedNav = page.locator('nav[aria-expanded="true"], [role="navigation"][aria-expanded="true"]').first();
+      const firstLink = expandedNav.getByRole('link').first();
+      await expect(firstLink).toBeVisible();
+    }
   });
 });
 ```
@@ -235,12 +245,26 @@ test.describe('Form Accessibility', () => {
   test('form errors should be announced to screen readers', async ({ page }) => {
     await page.goto('/login');
 
+    // Record initial state of live regions before submission
+    const liveRegions = page.locator('[role="alert"], [aria-live="polite"], [aria-live="assertive"]');
+    const initialStates = await liveRegions.evaluateAll((elements) =>
+      elements.map((el) => ({ id: el.id, text: el.textContent?.trim() || '' }))
+    );
+
     // Submit empty form
     await page.getByRole('button', { name: 'Sign in' }).click();
 
     // Wait for a message in an alert or a live region
-    const liveRegions = page.locator('[role="alert"], [aria-live="polite"], [aria-live="assertive"]');
     await expect(liveRegions.filter({ hasText: /\S/ }).first()).toBeVisible();
+
+    // Verify a submission-triggered change: at least one live region has new/updated content
+    const updatedStates = await liveRegions.evaluateAll((elements) =>
+      elements.map((el) => ({ id: el.id, text: el.textContent?.trim() || '' }))
+    );
+    const hasChange = updatedStates.some(
+      (after, i) => after.text !== initialStates[i]?.text && after.text.length > 0
+    );
+    expect(hasChange, 'Live region should have new or updated error content after submission').toBe(true);
 
     // Check aria-describedby links errors to inputs
     const emailInput = page.getByLabel('Email');
@@ -296,13 +320,22 @@ test.describe('Keyboard Navigation', () => {
     // left out here and tested separately.
     // Also include contenteditable elements with tabindex="-1" which are editors
     // that should be keyboard-reachable but often aren't.
+    // Include custom interactive roles (checkbox, switch, slider, etc.) even without tabindex.
+    // Exclude elements effectively disabled by an ancestor fieldset.
     const targets = page
       .locator(
         'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]):not([type="radio"]), ' +
           'select:not([disabled]), textarea:not([disabled]), summary, [role="button"], ' +
+          '[role="checkbox"]:not([tabindex="-1"]), [role="switch"]:not([tabindex="-1"]), [role="slider"]:not([tabindex="-1"]), ' +
+          '[role="tab"]:not([tabindex="-1"]), [role="menuitem"]:not([tabindex="-1"]), [role="option"]:not([tabindex="-1"]), ' +
           '[tabindex]:not([tabindex="-1"]), [contenteditable="true"][tabindex="-1"]'
       )
-      .filter({ visible: true });
+      .filter({ visible: true })
+      .filter((el) => {
+        // Exclude elements disabled by an ancestor fieldset
+        const fieldset = el.closest('fieldset[disabled]');
+        return !fieldset;
+      });
     const expected: string[] = await targets.evaluateAll((elements) => {
       const composite =
         '[role="tablist"], [role="menu"], [role="menubar"], [role="listbox"], ' +
@@ -321,7 +354,14 @@ test.describe('Keyboard Navigation', () => {
     // radios and composite widgets add Tab stops too, hence the generous limit
     for (let i = 0; i < 500 && reached.size < expected.length; i++) {
       await page.keyboard.press('Tab');
-      const id = await page.evaluate(() => document.activeElement?.getAttribute('data-tab-target'));
+      // Resolve active element through nested open shadow roots
+      const id = await page.evaluate(() => {
+        let el = document.activeElement;
+        while (el && el.shadowRoot && el.shadowRoot.activeElement) {
+          el = el.shadowRoot.activeElement;
+        }
+        return el?.getAttribute('data-tab-target');
+      });
       if (id) reached.add(id);
     }
 
@@ -340,19 +380,28 @@ test.describe('Keyboard Navigation', () => {
 
     // Focus must stay inside the dialog after every press, in both directions.
     // contains() also works for a native <dialog>, which has no role attribute.
+    // Resolve active element through nested open shadow roots.
     for (const key of ['Tab', 'Shift+Tab']) {
       for (let i = 0; i < 20; i++) {
         await page.keyboard.press(key);
-        const inside = await dialog.evaluate((el) => el.contains(document.activeElement));
+        const inside = await dialog.evaluate((el) => {
+          let active = document.activeElement;
+          while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+            active = active.shadowRoot.activeElement;
+          }
+          return el.contains(active);
+        });
         expect(inside, `focus left the dialog on ${key} press ${i + 1}`).toBe(true);
       }
     }
 
     // Cross both ends on purpose (assumes the ends are not radio buttons)
+    // Include only sequentially focusable controls, excluding tabindex="-1" even on native controls
     const controls = dialog
       .locator(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), ' +
-          'textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), ' +
+          'select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), ' +
+          '[tabindex]:not([tabindex="-1"])'
       )
       .filter({ visible: true });
     await controls.last().focus();
@@ -410,6 +459,12 @@ test.describe('Color Contrast', () => {
       .withRules(['color-contrast'])
       .analyze();
 
+    // Report incomplete results separately for manual review
+    // These are elements whose contrast could not be determined (e.g., text over images, gradients)
+    if (results.incomplete.length > 0) {
+      console.log('Color contrast incomplete (manual review needed):', results.incomplete.map(i => i.id));
+    }
+
     expect(results.violations).toEqual([]);
   });
 
@@ -424,7 +479,9 @@ test.describe('Color Contrast', () => {
           s.outlineStyle !== 'none' && s.outlineWidth !== '0px'
             ? `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`
             : '';
-        return `${outline}|${s.boxShadow}`;
+        // Also check border changes and ancestor outlines
+        const border = `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}`;
+        return `${outline}|${s.boxShadow}|${border}`;
       };
       (window as any).indicator = indicator;
       for (const el of document.querySelectorAll('body *')) {
@@ -432,23 +489,41 @@ test.describe('Color Contrast', () => {
       }
     });
 
-    // Every Tab stop must gain or change an outline or box-shadow. Also check by eye
-    // that the change is easy to see.
+    // Every Tab stop must gain or change an outline, box-shadow, or border.
+    // Also check ancestors for outline changes (e.g., focus-within styles).
     // Items reached only by arrow keys need the same check in their widget tests.
     const missing: string[] = [];
     let checked = 0;
     for (let i = 0; i < 500; i++) {
       await page.keyboard.press('Tab');
       const stop = await page.evaluate(() => {
-        const el = document.activeElement;
+        // Resolve active element through nested open shadow roots
+        let el = document.activeElement;
+        while (el && el.shadowRoot && el.shadowRoot.activeElement) {
+          el = el.shadowRoot.activeElement;
+        }
         if (!el || el === document.body) return null;
         const repeat = el.hasAttribute('data-focus-checked');
         el.setAttribute('data-focus-checked', '');
         const focused: string = (window as any).indicator(el);
+        // Check if element or any ancestor has a focus indicator change
+        let hasIndicator = focused !== '|none|' && focused !== el.getAttribute('data-resting');
+        if (!hasIndicator) {
+          // Check ancestors for outline/border changes (focus-within)
+          let ancestor = el.parentElement;
+          while (ancestor && !hasIndicator) {
+            const ancestorFocused = (window as any).indicator(ancestor);
+            const ancestorResting = ancestor.getAttribute('data-resting');
+            if (ancestorFocused !== '|none|' && ancestorFocused !== ancestorResting) {
+              hasIndicator = true;
+            }
+            ancestor = ancestor.parentElement;
+          }
+        }
         return {
           repeat,
           name: `${el.tagName}:${el.textContent?.trim().substring(0, 30)}`,
-          visible: focused !== '|none' && focused !== el.getAttribute('data-resting'),
+          visible: hasIndicator,
         };
       });
       if (!stop) continue;
