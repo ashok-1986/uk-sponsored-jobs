@@ -54,6 +54,7 @@ jobs:
           EMAIL_HOST_PASSWORD: placeholder
           SUMUP_API_KEY: placeholder
           SUMUP_MERCHANT_CODE: placeholder
+          INVITE_CODE: placeholder
         run: SECRET_KEY="$(openssl rand -base64 48)" uv run manage.py check --deploy --fail-level WARNING
 
   secrets:

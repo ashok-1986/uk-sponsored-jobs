@@ -31,6 +31,7 @@ if PROD and DEBUG:
     raise ImproperlyConfigured("DEBUG must be off in prod")
 
 SECRET_KEY = env("SECRET_KEY", "insecure-dev-key-never-use-in-prod")
+INVITE_CODE = env("INVITE_CODE", "")  # empty (dev and test only) leaves sign-up open
 ALLOWED_HOSTS = env("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 # Render sets this to the service's own *.onrender.com host, handy for a smoke test before DNS.
 if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):

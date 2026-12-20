@@ -1,7 +1,9 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth import password_validation
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
+from django.utils.crypto import constant_time_compare
 
 from accounts.emails import send_verification
 from accounts.models import Profile, User
@@ -18,6 +20,19 @@ class RegisterForm(forms.Form):
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
         help_text="At least 12 characters. A short phrase is easier to remember than symbols.",
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # shortcut: one shared code for every student; move to a table if codes must be revoked one by one.
+        if settings.INVITE_CODE:
+            self.fields["invite_code"] = forms.CharField(label="Invite code", max_length=64)
+            self.order_fields(["invite_code"])
+
+    def clean_invite_code(self):
+        code = self.cleaned_data["invite_code"]
+        if not constant_time_compare(code, settings.INVITE_CODE):
+            raise ValidationError("That invite code is not right. Check the code we gave you.")
+        return code
 
     def clean_email(self):
         return self.cleaned_data["email"].strip().lower()
