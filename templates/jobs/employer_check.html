@@ -20,6 +20,10 @@
       </div>
     </form>
 
+    {% for name in too_short %}
+    <p class="t-list-copy">Too short to search: {{ name }}. Type the full legal name of the employer.</p>
+    {% endfor %}
+
     {% if summary %}
     <p class="t-list-copy">Checked {{ summary.total }} employers: {{ summary.licensed }} licensed ({{ summary.skilled_worker }} on the Skilled Worker route), {{ summary.ambiguous }} ambiguous, {{ summary.unconfirmed }} unconfirmed.</p>
     {% endif %}

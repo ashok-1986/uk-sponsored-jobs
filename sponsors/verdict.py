@@ -15,6 +15,8 @@ from sponsors.normalise import normalise_name
 
 LICENSED, AMBIGUOUS, UNCONFIRMED = "licensed", "ambiguous", "unconfirmed"
 MAX_BATCH = 20
+MIN_KEY = 2    # one letter is not a search
+SHORT_KEY = 3  # up to this length, the name must start the register name, not just appear inside it
 SKILLED_WORKER = "skilled worker"
 _KINDS = {"match": LICENSED, "ambiguous": AMBIGUOUS, "none": UNCONFIRMED}
 
@@ -64,19 +66,28 @@ def prefilter_key(query):
     return " ".join(words)
 
 
+def search_key(query):
+    return prefilter_key(query).replace(" ", "")
+
+
 def candidate_rows(query):
     """Active register rows whose name, ignoring spaces, contains the query's key. The matcher then judges them.
 
     shortcut: whole-phrase match, so a weak candidate that shares only one word of a long query is not
     fetched; accents are not folded (the stored name drops them). No row cap, so a very common key reads
     many rows: time it on the real register and add a trigram index if it is slow.
+    A short key matches only whole words at the start (spaces ignored), so "BT" skips "Obtain".
     """
-    key = prefilter_key(query).replace(" ", "")
-    if not key:
+    key = search_key(query)
+    if len(key) < MIN_KEY:
         return []
     rows = Sponsor.objects.filter(ingest__status=SponsorIngest.Status.ACTIVE).annotate(
         compact=Replace("normalised_name", Value(" "), Value(""))
-    ).filter(compact__icontains=key)
+    )
+    if len(key) > SHORT_KEY:
+        rows = rows.filter(compact__icontains=key)
+    else:
+        rows = rows.filter(normalised_name__regex="^" + " ?".join(key) + "( |$)")
     return list(rows.values_list("organisation_name", "town", "type_rating", "route"))
 
 
