@@ -25,7 +25,8 @@ FORBIDDEN = ("not a sponsor", "does not sponsor", "cannot sponsor", "not a licen
 class EmployerCheckViewTests(SimpleTestCase):
     def get(self, q):
         with mock.patch("sponsors.verdict.candidate_rows", return_value=ROWS), \
-                mock.patch("jobs.views.register_date", return_value=AS_OF):
+                mock.patch("jobs.views.register_date", return_value=AS_OF), \
+                mock.patch("jobs.views.over_limit", return_value=False):
             return self.client.get(reverse("jobs:employer_check"), {"q": q})
 
     def test_licensed_on_skilled_worker(self):
@@ -72,6 +73,56 @@ class EmployerCheckViewTests(SimpleTestCase):
             response = self.client.get(reverse("jobs:employer_check"))
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "unconfirmed")
+
+
+    def test_a_one_letter_name_is_not_searched_or_counted(self):
+        response = self.get("a\nSiemens")
+        self.assertContains(response, "Too short to search: a. Type the full legal name of the employer.")
+        self.assertNotContains(response, "Not found in the register")
+        self.assertNotContains(response, "Checked 2 employers")
+
+
+class CheckRateLimitTests(TestCase):
+    def check(self, q="Siemens"):
+        return self.client.get(reverse("jobs:employer_check"), {"q": q})
+
+    def test_the_61st_check_in_ten_minutes_is_refused(self):
+        with mock.patch("accounts.security.time.time", return_value=1_800_000_000):
+            for _ in range(60):
+                self.assertEqual(self.check().status_code, 200)
+            self.assertEqual(self.check().status_code, 429)
+            self.assertEqual(self.client.get(reverse("jobs:employer_check")).status_code, 200)
+
+
+    def test_every_name_in_a_batch_counts(self):
+        batch = "\n".join(f"Name {n}" for n in range(20))
+        with mock.patch("accounts.security.time.time", return_value=1_800_000_000):
+            for _ in range(3):
+                self.assertEqual(self.check(batch).status_code, 200)
+            self.assertEqual(self.check().status_code, 429)
+
+
+class ShortNameTests(TestCase):
+    """A short name must not pull every register row that merely contains those letters."""
+
+    def setUp(self):
+        active = SponsorIngest.objects.create(source_url="https://example.test/a.csv", sha256="a" * 64, status="active")
+        for name in ["BT PLC", "BT Group PLC", "BT (UK) Holdings Ltd", "IBM United Kingdom Limited",
+                     "J S Ltd", "J S (2019) Ltd", "BTGroup Ltd", "Obtain Ltd", "Sibmar Ltd"]:
+            Sponsor.objects.create(ingest=active, organisation_name=name, normalised_name=normalise_name(name),
+                                   town="London", type_rating="Worker (A rating)", route="Skilled Worker")
+
+    def fetched(self, query):
+        return sorted(r[0] for r in candidate_rows(query))
+
+    def test_letters_inside_another_word_are_not_fetched(self):
+        self.assertEqual(self.fetched("BT"), ["BT (UK) Holdings Ltd", "BT Group PLC", "BT PLC"])
+        self.assertEqual(self.fetched("IBM"), ["IBM United Kingdom Limited"])
+
+    def test_filler_and_spacing_still_match(self):
+        self.assertIn("BT Group PLC", self.fetched("BT Group"))
+        self.assertIn("BTGroup Ltd", self.fetched("BT Group"))  # the full name joined up, not just the short key
+        self.assertEqual(self.fetched("JS"), ["J S (2019) Ltd", "J S Ltd"])
 
 
 class WordingTests(SimpleTestCase):

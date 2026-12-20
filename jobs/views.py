@@ -14,12 +14,14 @@ from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 from jobs.services import RoleDiscoveryService, ShortlistService, EntitlementService
 from jobs.cv_services import CVParser, JDParser, CVMatcher
 from jobs.part_time import clean_town, searches
-from sponsors.verdict import MAX_BATCH, batch_summary, check_employer, register_date
+from sponsors.verdict import MAX_BATCH, MIN_KEY, batch_summary, check_employer, register_date, search_key
+from accounts.security import client_ip, over_limit, rate_limited
 
 logger = logging.getLogger(__name__)
 MAX_CV_BYTES = 5 * 1024 * 1024
 FREE_EMPLOYERS = 3   # PRD 8.1: free gets the match count and 3 named employers
 PAID_EMPLOYERS = 50  # shortcut: no paging yet, add it before selling a longer paid list
+CHECKS_PER_10_MIN = 60  # per IP; generous because students can share one campus address
 
 @login_not_required
 @require_GET
@@ -96,10 +98,17 @@ def employer_check(request):
     """Is this employer on the register? One legal name, or one per line (up to MAX_BATCH)."""
     text = request.GET.get("q", "")[:2000]
     names = [line.strip()[:200] for line in text.splitlines() if line.strip()][:MAX_BATCH]
+    too_short = [name for name in names if len(search_key(name)) < MIN_KEY]
+    names = [name for name in names if name not in too_short]
+    # One hit per name, so a batch of 20 cannot buy 20 lookups for the price of one.
+    hits = [over_limit(("check:ip", client_ip(request), CHECKS_PER_10_MIN, 600)) for _ in names]
+    if any(hits):
+        return rate_limited(request)
     verdicts = [check_employer(name) for name in names]
     return render(request, "jobs/employer_check.html", {
         "query": text,
         "verdicts": verdicts,
+        "too_short": too_short,
         "summary": batch_summary(verdicts) if len(verdicts) > 1 else None,
         "register_date": register_date(),
     })
