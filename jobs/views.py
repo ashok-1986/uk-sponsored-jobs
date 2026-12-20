@@ -100,7 +100,9 @@ def employer_check(request):
     names = [line.strip()[:200] for line in text.splitlines() if line.strip()][:MAX_BATCH]
     too_short = [name for name in names if len(search_key(name)) < MIN_KEY]
     names = [name for name in names if name not in too_short]
-    if names and over_limit(("check:ip", client_ip(request), CHECKS_PER_10_MIN, 600)):
+    # One hit per name, so a batch of 20 cannot buy 20 lookups for the price of one.
+    hits = [over_limit(("check:ip", client_ip(request), CHECKS_PER_10_MIN, 600)) for _ in names]
+    if any(hits):
         return rate_limited(request)
     verdicts = [check_employer(name) for name in names]
     return render(request, "jobs/employer_check.html", {

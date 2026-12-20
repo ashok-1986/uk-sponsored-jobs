@@ -94,6 +94,14 @@ class CheckRateLimitTests(TestCase):
             self.assertEqual(self.client.get(reverse("jobs:employer_check")).status_code, 200)
 
 
+    def test_every_name_in_a_batch_counts(self):
+        batch = "\n".join(f"Name {n}" for n in range(20))
+        with mock.patch("accounts.security.time.time", return_value=1_800_000_000):
+            for _ in range(3):
+                self.assertEqual(self.check(batch).status_code, 200)
+            self.assertEqual(self.check().status_code, 429)
+
+
 class ShortNameTests(TestCase):
     """A short name must not pull every register row that merely contains those letters."""
 
