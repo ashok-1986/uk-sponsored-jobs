@@ -1248,7 +1248,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   margin-top: var(--space-16);
 }
 
-/* Part-time role rows: name above the Reed and Indeed buttons on a phone, side by side from 768px */
+/* Part-time role rows: name above the NHS Jobs button on a phone, side by side from 768px */
 .result-item--search { grid-template-columns: 1fr; gap: var(--space-12); }
 .result-item--search .result-item__name { margin: 0; }
 .result-item--search .form-actions { margin-top: 0; justify-content: flex-start; }

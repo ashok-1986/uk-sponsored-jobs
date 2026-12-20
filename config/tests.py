@@ -24,7 +24,7 @@ class DenyByDefaultTests(SimpleTestCase):
         "home", "health",
         "register", "login", "check_email", "verify_email",
         "password_reset", "password_reset_done", "password_reset_confirm", "password_reset_complete",
-        "jobs:search", "jobs:role_discover", "jobs:part_time", "jobs:shortlist", "jobs:company_index", "jobs:company_detail",
+        "jobs:search", "jobs:employer_check", "jobs:role_discover", "jobs:part_time", "jobs:shortlist", "jobs:company_index", "jobs:company_detail",
         "jobs:vacancy_detail",
         "disciplines:index", "disciplines:degree_detail", "disciplines:skill_detail", "disciplines:occupation_detail",
         "free_tools:visa_runway", "free_tools:register_plain", "free_tools:occupation_index",
@@ -60,6 +60,23 @@ class PlatformTests(TestCase):
                 self.assertEqual(response["Referrer-Policy"], "same-origin")
                 self.assertEqual(response["Cross-Origin-Opener-Policy"], "same-origin")
                 self.assertIn("camera=()", response["Permissions-Policy"])
+
+    def test_fonts_are_our_own_files_and_the_csp_names_no_google_host(self):
+        response = self.client.get("/")
+        csp = response["Content-Security-Policy"]
+        self.assertNotIn("fonts.googleapis.com", csp)
+        self.assertNotIn("fonts.gstatic.com", csp)
+        self.assertRegex(csp, r"style-src 'self'(;|$)")
+        self.assertRegex(csp, r"font-src 'self'(;|$)")
+        self.assertNotContains(response, "fonts.g")
+        css_dir = Path(settings.BASE_DIR, "static", "css")
+        tokens = (css_dir / "tokens.css").read_text(encoding="utf-8")
+        for family in ("Instrument Serif", "Plus Jakarta Sans"):
+            self.assertRegex(tokens, rf"@font-face\s*{{\s*font-family:\s*\"{family}\"")
+        files = re.findall(r"url\(\"?([^)\"]+\.woff2)\"?\)", tokens)
+        self.assertEqual(len(files), 2)
+        for name in files:
+            self.assertTrue((css_dir / name).is_file(), name)
 
     def test_templates_need_nothing_the_csp_blocks(self):
         for path in Path(settings.BASE_DIR, "templates").rglob("*.html"):
@@ -188,10 +205,11 @@ class NoPopoverTests(SimpleTestCase):
 
 
 class FontDisclosureTests(TestCase):
-    def test_the_privacy_notice_names_the_google_fonts_exception(self):
+    def test_the_privacy_notice_no_longer_names_google_fonts(self):
         response = self.client.get(reverse("legal:privacy"))
-        self.assertContains(response, "except Google Fonts")
-        self.assertContains(response, "your browser connects to Google")
+        self.assertNotContains(response, "Google Fonts")
+        self.assertNotContains(response, "fonts.g")
+        self.assertContains(response, "Our fonts are served from our own site")
 
 
 class SketchTests(TestCase):

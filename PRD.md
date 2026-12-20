@@ -26,13 +26,15 @@
 - **Full-time** — graduate roles requiring Skilled Worker sponsorship  
 - **Part-time** — hourly/casual work during study (no sponsor licence needed)  
 
-**Pricing (one-off, no subscription):**  
+**Pricing (one-off, no subscription).** *Status on 11 Dec 2026: only Single Scan (£9.99) can be bought, in code. Scan + CV Pack and 90-Day Access are switched off in `billing/views.py`, and no page has a buy button yet. The £16.99 tier students said yes to is the blocked one.*  
 | Tier | Price | Includes |
 |------|-------|----------|
-| Free | £0 | Match count + 3 named employers with careers links |
-| Single Scan | £9.99 | Ranked shortlist + careers links + live vacancies |
-| Scan + CV Pack | £16.99 | + CV match score, skill extraction, tailored CV draft |
-| 90-Day Access | £19.99 | Everything + re-scans for 90 days |
+| No purchase | £0 | Not a plan. What visitors see before they buy: match count + 3 named employers. Free access beyond that is an invite-only grant |
+| Entry | £9.99 | Ranked shortlist + careers links + live vacancies. The only tier on sale today |
+| Direction | £16.99 | + CV match score, skill extraction, tailored CV draft (AI). Not on sale until those features are built |
+| Conversion | £19.99 | Everything + re-scans for 90 days. Not on sale until built. Nothing is priced above £19.99 |
+
+Old tiers (Single Scan £9.99, Scan + CV Pack £16.99, 90-Day Access £19.99) are no longer sold. Their orders and access stay readable and work as Entry, Direction and Conversion.
 
 **Design authority:** `DESIGN.md` (amini.ai design system) — visual tokens, components, section recipes, writing rules.  
 **UX structure:** BPCO (bpco.kr) — narrative flow, numbered manifesto, dual-audience branching, proof-through-work, calm static cards.  
@@ -206,7 +208,7 @@ International students in the UK don't know which roles their degree/strengths q
 - **Role discovery:** degree + skills → 3–5 role families, each with its SOC code and a plain-English reason. The copy calls the links our own suggestions and tells the student to check each role against the official list
 - **Shortlist:** ranked employers for the selected roles, filtered by location and match band, with the match band shown as text
 - **Role-to-employer link:** the register holds no occupation data, so an employer is linked to a role through the SIC codes on its Companies House record, using `data/soc/sic_map.csv` (editorial, unreviewed by the adviser). The page says so. Employers with no Companies House match, or no industry code, do not appear once a role is selected
-- **Tiers:** free shows the match count and 3 named employers with careers links; Single Scan and above show the full ranked list (§8). The cap is enforced in the build: free sees 3 employers, paid sees up to 50. Not built: careers links on the page, and paging for longer paid lists
+- **Tiers:** free shows the match count and 3 named employers with careers links; Entry and above show the full ranked list (§8). The cap is enforced in the build: free sees 3 employers, paid sees up to 50. Not built: careers links on the page, and paging for longer paid lists
 
 ---
 
@@ -219,13 +221,13 @@ Landing → "Create account" → Register (email, password, mode=full-time)
   → 3–5 role families with SOC codes + reasoning
   → Select role → Employer shortlist (ranked, filtered by location/band)
   → Company page or vacancy page → "Apply on the employer's site" (the employer runs the application)
-  → CV Pack tier: Upload CV + JD → Match score + missing skills + tailored draft
+  → Direction tier: Upload CV + JD → Match score + missing skills + tailored draft
 ```
 
 ### 5.2 Part-time Candidate (Free, outbound links)
 ```
 Landing or the "Part-time" nav link (no account needed) → /jobs/part-time/
-  → One Reed and one Indeed part-time search per role (the seven roles the adviser's students ask for), optional town
+  → One NHS Jobs part-time search per role (the seven roles the adviser's students ask for), optional town
   → Student-visa work-hours guidance: up to 20 hours a week in term time at degree level, per Immigration Rules Appendix Student
   → The job site's own listing, then the employer's own application
 ```
@@ -315,20 +317,26 @@ Landing → Role discovery → Shortlist (match count + 3 named employers with c
 ### 8.1 Tiers (One-off, No Subscription)
 | Tier | Price | Features |
 |------|-------|----------|
-| Free | £0 | Match count + 3 named employers with careers links |
-| Single Scan | £9.99 | Ranked shortlist + careers links + live vacancies |
-| Scan + CV Pack | £16.99 | + CV match score, skill extraction, tailored CV draft |
-| 90-Day Access | £19.99 | Everything + re-scans for 90 days |
+| No purchase | £0 | Not a plan. Match count + 3 named employers; more only by invite-only grant |
+| Entry | £9.99 | Ranked shortlist + careers links + live vacancies. Only tier on sale today |
+| Direction | £16.99 | + CV match score, skill extraction, tailored CV draft. Not on sale until built |
+| Conversion | £19.99 | Everything + re-scans for 90 days. Not on sale until built |
+
+Nothing is priced above £19.99. Old tiers (Single Scan, Scan + CV Pack, 90-Day Access) are not sold any more; their history stays readable.
 
 ### 8.2 Entitlement Model
 | Tier | `entitlements.tier` | `features` JSON |
 |------|---------------------|-----------------|
-| Free | `free` | `{"shortlist": false, "cv_pack": false, "rescans_days": 0}` |
-| Single Scan | `single` | `{"shortlist": true, "cv_pack": false, "rescans_days": 0}` |
-| Scan + CV Pack | `cv_pack` | `{"shortlist": true, "cv_pack": true, "rescans_days": 0}` |
-| 90-Day | `access_90` | `{"shortlist": true, "cv_pack": true, "rescans_days": 90}` |
+| No purchase | `free` | `{"shortlist": false, "cv_pack": false, "rescans_days": 0}` |
+| Entry | `entry` (old: `single_scan`) | `{"shortlist": true, "cv_pack": false, "rescans_days": 0}` |
+| Direction | `direction` (old: `scan_cv_pack`) | `{"shortlist": true, "cv_pack": true, "rescans_days": 0}` |
+| Conversion | `conversion` (old: `access_90_day`) | `{"shortlist": true, "cv_pack": true, "rescans_days": 90}` |
+
+*Tier values are the ones in `billing/models.py`. The free cap (3 employers) and the paid cap (50) are enforced on the server in `jobs/views.py`.*
 
 ### 8.3 Payment Flow
+*Status 11 Dec 2026: SumUp hosted checkout is built (`billing/views.py`) and verifies each payment by re-reading it from SumUp. No sandbox payment has been made, there is no buy button, and `checkout_start` rejects `scan_cv_pack` and `access_90_day`. The 90-day daily re-scan is not scheduled: the `rescan_shortlists` command exists but nothing runs it.*
+
 1. User selects tier → redirected to the merchant of record (not chosen: SumUp checkout is built, the BRD names Paddle or Lemon Squeezy)
 2. Webhook confirms payment → create `Order` + `Entitlement` with tier + expiry
 3. UI gates features via `request.user.entitlement.features`
@@ -471,7 +479,7 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 | **0. Backtest** | Before any code | Run the adviser's 10 students through VisaAtlas/Tarve. Hand-make 5 Sponsor Route Maps at real price. | 3 of 5 say it changed target roles | 1–2 weeks |
 | **1. Index + Role Mapping** | Backtest passes | Sponsor index + degree→role mapping. Compare with the adviser's shortlists. | Our output matches/beats the adviser's | ~1 week |
 | **2. Full-time MVP** | Phase 1 passes | Registration, role discovery, shortlist, payment, free tier | First paid students (not the adviser's) | 2–3 weeks |
-| **3. Part-time Mode** | Link-based v1 ships with the pilot | v1: outbound Reed and Indeed searches plus work-hours guidance. Later: an in-house part-time shortlist, which needs a data source | Students use the links | v1 done; shortlist after Phase 2 |
+| **3. Part-time Mode** | Link-based v1 ships with the pilot | v1: outbound NHS Jobs part-time searches (NHS employers only) plus work-hours guidance. Later: an in-house part-time shortlist, which needs a data source | Students use the links | v1 done; shortlist after Phase 2 |
 | **4. Vacancies + CV Pack** | Phase 2 passes | Live vacancy feeds + CV layer | Students use them | ~2 weeks |
 | **5. Free Tools + Traffic** | Alongside Phase 2 | Runway planner + plain-word pages | Clear cost per sign-up | Ongoing |
 
@@ -511,16 +519,16 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 ### Phase 2 (Full-time MVP)
 - [ ] Registration → email verify → login → role discovery → shortlist → payment → account page
 - [x] Free tier: count + 3 named employers
-- [ ] Single Scan: ranked shortlist + careers links + live vacancies
-- [ ] Scan + CV Pack: CV upload → match score + missing skills + tailored draft
-- [ ] 90-Day: re-scans for 90 days
+- [ ] Entry: ranked shortlist + careers links + live vacancies
+- [ ] Direction: CV upload → match score + missing skills + tailored draft
+- [ ] Conversion: re-scans for 90 days
 - [ ] Payment webhook creates `Entitlement` with correct tier/features
 - [ ] All private routes require login; mode-based access works
 - [ ] Zero CSP violations; zero inline scripts/styles
 - [ ] The full test suite passes in CI
 
 ### Phase 3 (Part-time)
-- [x] Link-based part-time page (`/jobs/part-time/`): Reed and Indeed searches per role, work-hours guidance
+- [x] Link-based part-time page (`/jobs/part-time/`): NHS Jobs search per role, work-hours guidance
 - [ ] Data source chosen + integrated (only for an in-house part-time shortlist)
 - [ ] Part-time shortlist renders with same UI patterns
 - [ ] Mode switch works (user can change mode in profile)

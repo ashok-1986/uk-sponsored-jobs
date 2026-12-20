@@ -1,14 +1,17 @@
 """Payment flow. SumUp is mocked; the rule under test is that only SumUp's own checkout status unlocks a tier."""
 from datetime import timedelta
+from io import StringIO
 from types import SimpleNamespace
 from unittest import mock
 
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import resolve, reverse
 from django.utils import timezone
 
 from accounts.tests import make_user
 from billing.models import Entitlement, Order, Tier
+from jobs.services import EntitlementService
 
 
 def sumup_reporting(status="PAID"):
@@ -21,22 +24,43 @@ def sumup_reporting(status="PAID"):
     return mock.patch("billing.views.get_sumup_client", return_value=client)
 
 
-def pending_order(user, tier=Tier.SCAN_CV_PACK):
+def pending_order(user, tier=Tier.DIRECTION):
     return Order.objects.create(user=user, tier=tier, amount_pence=1699, provider="sumup", provider_ref="chk_1")
+
+
+class TierPriceTests(TestCase):
+    def test_kickoff_prices_and_the_19_99_ceiling(self):
+        prices = EntitlementService.TIER_PRICES
+        self.assertEqual(prices[Tier.ENTRY], 999)
+        self.assertEqual(prices[Tier.DIRECTION], 1699)
+        self.assertEqual(prices[Tier.CONVERSION], 1999)
+        self.assertLessEqual(max(prices.values()), 1999)
+
+    def test_every_tier_has_features_and_old_tiers_match_their_successors(self):
+        for tier in Tier:
+            self.assertIn(tier, EntitlementService.TIER_FEATURES, tier)
+        for old, new in (
+            (Tier.SINGLE_SCAN, Tier.ENTRY), (Tier.SCAN_CV_PACK, Tier.DIRECTION), (Tier.ACCESS_90_DAY, Tier.CONVERSION),
+        ):
+            self.assertEqual(EntitlementService.get_features(old), EntitlementService.get_features(new))
+
+    def test_old_orders_keep_a_readable_label(self):
+        order = pending_order(make_user(), Tier.SINGLE_SCAN)
+        self.assertEqual(order.get_tier_display(), "Single Scan (old)")
 
 
 class CheckoutStartTests(TestCase):
     def setUp(self):
         self.client.force_login(make_user())
-        # Free+Single Scan pilot: Single Scan is the only tier that can be bought.
-        self.url = reverse("billing:checkout_start", args=[Tier.SINGLE_SCAN])
+        # Only Entry can be bought until the AI features behind Direction and Conversion are built.
+        self.url = reverse("billing:checkout_start", args=[Tier.ENTRY])
 
     def test_a_get_creates_nothing(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
         self.assertFalse(Order.objects.exists())
 
     def test_tiers_that_are_not_built_yet_cannot_be_bought(self):
-        for tier in (Tier.SCAN_CV_PACK, Tier.ACCESS_90_DAY):
+        for tier in (Tier.DIRECTION, Tier.CONVERSION, Tier.SINGLE_SCAN, Tier.SCAN_CV_PACK, Tier.ACCESS_90_DAY):
             with sumup_reporting() as get_client:
                 response = self.client.post(reverse("billing:checkout_start", args=[tier]))
             self.assertEqual(response.status_code, 400, tier)
@@ -61,7 +85,7 @@ class CheckoutStartTests(TestCase):
 class WebhookTests(TestCase):
     def setUp(self):
         self.user = make_user()
-        self.order = pending_order(self.user, Tier.ACCESS_90_DAY)
+        self.order = pending_order(self.user, Tier.CONVERSION)
 
     def post(self, body):
         return self.client.post(reverse("billing:sumup_webhook"), body, content_type="application/json")
@@ -73,7 +97,16 @@ class WebhookTests(TestCase):
         self.order.refresh_from_db()
         self.assertEqual(self.order.status, Order.Status.PAID)
         entitlement = Entitlement.objects.get(user=self.user)
-        self.assertEqual(entitlement.tier, Tier.ACCESS_90_DAY)
+        self.assertEqual(entitlement.tier, Tier.CONVERSION)
+        self.assertAlmostEqual(entitlement.expires_at, timezone.now() + timedelta(days=90), delta=timedelta(minutes=1))
+
+    def test_an_old_90_day_order_still_settles_with_90_days(self):
+        old = pending_order(make_user("old@example.test"), Tier.ACCESS_90_DAY)
+        old.provider_ref = "chk_old"
+        old.save()
+        with sumup_reporting("PAID"):
+            self.post({"id": "chk_old"})
+        entitlement = Entitlement.objects.get(user=old.user)
         self.assertAlmostEqual(entitlement.expires_at, timezone.now() + timedelta(days=90), delta=timedelta(minutes=1))
 
     def test_a_forged_body_cannot_mark_an_order_paid(self):
@@ -110,12 +143,12 @@ class CheckoutSuccessTests(TestCase):
         with sumup_reporting("PAID"):
             response = self.client.get(self.url)
         self.assertTemplateUsed(response, "billing/checkout_success.html")
-        self.assertContains(response, "Scan + CV Pack")
-        self.assertTrue(Entitlement.objects.filter(user=self.user, tier=Tier.SCAN_CV_PACK).exists())
+        self.assertContains(response, "Direction")
+        self.assertTrue(Entitlement.objects.filter(user=self.user, tier=Tier.DIRECTION).exists())
 
     def test_success_page_only_promises_what_the_tier_includes(self):
         self.client.force_login(self.user)
-        single = pending_order(self.user, tier=Tier.SINGLE_SCAN)
+        single = pending_order(self.user, tier=Tier.ENTRY)
         single.provider_ref = "chk_2"
         single.save()
         with sumup_reporting("PAID"):
@@ -138,3 +171,11 @@ class CheckoutSuccessTests(TestCase):
         self.assertEqual(response.status_code, 404)
         get_client.return_value.checkouts.get.assert_not_called()
         self.assertFalse(Entitlement.objects.exists())
+
+
+class RescanShortlistsTests(TestCase):
+    def test_nothing_is_reported_updated_because_no_shortlist_is_built_yet(self):
+        Entitlement.objects.create(user=make_user(), tier=Tier.CONVERSION)
+        out = StringIO()
+        call_command("rescan_shortlists", stdout=out)
+        self.assertIn("Processed 1 users, 0 shortlists updated", out.getvalue())

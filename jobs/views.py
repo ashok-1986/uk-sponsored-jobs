@@ -14,11 +14,14 @@ from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 from jobs.services import RoleDiscoveryService, ShortlistService, EntitlementService
 from jobs.cv_services import CVParser, JDParser, CVMatcher
 from jobs.part_time import clean_town, searches
+from sponsors.verdict import MAX_BATCH, MIN_KEY, batch_summary, check_employer, register_date, search_key
+from accounts.security import client_ip, over_limit, rate_limited
 
 logger = logging.getLogger(__name__)
 MAX_CV_BYTES = 5 * 1024 * 1024
 FREE_EMPLOYERS = 3   # PRD 8.1: free gets the match count and 3 named employers
 PAID_EMPLOYERS = 50  # shortcut: no paging yet, add it before selling a longer paid list
+CHECKS_PER_10_MIN = 60  # per IP; generous because students can share one campus address
 
 @login_not_required
 @require_GET
@@ -91,6 +94,28 @@ def role_discover(request):
 
 @login_not_required
 @require_GET
+def employer_check(request):
+    """Is this employer on the register? One legal name, or one per line (up to MAX_BATCH)."""
+    text = request.GET.get("q", "")[:2000]
+    names = [line.strip()[:200] for line in text.splitlines() if line.strip()][:MAX_BATCH]
+    too_short = [name for name in names if len(search_key(name)) < MIN_KEY]
+    names = [name for name in names if name not in too_short]
+    # One hit per name, so a batch of 20 cannot buy 20 lookups for the price of one.
+    hits = [over_limit(("check:ip", client_ip(request), CHECKS_PER_10_MIN, 600)) for _ in names]
+    if any(hits):
+        return rate_limited(request)
+    verdicts = [check_employer(name) for name in names]
+    return render(request, "jobs/employer_check.html", {
+        "query": text,
+        "verdicts": verdicts,
+        "too_short": too_short,
+        "summary": batch_summary(verdicts) if len(verdicts) > 1 else None,
+        "register_date": register_date(),
+    })
+
+
+@login_not_required
+@require_GET
 def part_time(request):
     """Part-time roles while studying: one outbound search per role. No sponsor licence is involved."""
     town = clean_town(request.GET.get("town", ""))
@@ -156,7 +181,7 @@ def cv_pack(request):
     """CV Pack: upload CV + JD → match score, missing skills, tailored draft."""
     tier = EntitlementService.tier_for(request.user)
     if not EntitlementService.can_access(tier, "cv_pack"):
-        # Free+Single Scan pilot: CV Pack cannot be bought yet, and Single Scan does not include it.
+        # Direction (which includes the CV Pack) cannot be bought yet, and Entry does not include it.
         return render(request, "jobs/cv_pack.html", {"coming_soon": True})
 
     if request.method == "POST":

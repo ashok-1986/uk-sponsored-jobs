@@ -5,7 +5,7 @@ from unittest import mock
 
 from django.conf import settings
 from django.core import mail, signing
-from django.test import Client, SimpleTestCase, TestCase
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -205,6 +205,7 @@ class AuditTests(TestCase):
 
 class CopyTests(SimpleTestCase):
     BANNED = ("will sponsor", "guarantee", "psychometric", "complete list")
+    REQUIRED_DISCLAIMER = "no job or visa is guaranteed."  # the one sentence every verdict screen must carry
 
     def test_user_facing_copy_never_promises_sponsorship(self):
         base = Path(settings.BASE_DIR)
@@ -215,6 +216,32 @@ class CopyTests(SimpleTestCase):
         ]
         self.assertTrue(files)
         for path in files:
-            text = path.read_text(encoding="utf-8").lower()
+            text = path.read_text(encoding="utf-8").lower().replace(self.REQUIRED_DISCLAIMER, "")
             for phrase in self.BANNED:
                 self.assertNotIn(phrase, text, f"{phrase!r} in {path.relative_to(base)}")
+
+
+@override_settings(INVITE_CODE="test-invite")
+class InviteCodeTests(TestCase):
+    def register(self, **extra):
+        data = {"mode": "full_time", "email": "student1@example.test", "password": PASSWORD, **extra}
+        return self.client.post(reverse("register"), data)
+
+    def test_the_form_asks_for_the_code(self):
+        self.assertContains(self.client.get(reverse("register")), 'name="invite_code"')
+
+    def test_no_code_or_a_wrong_code_creates_nothing_and_sends_nothing(self):
+        for extra in ({}, {"invite_code": "wrong"}, {"invite_code": "t\u00e9st"}):
+            with self.subTest(extra=extra):
+                response = self.register(**extra)
+                self.assertTrue(response.context["form"].errors["invite_code"])
+        self.assertFalse(User.objects.exists())
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_the_right_code_registers_and_spaces_around_it_are_ignored(self):
+        self.assertRedirects(self.register(invite_code="  test-invite "), reverse("check_email"))
+        self.assertEqual(User.objects.count(), 1)
+
+    @override_settings(INVITE_CODE="")
+    def test_with_no_code_configured_the_form_does_not_ask(self):
+        self.assertNotContains(self.client.get(reverse("register")), 'name="invite_code"')
