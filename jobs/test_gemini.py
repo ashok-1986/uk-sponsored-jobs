@@ -8,12 +8,13 @@ import re
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.db import connection
+from django.db import connection, transaction
 from django.test import TestCase, TransactionTestCase, override_settings
 
 from jobs.gemini import GeminiError, GeminiQuotaError, extract_skills, scrub_cv_text
@@ -70,6 +71,21 @@ class GeminiTests(TestCase):
             self.assertNotIn(private, clean)
         self.assertIn("2019 - 2021", clean)
         self.assertIn("Skills: Python", clean)
+
+    def test_a_long_word_does_not_stall_the_email_scrub(self):
+        started = time.monotonic()
+        scrub_cv_text("a" * 40000)
+        self.assertLess(time.monotonic() - started, 1)
+
+    def test_calls_of_a_deleted_user_still_count_towards_the_overall_cap(self):
+        gone = get_user_model().objects.create_user("fake-gone@example.invalid", "fake-pass-123456")
+        other = get_user_model().objects.create_user("fake-other@example.invalid", "fake-pass-123456")
+        extract_skills(FAKE_CV, gone, client=FakeClient())
+        extract_skills(FAKE_CV, gone, client=FakeClient())
+        gone.delete()
+        extract_skills(FAKE_CV, self.user, client=FakeClient())
+        with self.assertRaises(GeminiQuotaError):
+            extract_skills(FAKE_CV, other, client=FakeClient())
 
     def test_request_is_scrubbed_structured_and_low_thinking(self):
         client = FakeClient()
@@ -161,6 +177,14 @@ class GeminiTests(TestCase):
     GEMINI_MAX_OUTPUT_TOKENS=500, GEMINI_USER_DAILY_CALLS=5, GEMINI_DAILY_CALL_CAP=3,
 )
 class GeminiCapRaceTests(TransactionTestCase):
+    def test_a_caller_inside_a_transaction_is_refused_before_anything_is_sent(self):
+        user = get_user_model().objects.create_user("fake-nested@example.invalid", "fake-pass-123456")
+        client = FakeClient()
+        with self.assertLogs("jobs.gemini", level="ERROR"), transaction.atomic():
+            with self.assertRaises(GeminiError):
+                extract_skills(FAKE_CV, user, client=client)
+        self.assertEqual(client.payloads, [])
+
     def test_simultaneous_users_cannot_pass_the_overall_cap(self):
         users = [get_user_model().objects.create_user(f"fake-race-{n}@example.invalid", "fake-pass-123456") for n in range(8)]
         gate, outcomes = threading.Barrier(len(users)), []

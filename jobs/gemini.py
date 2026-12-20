@@ -38,7 +38,7 @@ PRIVATE_LINE = re.compile(
     re.I,
 )
 POSTCODE = re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b", re.I)
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE = re.compile(r"\+?\d[\d\s().-]{7,}\d")  # 9 digits or more is checked in _mask_phone, so "2019 - 2021" stays
 CAP_LOCK = 5120001  # any fixed number; one Postgres advisory lock per reservation, so the overall cap cannot be raced
 
@@ -67,7 +67,7 @@ def scrub_cv_text(text):
 def _reserve_call(user):
     """Count one call for this user today, or refuse. Counted before the call so failed calls count too."""
     today = timezone.localdate()
-    with transaction.atomic():
+    with transaction.atomic(durable=True):  # must commit before the call, so a caller cannot roll it back
         with connection.cursor() as cursor:
             cursor.execute("SELECT pg_advisory_xact_lock(%s)", [CAP_LOCK])
         row, _ = AiUsage.objects.get_or_create(user=user, day=today)

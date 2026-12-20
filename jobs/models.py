@@ -93,7 +93,8 @@ class SavedRole(models.Model):
 
 class AiUsage(models.Model):
     """AI calls per user per day. Counts only: no CV text is stored."""
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="ai_usage")
+    # The count outlives the account, without the link, so deleting a user cannot free up the daily cap.
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="ai_usage")
     day = models.DateField()
     calls = models.PositiveIntegerField(default=0)
 
