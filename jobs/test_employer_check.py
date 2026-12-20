@@ -108,7 +108,7 @@ class ShortNameTests(TestCase):
     def setUp(self):
         active = SponsorIngest.objects.create(source_url="https://example.test/a.csv", sha256="a" * 64, status="active")
         for name in ["BT PLC", "BT Group PLC", "BT (UK) Holdings Ltd", "IBM United Kingdom Limited",
-                     "J S Ltd", "J S (2019) Ltd", "Obtain Ltd", "Sibmar Ltd"]:
+                     "J S Ltd", "J S (2019) Ltd", "BTGroup Ltd", "Obtain Ltd", "Sibmar Ltd"]:
             Sponsor.objects.create(ingest=active, organisation_name=name, normalised_name=normalise_name(name),
                                    town="London", type_rating="Worker (A rating)", route="Skilled Worker")
 
@@ -121,6 +121,7 @@ class ShortNameTests(TestCase):
 
     def test_filler_and_spacing_still_match(self):
         self.assertIn("BT Group PLC", self.fetched("BT Group"))
+        self.assertIn("BTGroup Ltd", self.fetched("BT Group"))  # the full name joined up, not just the short key
         self.assertEqual(self.fetched("JS"), ["J S (2019) Ltd", "J S Ltd"])
 
 

@@ -87,7 +87,9 @@ def candidate_rows(query):
     if len(key) > SHORT_KEY:
         rows = rows.filter(compact__icontains=key)
     else:
-        rows = rows.filter(normalised_name__regex="^" + " ?".join(key) + "( |$)")
+        # The full name too: dropping "Group" from "BT Group" must not lose a firm registered as "BTGroup".
+        full = normalise_name(query).replace(" ", "")
+        rows = rows.filter(normalised_name__regex="|".join("^" + " ?".join(k) + "( |$)" for k in {key, full}))
     return list(rows.values_list("organisation_name", "town", "type_rating", "route"))
 
 
