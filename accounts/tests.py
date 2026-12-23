@@ -1,6 +1,7 @@
 import json
 import re
 from pathlib import Path
+from smtplib import SMTPRecipientsRefused
 from unittest import mock
 
 from django.conf import settings
@@ -201,6 +202,57 @@ class AuditTests(TestCase):
             text = json.dumps(detail)
             self.assertNotIn("@", text)
             self.assertNotIn(PASSWORD, text)
+
+
+class SendFailureTests(TestCase):
+    def setUp(self):
+        patcher = mock.patch("accounts.security.time.time", return_value=FIXED_TIME)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def broken_mail(self):
+        # The real SMTP error carries the recipient address, so logging its text would leak it.
+        error = SMTPRecipientsRefused({"student1@example.test": (550, b"/verify/secret-token/")})
+        return mock.patch("accounts.emails.send_mail", side_effect=error)
+
+    def register(self):
+        return self.client.post(
+            reverse("register"), {"mode": "full_time", "email": "student1@example.test", "password": PASSWORD}
+        )
+
+    def login(self):
+        return self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
+
+    def test_register_keeps_the_account_and_logging_in_sends_the_link_again(self):
+        with self.broken_mail(), self.assertLogs("accounts.emails", "ERROR") as logs:
+            response = self.register()
+        self.assertContains(response, "We could not send the email")
+        self.assertContains(response, f'href="{reverse("login")}"')
+        output = "\n".join(logs.output)
+        self.assertIn("SMTPRecipientsRefused", output)
+        for secret in ("@", "/verify/", "Traceback"):
+            self.assertNotIn(secret, output)
+        self.assertIsNone(User.objects.get().email_verified_at)
+        self.login()
+        self.assertIn("/verify/", mail.outbox[-1].body)
+
+    def test_new_and_taken_addresses_look_the_same_when_sending_fails(self):
+        with self.broken_mail(), self.assertLogs("accounts.emails", "ERROR"):
+            new = self.register()
+            taken = self.register()
+        self.assertEqual(new.status_code, taken.status_code)
+        self.assertEqual(new.content, taken.content)
+
+    def test_unverified_login_does_not_claim_a_link_was_sent(self):
+        make_user(verified=False)
+        with self.broken_mail(), self.assertLogs("accounts.emails", "ERROR"):
+            response = self.login()
+        self.assertContains(response, "could not send")
+        self.assertNotContains(response, "just sent you")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_check_email_page_says_how_to_ask_again(self):
+        self.assertContains(self.client.get(reverse("check_email")), "Log in and we will send the link again")
 
 
 class CopyTests(SimpleTestCase):

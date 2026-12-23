@@ -31,19 +31,26 @@ def register(request):
         if form.is_valid():
             email, password, mode = (form.cleaned_data[key] for key in ("email", "password", "mode"))
             existing = User.objects.filter(email=email).first()
+            sent = True
             if existing is None:
                 try:
                     with transaction.atomic():
                         user = User.objects.create_user(email, password)
                         Profile.objects.create(user=user, mode=mode)
-                    send_verification(request, user)
+                    sent = send_verification(request, user)
                     audit(request, "register", user=user)
                 except IntegrityError:  # same email registered a moment ago
                     existing = User.objects.get(email=email)
             if existing is not None:
                 make_password(password)  # same hashing work either way, so timing reveals nothing
-                send_already_registered(request, email)
+                sent = send_already_registered(request, email)
                 audit(request, "register_existing", user=existing)
+            if not sent:  # same page for new and taken addresses, so it reveals nothing
+                return message(
+                    request, "We could not send the email",
+                    "Wait a few minutes, then log in. If your email still needs confirming, we will send the link again.",
+                    action=(reverse("login"), "Log in"),
+                )
             return redirect("check_email")
     return render(request, "accounts/form.html", {
         "form": form,
@@ -60,6 +67,7 @@ def check_email(request):
         request, "Check your email",
         "We have sent an email to that address with what to do next.",
         "The confirmation link works for 24 hours.",
+        "Log in and we will send the link again if it does not arrive.",
     )
 
 

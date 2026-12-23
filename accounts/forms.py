@@ -61,8 +61,10 @@ class LoginForm(AuthenticationForm):
         super().confirm_login_allowed(user)
         if user.email_verified_at is None:
             # Only reachable with the right password, so it reveals nothing to a guesser.
-            send_verification(self.request, user)
+            sent = send_verification(self.request, user)
             audit(self.request, "login_unverified", user=user)
             raise ValidationError(
-                "Confirm your email address first. We have just sent you a new link.", code="unverified"
+                "Confirm your email address first. "
+                + ("We have just sent you a new link." if sent else "We could not send a new link just now. Try again in a few minutes."),
+                code="unverified",
             )
