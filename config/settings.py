@@ -193,13 +193,9 @@ STORAGES = {
 # Email (PLAN.md A10). Tests swap in the in-memory backend automatically.
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "no-reply@localhost")
 if PROD:
-    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_HOST = env("EMAIL_HOST")
-    EMAIL_PORT = int(env("EMAIL_PORT"))
-    EMAIL_HOST_USER = env("EMAIL_HOST_USER")
-    EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
-    EMAIL_USE_TLS = True
-    EMAIL_TIMEOUT = 10  # seconds; without it a hung mail server stalls the page until gunicorn kills the worker
+    # Resend over HTTPS: Render's free plan blocks the SMTP ports (25, 465, 587).
+    EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
+    ANYMAIL = {"RESEND_API_KEY": env("RESEND_API_KEY"), "REQUESTS_TIMEOUT": 10}  # a hung API call must not stall the page
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
