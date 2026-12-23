@@ -199,6 +199,7 @@ if PROD:
     EMAIL_HOST_USER = env("EMAIL_HOST_USER")
     EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
     EMAIL_USE_TLS = True
+    EMAIL_TIMEOUT = 10  # seconds; without it a hung mail server stalls the page until gunicorn kills the worker
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 

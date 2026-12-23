@@ -1,3 +1,5 @@
+import logging
+
 from django.core import signing
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
@@ -5,8 +7,20 @@ from django.urls import reverse
 
 from accounts.security import private_hash
 
+logger = logging.getLogger(__name__)
+
 VERIFY_SALT = "accounts.verify-email"
 VERIFY_MAX_AGE = 60 * 60 * 24
+
+
+def send(subject, body, email):
+    """True if the mail server took the message. Logs only the error type: the text can hold the address or link."""
+    try:
+        send_mail(subject, body, None, [email])
+    except OSError as error:  # SMTP errors, refused connections and timeouts
+        logger.error("Email send failed: %s", type(error).__name__)
+        return False
+    return True
 
 
 def send_verification(request, user):
@@ -14,7 +28,7 @@ def send_verification(request, user):
     token = signing.dumps({"user": user.pk, "email": private_hash(user.email)}, salt=VERIFY_SALT)
     link = request.build_absolute_uri(reverse("verify_email", args=[token]))
     body = render_to_string("accounts/email/verify.txt", {"link": link})
-    send_mail("Confirm your email address", body, None, [user.email])
+    return send("Confirm your email address", body, user.email)
 
 
 def send_already_registered(request, email):
@@ -24,4 +38,4 @@ def send_already_registered(request, email):
         "reset": request.build_absolute_uri(reverse("password_reset")),
     }
     body = render_to_string("accounts/email/already_registered.txt", links)
-    send_mail("You already have an account", body, None, [email])
+    return send("You already have an account", body, email)
