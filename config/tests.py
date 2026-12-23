@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase, TestCase
 from django.urls import get_resolver, reverse
 
@@ -205,7 +206,7 @@ class EmailBackendTests(SimpleTestCase):
         "APP_ENV": "prod", "SECRET_KEY": "x" * 50, "ALLOWED_HOSTS": "portal.invalid",
         "DB_NAME": "p", "DB_USER": "p", "DB_PASSWORD": "p", "DB_HOST": "p", "DB_PORT": "5432",
         "DEFAULT_FROM_EMAIL": "no-reply@portal.invalid", "SUMUP_API_KEY": "p", "SUMUP_MERCHANT_CODE": "p",
-        "INVITE_CODE": "p", "DATABASE_URL": "", "DIRECT_DATABASE_URL": "",
+        "INVITE_CODE": "p", "DATABASE_URL": "", "DIRECT_DATABASE_URL": "", "DEBUG": "0",  # a developer's .env may set DEBUG=1
     }
 
     def tearDown(self):
@@ -222,7 +223,7 @@ class EmailBackendTests(SimpleTestCase):
         self.assertFalse(hasattr(module, "EMAIL_HOST"))
 
     def test_prod_refuses_to_start_without_the_key(self):
-        with mock.patch.dict(os.environ, self.PROD_ENV), self.assertRaises(Exception):
+        with mock.patch.dict(os.environ, self.PROD_ENV), self.assertRaisesMessage(ImproperlyConfigured, "RESEND_API_KEY"):
             os.environ.pop("RESEND_API_KEY", None)
             importlib.reload(importlib.import_module("config.settings"))
 

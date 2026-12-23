@@ -1,5 +1,6 @@
 import logging
 
+from anymail.exceptions import AnymailError
 from django.core import signing
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
@@ -17,7 +18,7 @@ def send(subject, body, email):
     """True if the mail server took the message. Logs only the error type: the text can hold the address or link."""
     try:
         send_mail(subject, body, None, [email])
-    except OSError as error:  # SMTP errors, refused connections and timeouts
+    except (OSError, AnymailError) as error:  # refused connections and timeouts; Anymail's own errors (refused recipient, unreadable reply)
         logger.error("Email send failed: %s", type(error).__name__)
         return False
     return True
