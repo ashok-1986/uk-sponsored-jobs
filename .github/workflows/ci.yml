@@ -48,10 +48,7 @@ jobs:
           DB_HOST: placeholder
           DB_PORT: "5432"
           DEFAULT_FROM_EMAIL: placeholder@portal.invalid
-          EMAIL_HOST: placeholder
-          EMAIL_PORT: "587"
-          EMAIL_HOST_USER: placeholder
-          EMAIL_HOST_PASSWORD: placeholder
+          RESEND_API_KEY: placeholder
           SUMUP_API_KEY: placeholder
           SUMUP_MERCHANT_CODE: placeholder
           INVITE_CODE: placeholder

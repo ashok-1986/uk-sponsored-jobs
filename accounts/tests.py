@@ -4,6 +4,7 @@ from pathlib import Path
 from smtplib import SMTPRecipientsRefused
 from unittest import mock
 
+from anymail.exceptions import AnymailAPIError, AnymailRecipientsRefused
 from django.conf import settings
 from django.core import mail, signing
 from django.test import Client, SimpleTestCase, TestCase, override_settings
@@ -235,6 +236,17 @@ class SendFailureTests(TestCase):
         self.assertIsNone(User.objects.get().email_verified_at)
         self.login()
         self.assertIn("/verify/", mail.outbox[-1].body)
+
+    def test_a_resend_error_that_is_not_an_os_error_also_gets_the_plain_message(self):
+        # Anymail raises these for refused recipients and replies it cannot read; they are not OSError.
+        for error in (AnymailRecipientsRefused("student1@example.test refused"), AnymailAPIError("bad reply for student1@example.test")):
+            with self.subTest(error=type(error).__name__):
+                User.objects.all().delete()
+                with mock.patch("accounts.emails.send_mail", side_effect=error), self.assertLogs("accounts.emails", "ERROR") as logs:
+                    response = self.register()
+                self.assertContains(response, "We could not send the email")
+                self.assertIn(type(error).__name__, "\n".join(logs.output))
+                self.assertNotIn("@", "\n".join(logs.output))
 
     def test_new_and_taken_addresses_look_the_same_when_sending_fails(self):
         with self.broken_mail(), self.assertLogs("accounts.emails", "ERROR"):

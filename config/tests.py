@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase, TestCase
 from django.urls import get_resolver, reverse
 
@@ -196,6 +197,35 @@ class DatabaseUrlTests(SimpleTestCase):
     def test_workers_use_the_direct_url(self):
         for command in ("migrate", "ingest_register", "match_companies_house", "load_soc"):
             self.assertEqual(self.database_for(["manage.py", command])["HOST"], "ep-x.example.neon.tech", command)
+
+
+class EmailBackendTests(SimpleTestCase):
+    """Render's free plan blocks SMTP ports, so prod sends through Resend's HTTPS API."""
+
+    PROD_ENV = {
+        "APP_ENV": "prod", "SECRET_KEY": "x" * 50, "ALLOWED_HOSTS": "portal.invalid",
+        "DB_NAME": "p", "DB_USER": "p", "DB_PASSWORD": "p", "DB_HOST": "p", "DB_PORT": "5432",
+        "DEFAULT_FROM_EMAIL": "no-reply@portal.invalid", "SUMUP_API_KEY": "p", "SUMUP_MERCHANT_CODE": "p",
+        "INVITE_CODE": "p", "DATABASE_URL": "", "DIRECT_DATABASE_URL": "", "DEBUG": "0",  # a developer's .env may set DEBUG=1
+    }
+
+    def tearDown(self):
+        importlib.reload(importlib.import_module("config.settings"))  # back to the real environment
+
+    def prod_settings(self, **extra):
+        with mock.patch.dict(os.environ, {**self.PROD_ENV, **extra}):
+            return importlib.reload(importlib.import_module("config.settings"))
+
+    def test_prod_sends_through_resend_with_the_key_from_the_environment(self):
+        module = self.prod_settings(RESEND_API_KEY="re_test_dummy")
+        self.assertEqual(module.EMAIL_BACKEND, "anymail.backends.resend.EmailBackend")
+        self.assertEqual(module.ANYMAIL["RESEND_API_KEY"], "re_test_dummy")
+        self.assertFalse(hasattr(module, "EMAIL_HOST"))
+
+    def test_prod_refuses_to_start_without_the_key(self):
+        with mock.patch.dict(os.environ, self.PROD_ENV), self.assertRaisesMessage(ImproperlyConfigured, "RESEND_API_KEY"):
+            os.environ.pop("RESEND_API_KEY", None)
+            importlib.reload(importlib.import_module("config.settings"))
 
 
 class NoPopoverTests(SimpleTestCase):
