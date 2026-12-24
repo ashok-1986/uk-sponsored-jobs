@@ -8,7 +8,7 @@ dependencies = [
     "django-anymail>=15.3",
     "feedparser>=6.0.14",
     "gunicorn>=27.0.1 ; sys_platform != 'win32'",
-    "openai>=3.65.0",
+    "openai>=3.74.1",
     "psycopg[binary]>=3.3.9",
     "pypdf>=7.2.0",
     "python-docx>=1.2.0",
