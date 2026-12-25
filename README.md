@@ -88,7 +88,7 @@ CI (`.github/workflows/ci.yml`) runs the tests, `makemigrations --check`, `check
 | `accounts/` | Users, profiles, auth views, rate limits, audit log |
 | `sponsors/` | Register ingest, Companies House load and matching |
 | `reference/` | SOC mapping tables and loader, legal copy reader |
-| `billing/` | Orders, entitlements and SumUp checkout (built, not on sale; only the £9.99 tier can be bought) |
+| `billing/` | Orders, entitlements and SumUp checkout (built, not on sale; only the Entry tier can be bought). Tiers are Free / Direction / Conversion (Entry's final name is open); prices are placeholders, capped at £19.99 |
 | `jobs/` | Sponsor search, role discovery, shortlist, part-time links, vacancies, CV Pack code |
 | `free_tools/` | Visa runway planner and register explainer |
 | `render.yaml` | Render Blueprint: one free web service, Neon database, GitHub Actions data jobs |
