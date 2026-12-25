@@ -72,6 +72,35 @@ class GeminiTests(TestCase):
         self.assertIn("2019 - 2021", clean)
         self.assertIn("Skills: Python", clean)
 
+    def test_two_date_ranges_on_separate_lines_are_not_one_phone_number(self):
+        clean = scrub_cv_text("Fake Co, 2019 - 2021\n2022 - 2024\nSkills: Python")
+        self.assertIn("2019 - 2021", clean)
+        self.assertIn("2022 - 2024", clean)
+
+    def test_month_and_year_date_ranges_with_slashes_are_kept(self):
+        self.assertIn("01/2019 - 06/2021", scrub_cv_text("Fake Co, 01/2019 - 06/2021\nSkills: Python"))
+
+    def test_a_phone_number_with_a_slash_is_masked(self):
+        clean = scrub_cv_text("Phone: 07700/900123\nSkills: Python")
+        self.assertNotIn("900123", clean)
+        self.assertIn("Skills: Python", clean)
+
+    def test_an_email_with_a_quoted_local_part_is_masked(self):
+        clean = scrub_cv_text('Contact: "jane.smith"@example.invalid\nSkills: Python')
+        self.assertNotIn("jane.smith", clean)
+        self.assertNotIn("example.invalid", clean)
+        self.assertIn("Skills: Python", clean)
+
+    def test_a_long_run_of_quotes_does_not_stall_the_email_scrub(self):
+        started = time.monotonic()
+        scrub_cv_text('"a' * 20000)
+        self.assertLess(time.monotonic() - started, 1)
+
+    def test_a_reply_with_null_usage_metadata_still_returns_the_skills(self):
+        reply = fake_reply(["python"])
+        reply["usageMetadata"] = None
+        self.assertEqual(extract_skills(FAKE_CV, self.user, client=FakeClient(reply)), ["python"])
+
     def test_a_long_word_does_not_stall_the_email_scrub(self):
         started = time.monotonic()
         scrub_cv_text("a" * 40000)

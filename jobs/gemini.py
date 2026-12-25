@@ -38,8 +38,8 @@ PRIVATE_LINE = re.compile(
     re.I,
 )
 POSTCODE = re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b", re.I)
-EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE = re.compile(r"\+?\d[\d\s().-]{7,}\d")  # 9 digits or more is checked in _mask_phone, so "2019 - 2021" stays
+EMAIL = re.compile(r'(?<![\w.+-])(?:"[^"\s@]+"|[\w.+-]+)@[\w-]+(?:\.[\w-]+)+')  # also "quoted.local"@host
+PHONE = re.compile(r"\+?\d[\d \t().-]{7,}\d|\b\d{4,6}/\d{5,}\b")  # same line only; slash only as in 07700/900123, not 01/2019; 9 digits or more is checked in _mask_phone, so "2019 - 2021" stays
 CAP_LOCK = 5120001  # any fixed number; one Postgres advisory lock per reservation, so the overall cap cannot be raced
 
 
@@ -120,5 +120,5 @@ def extract_skills(text, user, *, client=None):
     except Exception as exc:
         logger.error("Gemini call failed: %s: %s", type(exc).__name__, str(exc)[:200])
         raise GeminiError("Gemini call failed") from exc
-    logger.info("Gemini call ok, tokens=%s", reply.get("usageMetadata", {}).get("totalTokenCount"))
+    logger.info("Gemini call ok, tokens=%s", (reply.get("usageMetadata") or {}).get("totalTokenCount"))
     return sorted({s.strip().lower() for s in skills if s.strip()})[:100]
