@@ -867,8 +867,8 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   border-radius: var(--radius-card);
   background: var(--color-canvas);
 }
-.result-item__main { min-width: 0; }
-.result-item__name { margin: 0 0 var(--space-8); }
+.result-item__main { min-width: 0; overflow-wrap: anywhere; }
+.result-item__name { margin: 0 0 var(--space-8); overflow-wrap: anywhere; } /* register names can be one long word */
 .result-item__meta {
   display: flex;
   flex-wrap: wrap;
@@ -1328,6 +1328,10 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .search-form.search-form--single { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; width: 100%; }
 .search-form--single .search-form__row { flex: 0 1 360px; }
 .search-form--single .search-form__actions { margin-top: 0; }
+
+/* Slashed zeros for code and ledger figures. After the type recipes, because the font shorthand resets it.
+   The shipped Plus Jakarta Sans subset has no zero feature yet, so this shows only with a font that has one. */
+code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numeric: slashed-zero; }
 
 /* The menu sheet is only for widths that show the Menu button. */
 @media (min-width: 992px) {
