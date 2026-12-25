@@ -28,7 +28,7 @@
           {% if degree or skills %}
           <a href="{% url 'jobs:role_discover' %}" class="pill pill--secondary">Clear</a>
           {% endif %}
-          <a href="{% url 'disciplines:index' %}" class="pill pill--secondary">Browse all degrees and skills</a>
+          <a href="{% url 'disciplines:index' %}" class="pill pill--secondary">Browse degrees and skills</a>
         </div>
         <div class="finding" role="status">
           <p class="finding__label t-list-copy"></p>
@@ -109,7 +109,7 @@
         {% for family in role_families %}
         <input type="hidden" name="role_code" value="{{ family.code }}">
         {% endfor %}
-        <button type="submit" class="pill pill--primary">Build shortlist for these {{ role_families|length }} role{{ role_families|pluralize }}</button>
+        <button type="submit" class="pill pill--primary">Build my shortlist</button>
       </form>
     </div>
     {% endif %}

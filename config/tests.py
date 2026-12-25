@@ -1,12 +1,14 @@
 import importlib
 import os
 import re
+import struct
 import sys
 from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
+from django.template.loader import get_template
 from django.test import SimpleTestCase, TestCase
 from django.urls import get_resolver, reverse
 
@@ -160,6 +162,25 @@ class PageBasicsTests(TestCase):
             self.assertEqual(len(re.findall(r"<h1[\s>]", html)), 1, url)
         clashes = {t: u for t, u in titles.items() if len(u) > 1}
         self.assertEqual(clashes, {})
+
+    def test_every_page_has_social_meta_tags_with_absolute_urls(self):
+        url = reverse("jobs:part_time")
+        html = self.client.get(url).content.decode()
+        title = "Part-time roles while you study · UK Sponsorship Portal"
+        self.assertIn(f"<title>{title}</title>", html)
+        self.assertIn(f'<meta property="og:title" content="{title}">', html)
+        self.assertIn(f'<meta property="og:url" content="http://testserver{url}">', html)
+        for name in ("og:image", "twitter:image"):
+            self.assertIn(f'{name}" content="http://testserver/static/images/social-preview.png">', html)
+        for name in ('name="description"', 'property="og:description"', 'property="og:type"', 'name="twitter:card"'):
+            self.assertIn(name, html)
+
+    def test_the_preview_image_is_1200_by_630(self):
+        header = (Path(settings.BASE_DIR) / "static/images/social-preview.png").read_bytes()[:24]
+        self.assertEqual(struct.unpack(">II", header[16:24]), (1200, 630))
+
+    def test_the_500_page_renders_without_a_request(self):
+        self.assertIn("<title>UK Sponsorship Portal</title>", get_template("500.html").render())
 
     def test_buttons_and_labels_are_15_2px(self):
         tokens = (Path(settings.BASE_DIR) / "static/css/tokens.css").read_text(encoding="utf8")
