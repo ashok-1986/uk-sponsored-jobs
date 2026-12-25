@@ -1,22 +1,9 @@
-# Invite gate: choose A or B
+# Invite gate: off (decided, option A)
 
-**Today.** One shared code in the `INVITE_CODE` env var. The register form asks for it. To change it, edit the var on Render and redeploy. Django admin cannot create codes (admin is not installed). Earlier notes said it can. That is wrong.
+Sign-up is open while we test willingness to pay, so more students can join. The per-IP sign-up limit (5 per hour) and email verification stay.
 
-## Option A: drop the gate (recommended)
+**On Render:** after this is deployed, clear `INVITE_CODE` (empty or deleted). Do not clear it before the deploy: the old code refuses to start without it.
 
-Keeps the per-IP sign-up limit and email verification. The founder never needs a backend login.
+To bring the shared code back, set `INVITE_CODE` again. No code change needed.
 
-Setting the env var alone does **not** work. `env("INVITE_CODE", "")` refuses an empty value in prod, so the app would not start. Option A needs:
-
-1. In `config/settings.py`: `INVITE_CODE = os.environ.get("INVITE_CODE", "")`
-2. On Render: clear `INVITE_CODE` (set it to empty, or delete it).
-
-To bring the gate back, set `INVITE_CODE` on Render again.
-
-Check first: the limit is 5 sign-ups per hour per IP. Students on one campus network share an IP, so a group sign-up session will hit it.
-
-## Option B: codes you can create yourself
-
-An `InviteCode` model (code, uses_left, created_at) and a way for staff to generate codes. The register form accepts the env code or a live DB code. This needs a migration. It also needs Django admin to be installed and secured first, so it is more work than the "about 40 lines" first estimated.
-
-**Question for Ashok and Nimish: A or B?** No change to the gate is made until you choose.
+Codes cannot be created in Django admin (admin is not installed). Database codes are not built. They can come later as a growth feature.

@@ -59,7 +59,7 @@ No scheduler is chosen yet. A cron line for any Linux host with the repo checked
 
 ## Configuration
 
-All settings come from environment variables; see `.env.example`. `APP_ENV` is `dev`, `test` or `prod`. In prod every value must be set and `DEBUG` must be off, or the app refuses to start. Set `BEHIND_TLS_PROXY=1` only when TLS ends at a reverse proxy that sets `X-Forwarded-Proto` and `X-Forwarded-For`.
+All settings come from environment variables; see `.env.example`. `APP_ENV` is `dev`, `test` or `prod`. In prod every value must be set (except the optional `INVITE_CODE`) and `DEBUG` must be off, or the app refuses to start. Set `BEHIND_TLS_PROXY=1` only when TLS ends at a reverse proxy that sets `X-Forwarded-Proto` and `X-Forwarded-For`.
 
 ## Email check
 

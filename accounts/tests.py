@@ -316,3 +316,8 @@ class InviteCodeTests(TestCase):
     @override_settings(INVITE_CODE="")
     def test_with_no_code_configured_the_form_does_not_ask(self):
         self.assertNotContains(self.client.get(reverse("register")), 'name="invite_code"')
+
+    @override_settings(INVITE_CODE="")
+    def test_with_no_code_configured_sign_up_works(self):
+        self.assertRedirects(self.register(), reverse("check_email"))
+        self.assertEqual(User.objects.count(), 1)
