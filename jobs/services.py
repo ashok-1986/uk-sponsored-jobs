@@ -144,14 +144,22 @@ class RoleDiscoveryService:
                 occ = SocOccupation.objects.get(code=soc_id)
                 
                 # Get degree reasons
-                degree_reasons = list(SocDegreeMap.objects.filter(
-                    soc_id=soc_id
-                ).values_list("degree_subject", "reason")[:3])
-                
+                # Only rows the student's own words matched: the page says "From your degree".
+                degree_reasons = []
+                if degree and mode != "part_time":
+                    degree_reasons = list(SocDegreeMap.objects.filter(
+                        soc_id=soc_id, degree_subject__icontains=degree
+                    ).values_list("degree_subject", "reason")[:3])
+
                 # Get skill reasons
-                skill_reasons = list(SocSkillMap.objects.filter(
-                    soc_id=soc_id
-                ).values_list("skill", "reason")[:3])
+                typed = Q()
+                for skill in filter(None, (s.strip() for s in skills.split(","))):
+                    typed |= Q(skill__icontains=skill)
+                skill_reasons = []
+                if typed:
+                    skill_reasons = list(SocSkillMap.objects.filter(
+                        typed, soc_id=soc_id
+                    ).values_list("skill", "reason")[:3])
 
                 # Calculate match score (0-100)
                 max_possible = self.DEGREE_WEIGHT * 3 + self.SKILL_WEIGHT * 5  # rough max

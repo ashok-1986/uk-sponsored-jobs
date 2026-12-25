@@ -6,7 +6,8 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_http_methods
+from django.http import HttpResponseBadRequest
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, send_already_registered, send_verification
 from accounts.forms import LoginForm, RegisterForm
@@ -16,8 +17,8 @@ from accounts.security import audit, client_ip, over_limit, private_hash, rate_l
 HOUR, QUARTER_HOUR = 60 * 60, 15 * 60  # rate-limit windows, PLAN.md A6
 
 
-def message(request, heading, *paragraphs, action=None, status=200):
-    context = {"heading": heading, "paragraphs": paragraphs, "action": action}
+def message(request, heading, *paragraphs, action=None, status=200, switch_to=None):
+    context = {"heading": heading, "paragraphs": paragraphs, "action": action, "switch_to": switch_to}
     return render(request, "accounts/message.html", context, status=status)
 
 
@@ -31,19 +32,26 @@ def register(request):
         if form.is_valid():
             email, password, mode = (form.cleaned_data[key] for key in ("email", "password", "mode"))
             existing = User.objects.filter(email=email).first()
+            sent = True
             if existing is None:
                 try:
                     with transaction.atomic():
                         user = User.objects.create_user(email, password)
                         Profile.objects.create(user=user, mode=mode)
-                    send_verification(request, user)
+                    sent = send_verification(request, user)
                     audit(request, "register", user=user)
                 except IntegrityError:  # same email registered a moment ago
                     existing = User.objects.get(email=email)
             if existing is not None:
                 make_password(password)  # same hashing work either way, so timing reveals nothing
-                send_already_registered(request, email)
+                sent = send_already_registered(request, email)
                 audit(request, "register_existing", user=existing)
+            if not sent:  # same page for new and taken addresses, so it reveals nothing
+                return message(
+                    request, "We could not send the email",
+                    "Wait a few minutes, then log in. If your email still needs confirming, we will send the link again.",
+                    action=(reverse("login"), "Log in"),
+                )
             return redirect("check_email")
     return render(request, "accounts/form.html", {
         "form": form,
@@ -60,6 +68,7 @@ def check_email(request):
         request, "Check your email",
         "We have sent an email to that address with what to do next.",
         "The confirmation link works for 24 hours.",
+        "Log in and we will send the link again if it does not arrive.",
     )
 
 
@@ -97,7 +106,18 @@ def account(request):
         "You chose: a full-time job with visa sponsorship.",
         "Start with the roles your degree and skills point to, then see which employers hold a sponsor licence.",
         action=(reverse("jobs:role_discover"), "Find your roles"),
+        switch_to=Profile.Mode.PART_TIME,
     )
+
+
+@login_required
+@require_POST
+def switch_door(request):
+    mode = request.POST.get("mode")
+    if mode not in Profile.Mode.values:
+        return HttpResponseBadRequest()
+    Profile.objects.filter(user=request.user).update(mode=mode)
+    return redirect("account")
 
 
 class LoginView(auth_views.LoginView):

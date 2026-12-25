@@ -31,7 +31,7 @@ if PROD and DEBUG:
     raise ImproperlyConfigured("DEBUG must be off in prod")
 
 SECRET_KEY = env("SECRET_KEY", "insecure-dev-key-never-use-in-prod")
-INVITE_CODE = env("INVITE_CODE", "")  # empty (dev and test only) leaves sign-up open
+INVITE_CODE = os.environ.get("INVITE_CODE", "").strip()  # optional in every environment: empty leaves sign-up open
 ALLOWED_HOSTS = env("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 # Render sets this to the service's own *.onrender.com host, handy for a smoke test before DNS.
 if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
@@ -77,6 +77,7 @@ TEMPLATES = [
         "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
+            "builtins": ["config.templatetags"],
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
@@ -193,12 +194,9 @@ STORAGES = {
 # Email (PLAN.md A10). Tests swap in the in-memory backend automatically.
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "no-reply@localhost")
 if PROD:
-    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_HOST = env("EMAIL_HOST")
-    EMAIL_PORT = int(env("EMAIL_PORT"))
-    EMAIL_HOST_USER = env("EMAIL_HOST_USER")
-    EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
-    EMAIL_USE_TLS = True
+    # Resend over HTTPS: Render's free plan blocks the SMTP ports (25, 465, 587).
+    EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
+    ANYMAIL = {"RESEND_API_KEY": env("RESEND_API_KEY"), "REQUESTS_TIMEOUT": 10}  # a hung API call must not stall the page
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 

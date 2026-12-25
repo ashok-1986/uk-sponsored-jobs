@@ -1,11 +1,14 @@
 import importlib
 import os
 import re
+import struct
 import sys
 from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
+from django.template.loader import get_template
 from django.test import SimpleTestCase, TestCase
 from django.urls import get_resolver, reverse
 
@@ -160,6 +163,25 @@ class PageBasicsTests(TestCase):
         clashes = {t: u for t, u in titles.items() if len(u) > 1}
         self.assertEqual(clashes, {})
 
+    def test_every_page_has_social_meta_tags_with_absolute_urls(self):
+        url = reverse("jobs:part_time")
+        html = self.client.get(url).content.decode()
+        title = "Part-time roles while you study · UK Sponsorship Portal"
+        self.assertIn(f"<title>{title}</title>", html)
+        self.assertIn(f'<meta property="og:title" content="{title}">', html)
+        self.assertIn(f'<meta property="og:url" content="http://testserver{url}">', html)
+        for name in ("og:image", "twitter:image"):
+            self.assertIn(f'{name}" content="http://testserver/static/images/social-preview.png">', html)
+        for name in ('name="description"', 'property="og:description"', 'property="og:type"', 'name="twitter:card"'):
+            self.assertIn(name, html)
+
+    def test_the_preview_image_is_1200_by_630(self):
+        header = (Path(settings.BASE_DIR) / "static/images/social-preview.png").read_bytes()[:24]
+        self.assertEqual(struct.unpack(">II", header[16:24]), (1200, 630))
+
+    def test_the_500_page_renders_without_a_request(self):
+        self.assertIn("<title>UK Sponsorship Portal</title>", get_template("500.html").render())
+
     def test_buttons_and_labels_are_15_2px(self):
         tokens = (Path(settings.BASE_DIR) / "static/css/tokens.css").read_text(encoding="utf8")
         for name in ("action", "eyebrow", "utility", "proof-date"):
@@ -196,6 +218,50 @@ class DatabaseUrlTests(SimpleTestCase):
     def test_workers_use_the_direct_url(self):
         for command in ("migrate", "ingest_register", "match_companies_house", "load_soc"):
             self.assertEqual(self.database_for(["manage.py", command])["HOST"], "ep-x.example.neon.tech", command)
+
+
+class EmailBackendTests(SimpleTestCase):
+    """Render's free plan blocks SMTP ports, so prod sends through Resend's HTTPS API."""
+
+    PROD_ENV = {
+        "APP_ENV": "prod", "SECRET_KEY": "x" * 50, "ALLOWED_HOSTS": "portal.invalid",
+        "DB_NAME": "p", "DB_USER": "p", "DB_PASSWORD": "p", "DB_HOST": "p", "DB_PORT": "5432",
+        "DEFAULT_FROM_EMAIL": "no-reply@portal.invalid", "SUMUP_API_KEY": "p", "SUMUP_MERCHANT_CODE": "p",
+        "INVITE_CODE": "p", "DATABASE_URL": "", "DIRECT_DATABASE_URL": "", "DEBUG": "0",  # a developer's .env may set DEBUG=1
+    }
+
+    def tearDown(self):
+        importlib.reload(importlib.import_module("config.settings"))  # back to the real environment
+
+    def prod_settings(self, **extra):
+        with mock.patch.dict(os.environ, {**self.PROD_ENV, **extra}):
+            return importlib.reload(importlib.import_module("config.settings"))
+
+    def test_prod_sends_through_resend_with_the_key_from_the_environment(self):
+        module = self.prod_settings(RESEND_API_KEY="re_test_dummy")
+        self.assertEqual(module.EMAIL_BACKEND, "anymail.backends.resend.EmailBackend")
+        self.assertEqual(module.ANYMAIL["RESEND_API_KEY"], "re_test_dummy")
+        self.assertFalse(hasattr(module, "EMAIL_HOST"))
+
+    def test_prod_refuses_to_start_without_the_key(self):
+        with mock.patch.dict(os.environ, self.PROD_ENV), self.assertRaisesMessage(ImproperlyConfigured, "RESEND_API_KEY"):
+            os.environ.pop("RESEND_API_KEY", None)
+            importlib.reload(importlib.import_module("config.settings"))
+
+    def test_prod_starts_with_the_invite_gate_off(self):
+        env = {**self.PROD_ENV, "RESEND_API_KEY": "re_test_dummy"}
+        for value in ("", "  ", None):
+            with self.subTest(value=value), mock.patch.dict(os.environ, env):
+                if value is None:
+                    os.environ.pop("INVITE_CODE")
+                else:
+                    os.environ["INVITE_CODE"] = value
+                self.assertEqual(importlib.reload(importlib.import_module("config.settings")).INVITE_CODE, "")
+
+    def test_prod_refuses_an_empty_key_or_sender(self):
+        for name in ("RESEND_API_KEY", "DEFAULT_FROM_EMAIL"):
+            with self.subTest(name=name), self.assertRaisesMessage(ImproperlyConfigured, name):
+                self.prod_settings(**{"RESEND_API_KEY": "re_test_dummy", name: ""})
 
 
 class NoPopoverTests(SimpleTestCase):

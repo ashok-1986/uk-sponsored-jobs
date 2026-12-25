@@ -23,17 +23,11 @@ services:
         sync: false
       - key: DEFAULT_FROM_EMAIL
         sync: false
-      - key: EMAIL_HOST
-        sync: false
-      - key: EMAIL_PORT
-        value: "587"
-      - key: EMAIL_HOST_USER
-        sync: false
-      - key: EMAIL_HOST_PASSWORD
+      - key: RESEND_API_KEY   # sending access only; set in the Render dashboard
         sync: false
       - key: SUMUP_API_KEY
         sync: false
       - key: SUMUP_MERCHANT_CODE
         sync: false
-      - key: INVITE_CODE            # students type this to sign up
+      - key: INVITE_CODE            # leave empty for open sign-up
         sync: false

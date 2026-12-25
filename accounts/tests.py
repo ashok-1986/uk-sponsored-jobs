@@ -1,8 +1,10 @@
 import json
 import re
 from pathlib import Path
+from smtplib import SMTPRecipientsRefused
 from unittest import mock
 
+from anymail.exceptions import AnymailAPIError, AnymailRecipientsRefused
 from django.conf import settings
 from django.core import mail, signing
 from django.test import Client, SimpleTestCase, TestCase, override_settings
@@ -188,6 +190,40 @@ class AccessTests(TestCase):
         self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
         self.assertRedirects(self.client.get(reverse("account")), reverse("jobs:part_time"))
 
+    def test_both_doors_link_to_cv_help(self):
+        for mode, page in ((Profile.Mode.FULL_TIME, "account"), (Profile.Mode.PART_TIME, "jobs:part_time")):
+            with self.subTest(mode=mode):
+                self.client.force_login(make_user(f"{mode}@example.test", mode=mode))
+                self.assertContains(self.client.get(reverse(page)), f'href="{reverse("jobs:cv_pack")}"')
+                self.assertEqual(self.client.get(reverse("jobs:cv_pack")).status_code, 200)
+
+    def test_part_time_user_on_the_cv_page_is_not_sent_to_the_shortlist(self):
+        self.client.force_login(make_user(mode=Profile.Mode.PART_TIME))
+        response = self.client.get(reverse("jobs:cv_pack"))
+        self.assertContains(response, f'href="{reverse("jobs:part_time")}">Back to part-time roles</a>')
+        self.assertNotContains(response, "Your shortlist")
+
+    def test_door_switch_changes_the_profile_from_either_door(self):
+        user = make_user()
+        self.client.force_login(user)
+        for page, mode in (("account", Profile.Mode.PART_TIME), ("jobs:part_time", Profile.Mode.FULL_TIME)):
+            with self.subTest(to=mode):
+                self.assertContains(self.client.get(reverse(page)), f'name="mode" value="{mode}"')
+                response = self.client.post(reverse("switch_door"), {"mode": mode})
+                self.assertRedirects(response, reverse("account"), fetch_redirect_response=False)
+                user.profile.refresh_from_db()
+                self.assertEqual(user.profile.mode, mode)
+
+    def test_door_switch_refuses_unknown_modes_gets_and_visitors(self):
+        response = self.client.post(reverse("switch_door"), {"mode": "part_time"})
+        self.assertRedirects(response, f"{reverse('login')}?next={reverse('switch_door')}")
+        user = make_user()
+        self.client.force_login(user)
+        self.assertEqual(self.client.post(reverse("switch_door"), {"mode": "admin"}).status_code, 400)
+        self.assertEqual(self.client.get(reverse("switch_door")).status_code, 405)
+        user.profile.refresh_from_db()
+        self.assertEqual(user.profile.mode, Profile.Mode.FULL_TIME)
+
 
 class AuditTests(TestCase):
     def test_audit_rows_hold_no_email_or_password(self):
@@ -203,8 +239,80 @@ class AuditTests(TestCase):
             self.assertNotIn(PASSWORD, text)
 
 
+class SendFailureTests(TestCase):
+    def setUp(self):
+        patcher = mock.patch("accounts.security.time.time", return_value=FIXED_TIME)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def broken_mail(self):
+        # The real SMTP error carries the recipient address, so logging its text would leak it.
+        error = SMTPRecipientsRefused({"student1@example.test": (550, b"/verify/secret-token/")})
+        return mock.patch("accounts.emails.send_mail", side_effect=error)
+
+    def register(self):
+        return self.client.post(
+            reverse("register"), {"mode": "full_time", "email": "student1@example.test", "password": PASSWORD}
+        )
+
+    def login(self):
+        return self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
+
+    def test_register_keeps_the_account_and_logging_in_sends_the_link_again(self):
+        with self.broken_mail(), self.assertLogs("accounts.emails", "ERROR") as logs:
+            response = self.register()
+        self.assertContains(response, "We could not send the email")
+        self.assertContains(response, f'href="{reverse("login")}"')
+        output = "\n".join(logs.output)
+        self.assertIn("SMTPRecipientsRefused", output)
+        for secret in ("@", "/verify/", "Traceback"):
+            self.assertNotIn(secret, output)
+        self.assertIsNone(User.objects.get().email_verified_at)
+        self.login()
+        self.assertIn("/verify/", mail.outbox[-1].body)
+
+    def test_a_resend_error_that_is_not_an_os_error_also_gets_the_plain_message(self):
+        # Anymail raises these for refused recipients and replies it cannot read; they are not OSError.
+        for error in (AnymailRecipientsRefused("student1@example.test refused"), AnymailAPIError("bad reply for student1@example.test")):
+            with self.subTest(error=type(error).__name__):
+                User.objects.all().delete()
+                with mock.patch("accounts.emails.send_mail", side_effect=error), self.assertLogs("accounts.emails", "ERROR") as logs:
+                    response = self.register()
+                self.assertContains(response, "We could not send the email")
+                self.assertIn(type(error).__name__, "\n".join(logs.output))
+                self.assertNotIn("@", "\n".join(logs.output))
+
+    def test_after_a_resend_error_logging_in_sends_the_link(self):
+        error = AnymailAPIError("rejected")
+        with mock.patch("accounts.emails.send_mail", side_effect=error), self.assertLogs("accounts.emails", "ERROR"):
+            self.register()
+        self.login()
+        self.assertIn("/verify/", mail.outbox[-1].body)
+
+    def test_new_and_taken_addresses_look_the_same_when_sending_fails(self):
+        with self.broken_mail(), self.assertLogs("accounts.emails", "ERROR"):
+            new = self.register()
+            taken = self.register()
+        self.assertEqual(new.status_code, taken.status_code)
+        self.assertEqual(new.content, taken.content)
+
+    def test_unverified_login_does_not_claim_a_link_was_sent(self):
+        make_user(verified=False)
+        with self.broken_mail(), self.assertLogs("accounts.emails", "ERROR"):
+            response = self.login()
+        self.assertContains(response, "could not send")
+        self.assertNotContains(response, "just sent you")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_check_email_page_says_how_to_ask_again(self):
+        self.assertContains(self.client.get(reverse("check_email")), "Log in and we will send the link again")
+
+
 class CopyTests(SimpleTestCase):
-    BANNED = ("will sponsor", "guarantee", "psychometric", "complete list")
+    BANNED = (
+        "will sponsor", "guarantee", "psychometric", "complete list",
+        "get hired", "land your", "secure a job", "dream job",  # job promises
+    )
     REQUIRED_DISCLAIMER = "no job or visa is guaranteed."  # the one sentence every verdict screen must carry
 
     def test_user_facing_copy_never_promises_sponsorship(self):
@@ -212,6 +320,7 @@ class CopyTests(SimpleTestCase):
         files = [
             *base.glob("templates/**/*.*"),
             *base.glob("content/**/*.*"),
+            base / "README.md",
             *(path for name in ("views", "forms", "emails", "models") for path in base.glob(f"*/{name}.py")),
         ]
         self.assertTrue(files)
@@ -245,3 +354,8 @@ class InviteCodeTests(TestCase):
     @override_settings(INVITE_CODE="")
     def test_with_no_code_configured_the_form_does_not_ask(self):
         self.assertNotContains(self.client.get(reverse("register")), 'name="invite_code"')
+
+    @override_settings(INVITE_CODE="")
+    def test_with_no_code_configured_sign_up_works(self):
+        self.assertRedirects(self.register(), reverse("check_email"))
+        self.assertEqual(User.objects.count(), 1)

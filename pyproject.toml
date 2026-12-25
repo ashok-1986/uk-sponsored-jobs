@@ -5,6 +5,7 @@ requires-python = ">=3.13"
 dependencies = [
     "argon2-cffi>=25.1.0",
     "django>=6.1.4",
+    "django-anymail>=15.3",
     "feedparser>=6.0.14",
     "gunicorn>=27.0.1 ; sys_platform != 'win32'",
     "psycopg[binary]>=3.3.9",

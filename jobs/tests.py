@@ -2,7 +2,9 @@
 import io
 import zipfile
 from datetime import timedelta
+from unittest import mock
 
+from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
@@ -10,16 +12,17 @@ from django.utils import timezone
 from django.utils.html import escape
 from docx import Document
 
+from accounts.models import Profile
 from accounts.tests import make_user
 from billing.models import Entitlement, Tier
 from config.test_landing import BANNED_PHRASES
 from jobs.cv_services import CVParser
 from jobs.models import Vacancy
 from jobs.part_time import ROLES, clean_town, nhs_url
-from jobs.services import EntitlementService
+from jobs.services import EntitlementService, RoleDiscoveryService
 from jobs.vacancy_services import RSSSource, VacancyIngestionService
 from reference.legal import legal_copy
-from reference.models import SocOccupation, SocSicMap
+from reference.models import SocDegreeMap, SocOccupation, SocSicMap, SocSkillMap
 from sponsors.models import CompaniesHouseMatch, Sponsor, SponsorIngest
 
 
@@ -105,6 +108,16 @@ class PartTimePageTests(TestCase):
             with self.subTest(phrase=phrase):
                 self.assertNotIn(phrase, lowered)
 
+    def test_shows_no_ranking_or_score(self):
+        self.client.force_login(make_user(mode=Profile.Mode.PART_TIME))
+        lowered = self.get().content.decode().lower()
+        for word in ("match score", "ranked", "best match", "top match"):
+            with self.subTest(word=word):
+                self.assertNotIn(word, lowered.replace("we do not run", ""))
+
+    def test_visitors_get_no_account_controls(self):
+        self.assertNotContains(self.get(), reverse("switch_door"))
+
     def test_masthead_links_to_the_page_and_marks_it_current(self):
         self.assertContains(self.get(), f'href="{reverse("jobs:part_time")}" aria-current="page">Part-time</a>')
 
@@ -145,6 +158,13 @@ class CvUploadTests(TestCase):
 
     def test_a_readable_cv_gets_a_result(self):
         self.assertTemplateUsed(self.upload(tiny_pdf("Python and SQL"), "cv.pdf"), "jobs/cv_pack_result.html")
+
+    def test_without_a_provider_key_the_cv_stays_on_the_keyword_logic(self):
+        self.assertFalse(getattr(settings, "GEMINI_API_KEY", None))
+        with mock.patch("socket.socket.connect") as connect:
+            response = self.upload(b"Python and SQL", "cv.txt")
+        self.assertEqual(sorted(response.context["matched_skills"]), ["python", "sql"])
+        connect.assert_not_called()
 
     def test_oversized_file_is_refused(self):
         response = self.upload(b"a" * (5 * 1024 * 1024 + 1), "cv.txt")
@@ -196,6 +216,25 @@ class TierForTests(TestCase):
         self.assertTrue(EntitlementService.can_access(EntitlementService.tier_for(user), "cv_pack"))
         Entitlement.objects.create(user=user, tier=Tier.ACCESS_90_DAY)
         self.assertEqual(EntitlementService.get_features(EntitlementService.tier_for(user))["rescans_days"], 90)
+
+
+class RoleReasonTests(TestCase):
+    def setUp(self):
+        role = SocOccupation.objects.create(code="2431", title="Business analysts")
+        for subject in ("Accounting", "Biology", "Chemistry", "Economics"):
+            SocDegreeMap.objects.create(soc=role, degree_subject=subject, reason=f"{subject} reason")
+        for skill in ("Excel", "Jira", "SQL", "Tableau"):
+            SocSkillMap.objects.create(soc=role, skill=skill, reason=f"{skill} reason")
+
+    def test_reasons_name_only_what_the_student_typed(self):
+        family = RoleDiscoveryService().discover(degree="economics", skills="sql, tableau")[0]
+        self.assertEqual(family.degree_reasons, [("Economics", "Economics reason")])
+        self.assertEqual(sorted(family.skill_reasons), [("SQL", "SQL reason"), ("Tableau", "Tableau reason")])
+
+    def test_a_blank_input_gives_no_reason_from_it(self):
+        family = RoleDiscoveryService().discover(skills="excel")[0]
+        self.assertEqual(family.degree_reasons, [])
+        self.assertEqual(family.skill_reasons, [("Excel", "Excel reason")])
 
 
 class CvPackGateTests(TestCase):

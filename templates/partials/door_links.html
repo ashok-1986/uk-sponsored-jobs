@@ -1,0 +1,11 @@
+{# CV help for both doors, and the way back for a student who picked the wrong one. #}
+<div class="form-actions">
+  <a class="pill pill--secondary" href="{% url 'jobs:cv_pack' %}">CV help</a>
+  {% if switch_to %}
+  <form method="post" action="{% url 'switch_door' %}">
+    {% csrf_token %}
+    <input type="hidden" name="mode" value="{{ switch_to }}">
+    <button type="submit" class="pill pill--secondary">{% if switch_to == "part_time" %}Switch to part-time{% else %}Switch to full-time{% endif %}</button>
+  </form>
+  {% endif %}
+</div>
