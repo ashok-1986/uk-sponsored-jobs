@@ -248,6 +248,13 @@ class SendFailureTests(TestCase):
                 self.assertIn(type(error).__name__, "\n".join(logs.output))
                 self.assertNotIn("@", "\n".join(logs.output))
 
+    def test_after_a_resend_error_logging_in_sends_the_link(self):
+        error = AnymailAPIError("rejected")
+        with mock.patch("accounts.emails.send_mail", side_effect=error), self.assertLogs("accounts.emails", "ERROR"):
+            self.register()
+        self.login()
+        self.assertIn("/verify/", mail.outbox[-1].body)
+
     def test_new_and_taken_addresses_look_the_same_when_sending_fails(self):
         with self.broken_mail(), self.assertLogs("accounts.emails", "ERROR"):
             new = self.register()

@@ -227,6 +227,11 @@ class EmailBackendTests(SimpleTestCase):
             os.environ.pop("RESEND_API_KEY", None)
             importlib.reload(importlib.import_module("config.settings"))
 
+    def test_prod_refuses_an_empty_key_or_sender(self):
+        for name in ("RESEND_API_KEY", "DEFAULT_FROM_EMAIL"):
+            with self.subTest(name=name), self.assertRaisesMessage(ImproperlyConfigured, name):
+                self.prod_settings(**{"RESEND_API_KEY": "re_test_dummy", name: ""})
+
 
 class NoPopoverTests(SimpleTestCase):
     def test_the_menu_sheet_is_hidden_where_popovers_do_not_exist(self):

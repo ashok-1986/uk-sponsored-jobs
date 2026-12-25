@@ -61,6 +61,13 @@ No scheduler is chosen yet. A cron line for any Linux host with the repo checked
 
 All settings come from environment variables; see `.env.example`. `APP_ENV` is `dev`, `test` or `prod`. In prod every value must be set and `DEBUG` must be off, or the app refuses to start. Set `BEHIND_TLS_PROXY=1` only when TLS ends at a reverse proxy that sets `X-Forwarded-Proto` and `X-Forwarded-For`.
 
+## Email check
+
+1. In Render, set `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL`.
+2. In Resend, verify the domain that `DEFAULT_FROM_EMAIL` is on.
+3. Sign up on the live site with a real address you own.
+4. Confirm the link arrives and opens.
+
 ## Security, in brief
 
 - Passwords: Argon2id only, at least 12 characters, common-password check.
