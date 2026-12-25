@@ -17,6 +17,7 @@ from docx import Document
 from pypdf import PdfReader
 from django.conf import settings
 
+# Decided: paid Gemini API for real CVs. Free tiers must never receive real CVs. Provider swap is a separate task.
 # Optional OpenAI integration
 try:
     from openai import OpenAI
