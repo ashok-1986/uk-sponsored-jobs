@@ -26,6 +26,8 @@
 - **Full-time** — graduate roles requiring Skilled Worker sponsorship  
 - **Part-time** — hourly/casual work during study (no sponsor licence needed)  
 
+> Tiers are Free / Direction / Conversion. All prices are placeholders owned by the founders. Hard cap £19.99. The one place to change a price is `EntitlementService.TIER_PRICES` in `jobs/services.py`.
+
 **Pricing (one-off, no subscription).** *Status on 11 Dec 2026: only Single Scan (£9.99) can be bought, in code. Scan + CV Pack and 90-Day Access are switched off in `billing/views.py`, and no page has a buy button yet. The £16.99 tier students said yes to is the blocked one.*  
 | Tier | Price | Includes |
 |------|-------|----------|
@@ -323,6 +325,8 @@ Landing → Role discovery → Shortlist (match count + 3 named employers with c
 | Conversion | £19.99 | Everything + re-scans for 90 days. Not on sale until built |
 
 Nothing is priced above £19.99. Old tiers (Single Scan, Scan + CV Pack, 90-Day Access) are not sold any more; their history stays readable.
+
+> Tiers are Free / Direction / Conversion. All prices are placeholders owned by the founders. Hard cap £19.99. The one place to change a price is `EntitlementService.TIER_PRICES` in `jobs/services.py`.
 
 ### 8.2 Entitlement Model
 | Tier | `entitlements.tier` | `features` JSON |
