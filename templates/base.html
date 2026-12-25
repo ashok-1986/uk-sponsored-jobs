@@ -3,7 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}UK Sponsorship Portal{% endblock %}</title>
+  {% capture page_title %}{% block title %}UK Sponsorship Portal{% endblock %}{% endcapture %}
+  {% capture page_description %}{% block description %}For international students in the UK: find realistic roles, check licensed sponsors and search part-time work.{% endblock %}{% endcapture %}
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ page_description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ page_description }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% if request %}{# the 500 page renders without a request, so it has no absolute URLs #}
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/social-preview.png' %}">
+  <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/social-preview.png' %}">
+  {% endif %}
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
   {% block head_extra %}{% endblock %}
