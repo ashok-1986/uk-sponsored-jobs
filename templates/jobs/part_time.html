@@ -21,6 +21,13 @@
           {% endif %}
         </div>
       </form>
+      {% if user.is_authenticated %}
+      {% if user.profile.mode == "part_time" %}
+      {% include "partials/door_links.html" with switch_to="full_time" %}
+      {% else %}
+      {% include "partials/door_links.html" %}
+      {% endif %}
+      {% endif %}
     </div>
   </div>
 </section>

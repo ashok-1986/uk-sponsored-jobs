@@ -6,6 +6,7 @@
     <h1 class="t-heading">{{ heading }}</h1>
     {% for paragraph in paragraphs %}<p class="t-body">{{ paragraph }}</p>{% endfor %}
     {% if action %}<a class="pill pill--primary" href="{{ action.0 }}">{{ action.1 }}</a>{% endif %}
+    {% if switch_to %}{% include "partials/door_links.html" %}{% endif %}
   </section>
 </div>
 {% endblock %}
