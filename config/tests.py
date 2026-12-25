@@ -227,6 +227,21 @@ class EmailBackendTests(SimpleTestCase):
             os.environ.pop("RESEND_API_KEY", None)
             importlib.reload(importlib.import_module("config.settings"))
 
+    def test_prod_starts_with_the_invite_gate_off(self):
+        env = {**self.PROD_ENV, "RESEND_API_KEY": "re_test_dummy"}
+        for value in ("", "  ", None):
+            with self.subTest(value=value), mock.patch.dict(os.environ, env):
+                if value is None:
+                    os.environ.pop("INVITE_CODE")
+                else:
+                    os.environ["INVITE_CODE"] = value
+                self.assertEqual(importlib.reload(importlib.import_module("config.settings")).INVITE_CODE, "")
+
+    def test_prod_refuses_an_empty_key_or_sender(self):
+        for name in ("RESEND_API_KEY", "DEFAULT_FROM_EMAIL"):
+            with self.subTest(name=name), self.assertRaisesMessage(ImproperlyConfigured, name):
+                self.prod_settings(**{"RESEND_API_KEY": "re_test_dummy", name: ""})
+
 
 class NoPopoverTests(SimpleTestCase):
     def test_the_menu_sheet_is_hidden_where_popovers_do_not_exist(self):

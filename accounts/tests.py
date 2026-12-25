@@ -282,6 +282,13 @@ class SendFailureTests(TestCase):
                 self.assertIn(type(error).__name__, "\n".join(logs.output))
                 self.assertNotIn("@", "\n".join(logs.output))
 
+    def test_after_a_resend_error_logging_in_sends_the_link(self):
+        error = AnymailAPIError("rejected")
+        with mock.patch("accounts.emails.send_mail", side_effect=error), self.assertLogs("accounts.emails", "ERROR"):
+            self.register()
+        self.login()
+        self.assertIn("/verify/", mail.outbox[-1].body)
+
     def test_new_and_taken_addresses_look_the_same_when_sending_fails(self):
         with self.broken_mail(), self.assertLogs("accounts.emails", "ERROR"):
             new = self.register()
@@ -347,3 +354,8 @@ class InviteCodeTests(TestCase):
     @override_settings(INVITE_CODE="")
     def test_with_no_code_configured_the_form_does_not_ask(self):
         self.assertNotContains(self.client.get(reverse("register")), 'name="invite_code"')
+
+    @override_settings(INVITE_CODE="")
+    def test_with_no_code_configured_sign_up_works(self):
+        self.assertRedirects(self.register(), reverse("check_email"))
+        self.assertEqual(User.objects.count(), 1)
