@@ -14,12 +14,12 @@
   height: 100%;
 }
 
-/* Full-bleed hero variant. dvh follows the mobile browser chrome; vh is the fallback. */
+/* Full-bleed hero variant. svh is the screen with the mobile browser chrome showing; vh is the fallback. */
 .tech-text-hero {
   position: relative;
   width: 100%;
   height: 60vh;
-  height: 60dvh;
+  height: 60svh;
   min-height: 360px;
   max-height: 520px;
   overflow: clip;
@@ -41,11 +41,11 @@
 @media (prefers-reduced-motion: reduce) {
   .tech-text-hero {
     height: 40vh;
-    height: 40dvh;
+    height: 40svh;
     min-height: 280px;
     max-height: 400px;
   }
 }
 
 /* Leading the page: short enough that the headline is still on the first screen. */
-.tech-text-hero.tech-text-hero--lead { height: 32dvh; min-height: 220px; max-height: 340px; }
+.tech-text-hero.tech-text-hero--lead { height: 32vh; height: 32svh; min-height: 220px; max-height: 340px; }

@@ -21,6 +21,13 @@
           {% endif %}
         </div>
       </form>
+      {% if user.is_authenticated %}
+      {% if user.profile.mode == "part_time" %}
+      {% include "partials/door_links.html" with switch_to="full_time" %}
+      {% else %}
+      {% include "partials/door_links.html" %}
+      {% endif %}
+      {% endif %}
     </div>
   </div>
 </section>
@@ -44,7 +51,7 @@
           <h3 class="result-item__name">{{ s.role }}</h3>
         </div>
         <div class="form-actions">
-          <a class="pill pill--primary" href="{{ s.nhs }}" target="_blank" rel="noopener noreferrer" aria-label="Part-time {{ s.role }} jobs on NHS Jobs, opens in a new tab">NHS Jobs</a>
+          <a class="pill pill--secondary" href="{{ s.nhs }}" target="_blank" rel="noopener noreferrer" aria-label="Part-time {{ s.role }} jobs on NHS Jobs, opens in a new tab">NHS Jobs</a>
         </div>
       </li>
       {% endfor %}

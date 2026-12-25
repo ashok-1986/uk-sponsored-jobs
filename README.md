@@ -59,7 +59,14 @@ No scheduler is chosen yet. A cron line for any Linux host with the repo checked
 
 ## Configuration
 
-All settings come from environment variables; see `.env.example`. `APP_ENV` is `dev`, `test` or `prod`. In prod every value must be set and `DEBUG` must be off, or the app refuses to start. Set `BEHIND_TLS_PROXY=1` only when TLS ends at a reverse proxy that sets `X-Forwarded-Proto` and `X-Forwarded-For`.
+All settings come from environment variables; see `.env.example`. `APP_ENV` is `dev`, `test` or `prod`. In prod every value must be set (except the optional `INVITE_CODE`) and `DEBUG` must be off, or the app refuses to start. Set `BEHIND_TLS_PROXY=1` only when TLS ends at a reverse proxy that sets `X-Forwarded-Proto` and `X-Forwarded-For`.
+
+## Email check
+
+1. In Render, set `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL`.
+2. In Resend, verify the domain that `DEFAULT_FROM_EMAIL` is on.
+3. Sign up on the live site with a real address you own.
+4. Confirm the link arrives and opens.
 
 ## Security, in brief
 
@@ -81,7 +88,7 @@ CI (`.github/workflows/ci.yml`) runs the tests, `makemigrations --check`, `check
 | `accounts/` | Users, profiles, auth views, rate limits, audit log |
 | `sponsors/` | Register ingest, Companies House load and matching |
 | `reference/` | SOC mapping tables and loader, legal copy reader |
-| `billing/` | Orders, entitlements and SumUp checkout (built, not on sale; only the £9.99 tier can be bought) |
+| `billing/` | Orders, entitlements and SumUp checkout (built, not on sale; only the Entry tier can be bought). Tiers are Free / Direction / Conversion (Entry's final name is open); prices are placeholders, capped at £19.99 |
 | `jobs/` | Sponsor search, role discovery, shortlist, part-time links, vacancies, CV Pack code |
 | `free_tools/` | Visa runway planner and register explainer |
 | `render.yaml` | Render Blueprint: one free web service, Neon database, GitHub Actions data jobs |
