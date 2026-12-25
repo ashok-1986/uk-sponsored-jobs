@@ -268,7 +268,10 @@ class SendFailureTests(TestCase):
 
 
 class CopyTests(SimpleTestCase):
-    BANNED = ("will sponsor", "guarantee", "psychometric", "complete list")
+    BANNED = (
+        "will sponsor", "guarantee", "psychometric", "complete list",
+        "get hired", "land your", "secure a job", "dream job",  # job promises
+    )
     REQUIRED_DISCLAIMER = "no job or visa is guaranteed."  # the one sentence every verdict screen must carry
 
     def test_user_facing_copy_never_promises_sponsorship(self):
@@ -276,6 +279,7 @@ class CopyTests(SimpleTestCase):
         files = [
             *base.glob("templates/**/*.*"),
             *base.glob("content/**/*.*"),
+            base / "README.md",
             *(path for name in ("views", "forms", "emails", "models") for path in base.glob(f"*/{name}.py")),
         ]
         self.assertTrue(files)
