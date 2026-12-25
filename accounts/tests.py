@@ -190,6 +190,40 @@ class AccessTests(TestCase):
         self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
         self.assertRedirects(self.client.get(reverse("account")), reverse("jobs:part_time"))
 
+    def test_both_doors_link_to_cv_help(self):
+        for mode, page in ((Profile.Mode.FULL_TIME, "account"), (Profile.Mode.PART_TIME, "jobs:part_time")):
+            with self.subTest(mode=mode):
+                self.client.force_login(make_user(f"{mode}@example.test", mode=mode))
+                self.assertContains(self.client.get(reverse(page)), f'href="{reverse("jobs:cv_pack")}"')
+                self.assertEqual(self.client.get(reverse("jobs:cv_pack")).status_code, 200)
+
+    def test_part_time_user_on_the_cv_page_is_not_sent_to_the_shortlist(self):
+        self.client.force_login(make_user(mode=Profile.Mode.PART_TIME))
+        response = self.client.get(reverse("jobs:cv_pack"))
+        self.assertContains(response, f'href="{reverse("jobs:part_time")}">Back to part-time roles</a>')
+        self.assertNotContains(response, "Your shortlist")
+
+    def test_door_switch_changes_the_profile_from_either_door(self):
+        user = make_user()
+        self.client.force_login(user)
+        for page, mode in (("account", Profile.Mode.PART_TIME), ("jobs:part_time", Profile.Mode.FULL_TIME)):
+            with self.subTest(to=mode):
+                self.assertContains(self.client.get(reverse(page)), f'name="mode" value="{mode}"')
+                response = self.client.post(reverse("switch_door"), {"mode": mode})
+                self.assertRedirects(response, reverse("account"), fetch_redirect_response=False)
+                user.profile.refresh_from_db()
+                self.assertEqual(user.profile.mode, mode)
+
+    def test_door_switch_refuses_unknown_modes_gets_and_visitors(self):
+        response = self.client.post(reverse("switch_door"), {"mode": "part_time"})
+        self.assertRedirects(response, f"{reverse('login')}?next={reverse('switch_door')}")
+        user = make_user()
+        self.client.force_login(user)
+        self.assertEqual(self.client.post(reverse("switch_door"), {"mode": "admin"}).status_code, 400)
+        self.assertEqual(self.client.get(reverse("switch_door")).status_code, 405)
+        user.profile.refresh_from_db()
+        self.assertEqual(user.profile.mode, Profile.Mode.FULL_TIME)
+
 
 class AuditTests(TestCase):
     def test_audit_rows_hold_no_email_or_password(self):
@@ -275,7 +309,10 @@ class SendFailureTests(TestCase):
 
 
 class CopyTests(SimpleTestCase):
-    BANNED = ("will sponsor", "guarantee", "psychometric", "complete list")
+    BANNED = (
+        "will sponsor", "guarantee", "psychometric", "complete list",
+        "get hired", "land your", "secure a job", "dream job",  # job promises
+    )
     REQUIRED_DISCLAIMER = "no job or visa is guaranteed."  # the one sentence every verdict screen must carry
 
     def test_user_facing_copy_never_promises_sponsorship(self):
@@ -283,6 +320,7 @@ class CopyTests(SimpleTestCase):
         files = [
             *base.glob("templates/**/*.*"),
             *base.glob("content/**/*.*"),
+            base / "README.md",
             *(path for name in ("views", "forms", "emails", "models") for path in base.glob(f"*/{name}.py")),
         ]
         self.assertTrue(files)
