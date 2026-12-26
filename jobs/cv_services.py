@@ -1,9 +1,8 @@
 """
 CV processing services: parse CV, extract skills, match against job description.
-Now with real OpenAI integration for CV parsing, JD analysis, and tailored drafts.
+The AI call lives in jobs/gemini.py.
 """
 import re
-import json
 import io
 import os
 from dataclasses import dataclass, asdict
@@ -15,15 +14,6 @@ from itertools import islice
 
 from docx import Document
 from pypdf import PdfReader
-from django.conf import settings
-
-# Decided: paid Gemini API for real CVs. Free tiers must never receive real CVs. Provider swap is a separate task.
-# Optional OpenAI integration
-try:
-    from openai import OpenAI
-    OPENAI_AVAILABLE = True
-except ImportError:
-    OPENAI_AVAILABLE = False
 
 # Skills taxonomy - can be extended or loaded from DB
 SKILL_TAXONOMY = {
@@ -179,40 +169,6 @@ class SkillExtractor:
                     categorized["other"] = []
                 categorized["other"].append(skill)
         return {k: v for k, v in categorized.items() if v}
-
-    @classmethod
-    async def extract_with_llm(cls, text: str) -> List[str]:
-        """Enhanced skill extraction using OpenAI for better coverage."""
-        if not OPENAI_AVAILABLE or not getattr(settings, 'OPENAI_API_KEY', None):
-            return cls.extract(text)
-
-        client = OpenAI(api_key=settings.OPENAI_API_KEY)
-
-        prompt = f"""Extract all technical skills, tools, frameworks, languages, and methodologies mentioned in this CV text. 
-Return a JSON array of skill strings. Be comprehensive but only include explicitly mentioned skills.
-
-CV Text:
-{text[:8000]}"""
-
-        try:
-            response = client.chat.completions.create(
-                model="gpt-4o-mini",
-                messages=[
-                    {"role": "system", "content": "You are a technical recruiter extracting skills from CVs. Return only a JSON array of skill strings."},
-                    {"role": "user", "content": prompt}
-                ],
-                temperature=0,
-                max_tokens=1000,
-            )
-            skills_json = response.choices[0].message.content
-            extracted_skills = json.loads(skills_json)
-            # Combine with taxonomy extraction for completeness
-            taxonomy_skills = set(cls.extract(" ".join(extracted_skills)))
-            return sorted(set(extracted_skills) | taxonomy_skills)
-        except Exception as e:
-            # Fallback to taxonomy-only
-            return cls.extract(text)
-
 
 class JDParser:
     """Parse job description into structured sections."""
