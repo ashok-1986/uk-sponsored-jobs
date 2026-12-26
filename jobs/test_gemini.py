@@ -80,6 +80,13 @@ class GeminiTests(TestCase):
     def test_month_and_year_date_ranges_with_slashes_are_kept(self):
         self.assertIn("01/2019 - 06/2021", scrub_cv_text("Fake Co, 01/2019 - 06/2021\nSkills: Python"))
 
+    def test_a_phone_number_with_unicode_spaces_is_masked(self):
+        for space in ("\u00a0", "\u202f"):
+            with self.subTest(space=hex(ord(space))):
+                clean = scrub_cv_text(f"Contact: +44{space}7700{space}900123\nSkills: Python")
+                self.assertNotIn("900123", clean)
+                self.assertIn("Skills: Python", clean)
+
     def test_a_phone_number_with_a_slash_is_masked(self):
         clean = scrub_cv_text("Phone: 07700/900123\nSkills: Python")
         self.assertNotIn("900123", clean)
@@ -90,6 +97,14 @@ class GeminiTests(TestCase):
         self.assertNotIn("jane.smith", clean)
         self.assertNotIn("example.invalid", clean)
         self.assertIn("Skills: Python", clean)
+
+    def test_a_quoted_local_part_with_a_space_or_an_at_sign_is_masked(self):
+        for address in ('"jane smith"@example.invalid', '"jane@home"@example.invalid'):
+            with self.subTest(address=address):
+                clean = scrub_cv_text(f"Contact: {address}\nSkills: Python")
+                self.assertNotIn("jane", clean)
+                self.assertNotIn("example.invalid", clean)
+                self.assertIn("Skills: Python", clean)
 
     def test_a_long_run_of_quotes_does_not_stall_the_email_scrub(self):
         started = time.monotonic()

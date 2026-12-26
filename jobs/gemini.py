@@ -38,8 +38,8 @@ PRIVATE_LINE = re.compile(
     re.I,
 )
 POSTCODE = re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b", re.I)
-EMAIL = re.compile(r'(?<![\w.+-])(?:"[^"\s@]+"|[\w.+-]+)@[\w-]+(?:\.[\w-]+)+')  # also "quoted.local"@host
-PHONE = re.compile(r"\+?\d[\d \t().-]{7,}\d|\b\d{4,6}/\d{5,}\b")  # same line only; slash only as in 07700/900123, not 01/2019; 9 digits or more is checked in _mask_phone, so "2019 - 2021" stays
+EMAIL = re.compile(r'(?<![\w.+-])(?:"[^"\r\n]+"|[\w.+-]+)@[\w-]+(?:\.[\w-]+)+')  # also "quoted.local"@host
+PHONE = re.compile(r"\+?\d(?:[\d().-]|[^\S\r\n\u2028\u2029\x0b\x0c\x85]){7,}\d|\b\d{4,6}/\d{5,}\b")  # same line only; slash only as in 07700/900123, not 01/2019; 9 digits or more is checked in _mask_phone, so "2019 - 2021" stays
 CAP_LOCK = 5120001  # any fixed number; one Postgres advisory lock per reservation, so the overall cap cannot be raced
 
 
