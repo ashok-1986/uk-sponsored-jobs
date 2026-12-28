@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 
 VERIFY_SALT = "accounts.verify-email"
 VERIFY_MAX_AGE = 60 * 60 * 24
+VERIFY_SESSION_KEY = "verify_user"
 
 
 def send(subject, body, email):
@@ -29,7 +30,11 @@ def send_verification(request, user):
     token = signing.dumps({"user": user.pk, "email": private_hash(user.email)}, salt=VERIFY_SALT)
     link = request.build_absolute_uri(reverse("verify_email", args=[token]))
     body = render_to_string("accounts/email/verify.txt", {"link": link})
-    return send("Confirm your email address", body, user.email)
+    sent = send("Confirm your email address", body, user.email)
+    if sent:
+        # Remember which account this browser asked to confirm: only that browser is signed in by the link.
+        request.session[VERIFY_SESSION_KEY] = user.pk
+    return sent
 
 
 def send_already_registered(request, email):

@@ -1,4 +1,4 @@
-from django.contrib.auth import views as auth_views
+from django.contrib.auth import login, views as auth_views
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.contrib.auth.hashers import make_password
 from django.core import signing
@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.http import HttpResponseBadRequest
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, send_already_registered, send_verification
+from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
 from accounts.forms import LoginForm, RegisterForm
 from accounts.models import Profile, User
 from accounts.security import audit, client_ip, over_limit, private_hash, rate_limited
@@ -44,7 +44,10 @@ def register(request):
                     existing = User.objects.get(email=email)
             if existing is not None:
                 make_password(password)  # same hashing work either way, so timing reveals nothing
-                sent = send_already_registered(request, email)
+                if existing.email_verified_at is None:  # never confirmed: a new link helps, "you already have an account" does not
+                    sent = send_verification(request, existing)
+                else:
+                    sent = send_already_registered(request, email)
                 audit(request, "register_existing", user=existing)
             if not sent:  # same page for new and taken addresses, so it reveals nothing
                 return message(
@@ -91,6 +94,11 @@ def verify_email(request, token):
         user.email_verified_at = timezone.now()
         user.save(update_fields=["email_verified_at"])
         audit(request, "email_verified", user=user)
+        # Sign in only the browser that asked for this link. Anyone can register someone else's address
+        # with a password of their own, so a link opened elsewhere must not drop a person into that account.
+        if request.session.pop(VERIFY_SESSION_KEY, None) == user.pk:
+            login(request, user)
+            return redirect("account")
     return message(request, "Email confirmed", "You can now log in.", action=(reverse("login"), "Log in"))
 
 
