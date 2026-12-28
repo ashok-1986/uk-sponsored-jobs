@@ -81,6 +81,7 @@ class RegisterTests(TestCase):
             client = Client()
             response = client.post(reverse("register"), {"mode": "full_time", "email": email, "password": PASSWORD})
             cookies.append(sorted(response.cookies))
+        self.assertIn(settings.SESSION_COOKIE_NAME, cookies[0])  # a session cookie is set in every case, not none in all
         self.assertEqual(cookies[0], cookies[1])
         self.assertEqual(cookies[1], cookies[2])
 
