@@ -274,6 +274,12 @@ class RequestSizeTests(SimpleTestCase):
         response = self.post(settings.MAX_REQUEST_BYTES + 1)
         self.assertEqual(response.status_code, 413)
 
+    def test_the_refusal_still_carries_the_security_headers(self):
+        response = self.post(settings.MAX_REQUEST_BYTES + 1)
+        self.assertEqual(response["X-Frame-Options"], "DENY")
+        self.assertIn("default-src", response["Content-Security-Policy"])
+        self.assertIn("camera=()", response["Permissions-Policy"])
+
     def test_a_body_at_the_cap_still_reaches_the_app(self):
         response = self.post(settings.MAX_REQUEST_BYTES)
         self.assertEqual(response.status_code, 302)  # on to the login page, not refused
