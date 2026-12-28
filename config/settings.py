@@ -54,8 +54,11 @@ INSTALLED_APPS = [
     "free_tools",
 ]
 
+MAX_REQUEST_BYTES = 6 * 1024 * 1024  # a CV is capped at 5 MB in jobs/views.py; the rest is form overhead
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "config.middleware.limit_request_size",
     *(["whitenoise.middleware.WhiteNoiseMiddleware"] if PROD else []),
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",

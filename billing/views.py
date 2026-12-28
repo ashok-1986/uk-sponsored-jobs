@@ -163,10 +163,6 @@ def checkout_success(request):
 @login_required
 @require_GET
 def checkout_cancel(request):
-    """Handle cancelled checkout."""
-    order_id = request.GET.get("order_id")
-    if order_id:
-        Order.objects.filter(id=order_id, user=request.user, status=Order.Status.PENDING).update(
-            status=Order.Status.FAILED
-        )
+    """The payer left the checkout. A GET can be triggered by a link, so it changes nothing:
+    sync_order settles the order from SumUp's own status."""
     return render(request, "billing/checkout_cancel.html")

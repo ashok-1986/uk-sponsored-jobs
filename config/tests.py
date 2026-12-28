@@ -264,6 +264,21 @@ class EmailBackendTests(SimpleTestCase):
                 self.prod_settings(**{"RESEND_API_KEY": "re_test_dummy", name: ""})
 
 
+class RequestSizeTests(SimpleTestCase):
+    """Django has no cap on upload size, and the CSRF check parses the body before login is checked."""
+
+    def post(self, length):
+        return self.client.post(reverse("jobs:cv_pack"), {}, CONTENT_LENGTH=str(length))
+
+    def test_a_body_over_the_cap_is_refused_before_anything_parses_it(self):
+        response = self.post(settings.MAX_REQUEST_BYTES + 1)
+        self.assertEqual(response.status_code, 413)
+
+    def test_a_body_at_the_cap_still_reaches_the_app(self):
+        response = self.post(settings.MAX_REQUEST_BYTES)
+        self.assertEqual(response.status_code, 302)  # on to the login page, not refused
+
+
 class NoPopoverTests(SimpleTestCase):
     def test_the_menu_sheet_is_hidden_where_popovers_do_not_exist(self):
         css = (settings.BASE_DIR / "static/css/components.css").read_text(encoding="utf-8")
