@@ -214,8 +214,14 @@ class StylesheetRuleTests(SimpleTestCase):
         self.assertNotIn("100vw", self.code)
 
     def test_weight_stays_at_500(self):
-        self.assertNotRegex(self.code, r"font-weight:\s*(600|700|800|900|bold)")
-        self.assertNotRegex(self.code, r"font:\s*[^;}]*\b(600|700|800|900|bold)\b")
+        # The one exception, asked for by the owner: error messages are bold red so a failure is obvious.
+        errors = re.compile(r"\.errorlist, p\.error-text, h2\.error-text\s*\{[^}]*\}")
+        rule = errors.search(self.code)
+        self.assertIn("var(--color-error)", rule.group())
+        self.assertIn("font-weight: 600", rule.group())
+        code = errors.sub("", self.code)
+        self.assertNotRegex(code, r"font-weight:\s*(600|700|800|900|bold)")
+        self.assertNotRegex(code, r"font:\s*[^;}]*\b(600|700|800|900|bold)\b")
 
     def test_nothing_scales_or_lifts(self):
         self.assertNotRegex(self.code, r"transform:\s*scale")

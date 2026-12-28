@@ -36,6 +36,9 @@
   --color-blue: #78bae6;
   --color-white: #ffffff;
 
+  /* Errors only: 4.5:1 or better on every page background. */
+  --color-error: #b00020;
+
   /* Fonts */
   --font-sans: "Instrument Serif", Georgia, serif; /* headings */
   --font-mono: "Plus Jakarta Sans", Arial, sans-serif;
