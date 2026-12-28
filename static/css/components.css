@@ -693,10 +693,11 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--color-wine);
   font: var(--type-list-copy);
   letter-spacing: var(--track-list-copy);
 }
+/* Every error message. 600 is the heaviest weight the body font ships. Element selectors outrank the type classes. */
+.errorlist, p.error-text, h2.error-text { color: var(--color-error); font-family: var(--font-body); font-weight: 600; }
 
 .form-links {
   display: flex;

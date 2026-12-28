@@ -26,7 +26,7 @@
       </div>
       {% endif %}
       {% else %}
-      {% if error %}<p class="t-list-copy" role="alert">{{ error }}</p>{% endif %}
+      {% if error %}<p class="t-list-copy error-text" role="alert">{{ error }}</p>{% endif %}
       <form method="post" action="{% url 'jobs:cv_pack' %}" enctype="multipart/form-data" class="hero-form">
         {% csrf_token %}
         <div class="search-form__row">
