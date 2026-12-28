@@ -73,6 +73,33 @@ class RegisterTests(TestCase):
         self.assertEqual(mail.outbox[-1].subject, "Confirm your email address")
         self.assertIn("/verify/", mail.outbox[-1].body)
 
+    def test_register_sets_the_same_cookies_for_new_unconfirmed_and_confirmed_addresses(self):
+        make_user("confirmed@example.test")
+        make_user("pending@example.test", verified=False)
+        cookies = []
+        for email in ("brandnew@example.test", "pending@example.test", "confirmed@example.test"):
+            client = Client()
+            response = client.post(reverse("register"), {"mode": "full_time", "email": email, "password": PASSWORD})
+            cookies.append(sorted(response.cookies))
+        self.assertEqual(cookies[0], cookies[1])
+        self.assertEqual(cookies[1], cookies[2])
+
+    def test_a_different_password_on_an_unconfirmed_account_gets_a_link_but_no_automatic_sign_in(self):
+        user = make_user(verified=False)
+        self.register(password="another-long-passphrase-77")
+        path = link_in(mail.outbox[-1]).replace("http://testserver", "")
+        response = self.client.get(path)
+        self.assertContains(response, "Email confirmed")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        user.refresh_from_db()
+        self.assertIsNotNone(user.email_verified_at)
+
+    def test_the_same_password_on_an_unconfirmed_account_signs_in_from_the_new_link(self):
+        make_user(verified=False)
+        self.register()
+        response = self.client.get(link_in(mail.outbox[-1]).replace("http://testserver", ""))
+        self.assertRedirects(response, reverse("account"), fetch_redirect_response=False)
+
     def test_the_email_says_welcome_and_offers_activation(self):
         self.register()
         self.assertIn("Welcome", mail.outbox[0].body)

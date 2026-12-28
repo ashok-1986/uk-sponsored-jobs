@@ -1,6 +1,5 @@
 from django.contrib.auth import login, views as auth_views
 from django.contrib.auth.decorators import login_not_required, login_required
-from django.contrib.auth.hashers import make_password
 from django.core import signing
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
@@ -33,22 +32,27 @@ def register(request):
             email, password, mode = (form.cleaned_data[key] for key in ("email", "password", "mode"))
             existing = User.objects.filter(email=email).first()
             sent = True
+            sign_in_for = 0  # 0 means the link will not sign this browser in
             if existing is None:
                 try:
                     with transaction.atomic():
                         user = User.objects.create_user(email, password)
                         Profile.objects.create(user=user, mode=mode)
                     sent = send_verification(request, user)
+                    sign_in_for = user.pk
                     audit(request, "register", user=user)
                 except IntegrityError:  # same email registered a moment ago
                     existing = User.objects.get(email=email)
             if existing is not None:
-                make_password(password)  # same hashing work either way, so timing reveals nothing
+                matches = existing.check_password(password)  # one password hash either way, so timing reveals nothing
                 if existing.email_verified_at is None:  # never confirmed: a new link helps, "you already have an account" does not
                     sent = send_verification(request, existing)
+                    if matches:  # a different password means someone else set this account up: no automatic sign-in
+                        sign_in_for = existing.pk
                 else:
                     sent = send_already_registered(request, email)
                 audit(request, "register_existing", user=existing)
+            request.session[VERIFY_SESSION_KEY] = sign_in_for  # always written, so the response never shows which case it was
             if not sent:  # same page for new and taken addresses, so it reveals nothing
                 return message(
                     request, "We could not send the email",
