@@ -1414,9 +1414,9 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
   .pathway .hero-lead { animation-delay: 250ms; }
 }
 
-/* The main action has to stick out of the scene: marker yellow with an ink edge. */
-.pathway .pill--primary { background-color: var(--color-marker); border-color: var(--color-ink); }
-.pathway .pill--primary:hover, .pathway .pill--primary:active { background-color: var(--color-ink); color: var(--color-marker); }
+/* The main action has to stick out of the scene: solid ink with light text (the marker yellow stays a small mark, per the style rules). */
+.pathway .pill--primary { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-white); }
+.pathway .pill--primary:hover, .pathway .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
 /* Phones: a calm panel under the small text so the streams never run behind it. */
 @media (max-width: 40rem) {
   .pathway__veil {
