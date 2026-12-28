@@ -9,11 +9,11 @@
 const root = document.querySelector("[data-pathway-hero]");
 const canvases = root ? [...root.querySelectorAll("canvas[data-layer]")] : [];
 
-if (root && canvases.length === 3) {
+if (root && canvases.length === 4) {
   init(root, canvases);
 }
 
-function init(root, [farCv, midCv, nearCv]) {
+function init(root, [farCv, midCv, nearCv, tagCv]) {
   // Scene constants, in a 1920 x 1080 reference frame.
   const FRAME_W = 1920;
   const FRAME_H = 1080;
@@ -267,50 +267,45 @@ function init(root, [farCv, midCv, nearCv]) {
     { x0: 0, y0: FRAME_H - 380, x1: 820, y1: FRAME_H },
   ];
 
-  function tagBox(x, z, camX, camZ) {
+  // Each tag is lifted a little higher than the one before, so 1 to 6 climb the route like steps.
+  const LIFT = 46;
+
+  function tagBox(x, z, camX, camZ, lift) {
     const zp = z - camZ;
     if (zp < 420) return null;
     const sc = clamp(1500 / zp, 1, 1.7);
     const gx = FRAME_W / 2 + (FOCAL * (x - camX)) / zp;
     const gy = HORIZON + (FOCAL * CAM_H) / zp;
-    const top = gy - (POLE_H * FOCAL) / zp - 26 * sc - 34 * sc;
-    return { x0: gx - 14 * sc, y0: top, x1: gx - 14 * sc + 250 * sc, y1: gy + 6 };
+    const top = gy - (POLE_H * FOCAL) / zp - 26 * sc - 34 * sc - lift;
+    return { x0: gx - 14 * sc, y0: top, x1: gx - 14 * sc + 250 * sc, y1: top + 36 * sc }; // the capsule only, not the pole
   }
 
   function placeTags(streams, list, camZ) {
     const appear = [44, 52, 61, 67, 79, 90, 96, 100];
-    const targets = [1050, 1600, 2200, 2900, 3600, 4300, 5000, 5600];
+    const targets = [1050, 1700, 2500, 3500, 4600, 5800, 7000, 8200];
     const camX = 110;
-    const candidates = [];
-    streams.forEach((st, si) => {
-      if (si === 1) return;
-      for (let i = 4; i < st.xs.length - 4; i += 4) {
-        const box = tagBox(st.xs[i], st.zs[i], camX, camZ);
-        if (!box) continue;
-        if (box.x0 < 60 || box.x1 > FRAME_W - 40) continue;
-        if (reachFrame(st, st.cum[i]) > 92) continue;
-        if (NO_GO.some((b) => hit(b, box, 0))) continue;
-        candidates.push({ s: st, i, zp: st.zs[i] - camZ, box });
-      }
-    });
+    const trunk = streams[0]; // tags sit on the one route, so 1 to 6 read as a path
     const chosen = [];
     for (let k = 0; k < Math.min(list.length, targets.length); k++) {
+      const lift = k * LIFT;
       let best = null;
       let bestScore = Infinity;
-      for (const c of candidates) {
-        if (chosen.some((o) => o.s === c.s && Math.abs(o.i - c.i) < 60)) continue;
-        if (chosen.some((o) => hit(o.box, c.box))) continue;
-        const score = Math.abs(c.zp - targets[k]);
+      for (let i = 4; i < trunk.xs.length - 4; i += 4) {
+        const box = tagBox(trunk.xs[i], trunk.zs[i], camX, camZ, lift);
+        if (!box) continue;
+        if (box.x0 < 60 || box.x1 > FRAME_W - 40) continue;
+        if (NO_GO.some((b) => hit(b, box, 0))) continue;
+        if (chosen.some((o) => hit(o.box, box))) continue;
+        const score = Math.abs(trunk.zs[i] - camZ - targets[k]);
         if (score < bestScore) {
           bestScore = score;
-          best = c;
+          best = { i, box, lift, k };
         }
       }
-      if (!best || bestScore > 900) continue;
-      chosen.push(best);
+      if (best && bestScore < 1200) chosen.push(best);
     }
-    return chosen.map(({ s: st, i }, k) => ({
-      x: st.xs[i], z: st.zs[i], appear: Math.max(appear[k], reachFrame(st, st.cum[i]) + 2), tag: list[k],
+    return chosen.map(({ i, lift, k }) => ({
+      x: trunk.xs[i], z: trunk.zs[i], lift, appear: Math.max(appear[k], reachFrame(trunk, trunk.cum[i]) + 2), tag: list[k],
     }));
   }
 
@@ -334,13 +329,13 @@ function init(root, [farCv, midCv, nearCv]) {
   const bg = toRgb(token("--color-canvas", "#e5e4e0"));
   const fg = toRgb(token("--color-ink", "#1d1d1d"));
   const accent = toRgb(token("--color-marker", "#facb0e"));
-  const trunkRgb = mix(accent, fg, 0.45);
+  const trunkRgb = mix(accent, fg, 0.1);
   const palette = {
     bg: css(bg),
     fg: css(fg),
-    line: css(mix(fg, accent, 0.18)),
+    line: css(mix(fg, accent, 0.45)),
     trunk: css(trunkRgb),
-    pulse: css(mix(accent, fg, 0.3)),
+    pulse: css(mix(accent, fg, 0.18)),
     glow: css(accent),
     clear: clear(trunkRgb),
   };
@@ -350,7 +345,7 @@ function init(root, [farCv, midCv, nearCv]) {
   const ground = buildGroundPoints(streams, GROUND_POINTS);
   const anchors = placeTags(streams, tags, CAMERA_TRAVEL);
 
-  const [far, mid, near] = [farCv, midCv, nearCv].map((c) => c.getContext("2d"));
+  const [far, mid, near, tagc] = [farCv, midCv, nearCv, tagCv].map((c) => c.getContext("2d"));
   const reducedQuery = matchMedia("(prefers-reduced-motion: reduce)");
   const maxN = Math.max(...streams.map((st) => st.xs.length)) + 2;
   const bufX = new Float32Array(maxN);
@@ -366,10 +361,10 @@ function init(root, [farCv, midCv, nearCv]) {
   const sansFont = getComputedStyle(root).fontFamily || "system-ui, sans-serif";
 
   function measure() {
-    mid.font = `600 19px ${monoFont}`;
-    const idW = Math.max(...anchors.map((a) => mid.measureText(a.tag.id).width), 0);
-    mid.font = `500 19px ${sansFont}`;
-    const labelW = Math.max(...anchors.map((a) => mid.measureText(a.tag.label).width), 0);
+    tagc.font = `600 19px ${monoFont}`;
+    const idW = Math.max(...anchors.map((a) => tagc.measureText(a.tag.id).width), 0);
+    tagc.font = `500 19px ${sansFont}`;
+    const labelW = Math.max(...anchors.map((a) => tagc.measureText(a.tag.label).width), 0);
     capsuleW = 18 + 10 + 10 + idW + 12 + labelW + 16;
   }
 
@@ -384,7 +379,7 @@ function init(root, [farCv, midCv, nearCv]) {
     const focusX = FRAME_W / 2 + 120 * clamp(1.5 - aspect, 0, 1);
     offX = W / 2 - focusX * scale;
     offY = H * 0.39 - HORIZON * scale;
-    for (const c of [farCv, midCv, nearCv]) {
+    for (const c of [farCv, midCv, nearCv, tagCv]) {
       c.width = Math.round(W * dpr);
       c.height = Math.round(H * dpr);
     }
@@ -400,7 +395,7 @@ function init(root, [farCv, midCv, nearCv]) {
     const flowF = Math.max(0, f) * FLOW_SPEED;
     const FCH = FOCAL * CAM_H;
 
-    for (const ctx of [far, mid, near]) {
+    for (const ctx of [far, mid, near, tagc]) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, dpr * offY);
@@ -667,23 +662,23 @@ function init(root, [farCv, midCv, nearCv]) {
       const gx = FRAME_W / 2 + (FOCAL * (a.x - camX)) / zp;
       const gy = HORIZON + FCH / zp;
       const pole = (POLE_H * outCubic(k) * FOCAL) / zp + 26 * sc * outCubic(k);
-      const topY = gy - pole;
+      const topY = gy - pole - a.lift;
       const fade = clamp(1 - (zp - 3800) / 3000, 0.4, 1);
       const pin = 9 * sc;
       const capX = gx - 14 * sc;
       if (capX * scale + offX < 8 || (capX + capsuleW * sc) * scale + offX > W - 8) continue;
 
-      mid.globalAlpha = fade;
-      mid.fillStyle = palette.pulse;
-      mid.fillRect(gx - pin / 2, gy - pin / 2, pin, pin);
+      tagc.globalAlpha = fade;
+      tagc.fillStyle = palette.pulse;
+      tagc.fillRect(gx - pin / 2, gy - pin / 2, pin, pin);
 
-      mid.globalAlpha = 0.55 * fade;
-      mid.strokeStyle = palette.fg;
-      mid.lineWidth = 1.4 * sc;
-      mid.beginPath();
-      mid.moveTo(gx, gy - pin / 2);
-      mid.lineTo(gx, topY);
-      mid.stroke();
+      tagc.globalAlpha = 0.55 * fade;
+      tagc.strokeStyle = palette.fg;
+      tagc.lineWidth = 1.4 * sc;
+      tagc.beginPath();
+      tagc.moveTo(gx, gy - pin / 2);
+      tagc.lineTo(gx, topY);
+      tagc.stroke();
 
       const ca = smooth(0.35, 1, k) * fade;
       if (ca <= 0) continue;
@@ -691,32 +686,32 @@ function init(root, [farCv, midCv, nearCv]) {
       const w = capsuleW * sc;
       const x = gx - 14 * sc;
       const y = topY - h - 2 * sc + (1 - outCubic(k)) * 8 * sc;
-      mid.globalAlpha = ca * 0.9;
-      mid.fillStyle = palette.bg;
-      mid.beginPath();
-      mid.roundRect(x, y, w, h, h / 2);
-      mid.fill();
-      mid.globalAlpha = ca * 0.2;
-      mid.strokeStyle = palette.fg;
-      mid.lineWidth = 1 * sc;
-      mid.stroke();
+      tagc.globalAlpha = ca * 0.97;
+      tagc.fillStyle = palette.bg;
+      tagc.beginPath();
+      tagc.roundRect(x, y, w, h, h / 2);
+      tagc.fill();
+      tagc.globalAlpha = ca * 0.2;
+      tagc.strokeStyle = palette.fg;
+      tagc.lineWidth = 1 * sc;
+      tagc.stroke();
 
-      mid.globalAlpha = ca;
-      mid.fillStyle = palette.pulse;
-      mid.beginPath();
-      mid.arc(x + 18 * sc, y + h / 2, 4.5 * sc, 0, Math.PI * 2);
-      mid.fill();
+      tagc.globalAlpha = ca;
+      tagc.fillStyle = palette.pulse;
+      tagc.beginPath();
+      tagc.arc(x + 18 * sc, y + h / 2, 4.5 * sc, 0, Math.PI * 2);
+      tagc.fill();
 
-      mid.textBaseline = "middle";
-      mid.font = `600 ${19 * sc}px ${monoFont}`;
-      mid.globalAlpha = ca * 0.6;
-      mid.fillStyle = palette.fg;
+      tagc.textBaseline = "middle";
+      tagc.font = `600 ${19 * sc}px ${monoFont}`;
+      tagc.globalAlpha = ca * 0.6;
+      tagc.fillStyle = palette.fg;
       const idX = x + 32 * sc;
-      mid.fillText(a.tag.id, idX, y + h / 2 + 0.5 * sc);
-      const idW = mid.measureText(a.tag.id).width;
-      mid.font = `500 ${19 * sc}px ${sansFont}`;
-      mid.globalAlpha = ca;
-      mid.fillText(a.tag.label, idX + idW + 12 * sc, y + h / 2 + 0.5 * sc);
+      tagc.fillText(a.tag.id, idX, y + h / 2 + 0.5 * sc);
+      const idW = tagc.measureText(a.tag.id).width;
+      tagc.font = `500 ${19 * sc}px ${sansFont}`;
+      tagc.globalAlpha = ca;
+      tagc.fillText(a.tag.label, idX + idW + 12 * sc, y + h / 2 + 0.5 * sc);
     }
   }
 

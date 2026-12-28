@@ -138,7 +138,7 @@ class LandingPageTestCase(TestCase):
 
     def test_the_opening_stages_three_phrases_over_the_pathway_scene(self):
         html = self.get_landing().content.decode()
-        self.assertEqual(html.count('class="pathway__layer"'), 3)  # far, mid and near canvases, all decorative
+        self.assertEqual(html.count('class="pathway__layer"'), 4)  # far, mid, near and tag canvases, all decorative
         self.assertIn("js/pathway-hero.js", html)
         self.assertEqual(html.count('class="orbit-line'), 3)
 
