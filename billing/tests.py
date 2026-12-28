@@ -173,6 +173,28 @@ class CheckoutSuccessTests(TestCase):
         self.assertFalse(Entitlement.objects.exists())
 
 
+class CheckoutCancelTests(TestCase):
+    """The cancel page is a GET, so a link or image tag can load it. It must not change an order."""
+
+    def setUp(self):
+        self.user = make_user()
+        self.order = pending_order(self.user)
+        self.client.force_login(self.user)
+
+    def test_loading_the_cancel_page_leaves_the_order_pending_so_a_later_payment_still_unlocks(self):
+        response = self.client.get(reverse("billing:checkout_cancel"), {"order_id": self.order.id})
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PENDING)
+        with sumup_reporting("PAID"):
+            self.client.get(f"{reverse('billing:checkout_success')}?order={self.order.id}")
+        self.assertTrue(Entitlement.objects.filter(user=self.user, tier=Tier.DIRECTION).exists())
+
+    def test_a_non_numeric_order_id_is_not_a_server_error(self):
+        response = self.client.get(reverse("billing:checkout_cancel"), {"order_id": "abc"})
+        self.assertEqual(response.status_code, 200)
+
+
 class RescanShortlistsTests(TestCase):
     def test_nothing_is_reported_updated_because_no_shortlist_is_built_yet(self):
         Entitlement.objects.create(user=make_user(), tier=Tier.CONVERSION)
