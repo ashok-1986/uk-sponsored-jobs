@@ -133,12 +133,13 @@ class LandingPageTestCase(TestCase):
     def test_the_animated_title_comes_before_the_promise(self):
         self.make_run()
         html = self.get_landing().content.decode()
-        self.assertLess(html.index("tech-text-hero"), html.index("hero-screen"))
-        self.assertLess(html.index("hero-screen"), html.index("hero-actions"))
+        self.assertLess(html.index("tech-text-hero"), html.index("data-pathway-hero"))
+        self.assertLess(html.index("data-pathway-hero"), html.index("hero-actions"))
 
-    def test_the_opening_stages_three_phrases_around_the_orb(self):
+    def test_the_opening_stages_three_phrases_over_the_pathway_scene(self):
         html = self.get_landing().content.decode()
-        self.assertIn('class="orbit" aria-hidden="true"', html)
+        self.assertEqual(html.count('class="pathway__layer"'), 3)  # far, mid and near canvases, all decorative
+        self.assertIn("js/pathway-hero.js", html)
         self.assertEqual(html.count('class="orbit-line'), 3)
 
     def test_the_match_diagram_shares_the_page_columns_and_builds_in_stage_order(self):

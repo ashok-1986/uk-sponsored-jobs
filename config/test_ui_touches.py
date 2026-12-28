@@ -24,7 +24,7 @@ class RotatingWordTests(TestCase):
 class PillarTests(TestCase):
     def test_three_pillars_follow_the_hero_in_order(self):
         html = self.client.get(reverse("home")).content.decode()
-        places = [html.index(t) for t in ("hero-note", "Pick the right role", "Find sponsors near you", "Know your runway")]
+        places = [html.index(t) for t in ("hero-note", "Pick the right role", '<h3 class="t-card-heading">Find sponsors near you', "Know your runway")]
         self.assertEqual(places, sorted(places))
         self.assertEqual(html.count('class="pillar"'), 3)
 
