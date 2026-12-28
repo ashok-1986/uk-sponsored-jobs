@@ -368,10 +368,23 @@ function init(root, [farCv, midCv, nearCv, tagCv]) {
     capsuleW = 18 + 10 + 10 + idW + 12 + labelW + 16;
   }
 
+  // On phones the scene gets its own band between the headline and the small text, so nothing
+  // runs behind the copy. Elsewhere it fills the whole hero.
+  const band = root.querySelector("[data-pathway-band]");
+  const phone = matchMedia("(max-width: 40rem)");
+
   function resize() {
     const rect = root.getBoundingClientRect();
-    W = rect.width;
-    H = rect.height;
+    const bandRect = band && phone.matches ? band.getBoundingClientRect() : null;
+    W = bandRect ? bandRect.width : rect.width;
+    H = bandRect ? bandRect.height : rect.height;
+    for (const c of [farCv, midCv, nearCv, tagCv]) {
+      c.style.inset = bandRect ? "auto" : "";
+      c.style.left = bandRect ? "0px" : "";
+      c.style.top = bandRect ? `${bandRect.top - rect.top}px` : "";
+      c.style.width = bandRect ? `${W}px` : "";
+      c.style.height = bandRect ? `${H}px` : "";
+    }
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     scale = Math.max(W / FRAME_W, H / FRAME_H);
     // On narrow screens shift the crop right so the trunk and the vanishing point stay in view.
@@ -746,10 +759,12 @@ function init(root, [farCv, midCv, nearCv, tagCv]) {
     else start();
   };
 
-  new ResizeObserver(() => {
+  const ro = new ResizeObserver(() => {
     resize();
     if (reducedQuery.matches) draw(END_FRAME);
-  }).observe(root);
+  });
+  ro.observe(root);
+  if (band) ro.observe(band);
   new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     if (onScreen) start();

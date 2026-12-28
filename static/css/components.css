@@ -1417,11 +1417,23 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 /* The main action has to stick out of the scene: solid ink with light text (the marker yellow stays a small mark, per the style rules). */
 .pathway .pill--primary { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-white); }
 .pathway .pill--primary:hover, .pathway .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
-/* Phones: a calm panel under the small text so the streams never run behind it. */
+/* Phones: the scene gets a clear band of its own between the headline and the small text.
+   The band shrinks on short screens so "Create account" stays on the first screen. */
+.pathway__band { display: none; }
 @media (max-width: 40rem) {
-  .pathway__veil {
-    background:
-      linear-gradient(to bottom, color-mix(in srgb, var(--color-canvas) 60%, transparent) 0%, transparent 38%),
-      linear-gradient(to top, var(--color-canvas) 0%, color-mix(in srgb, var(--color-canvas) 96%, transparent) 55%, transparent 72%);
-  }
+  .pathway__veil { display: none; }
+  .pathway__band { display: block; flex: none; height: clamp(6rem, 20svh, 14rem); }
+  .pathway__inner { gap: var(--space-16); padding-block: var(--space-32) var(--space-32); }
+  .pathway { min-height: 0; }
+  main .tech-text-hero.tech-text-hero--lead { height: 112px; min-height: 0; max-height: none; } /* the wordmark above the hero is shorter on phones so the first screen reaches the buttons */
+  .pathway .hero-lead { font-size: 1.0625rem; }
+}
+/* Short phones (about 667px high): tighten everything above the buttons. */
+@media (max-width: 40rem) and (max-height: 720px) {
+  main .tech-text-hero.tech-text-hero--lead { height: 72px; }
+  .pathway__band { height: 6rem; }
+  .pathway__inner { gap: var(--space-12); padding-block: var(--space-16) var(--space-24); }
+  .pathway__title { font-size: 2rem; }
+  .pathway .hero-lead { font-size: 1rem; }
+  .pathway .pill { min-height: 44px; }
 }
