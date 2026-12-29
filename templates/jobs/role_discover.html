@@ -118,9 +118,13 @@
 {% elif degree or skills %}
 <section class="chapter chapter--closing">
   <div class="container">
-    <p class="eyebrow">No matches</p>
+    <h2 class="eyebrow">No matches</h2>
     {% url 'jobs:role_discover' as start_url %}
+    {% if degree %}
     {% include "includes/empty.html" with line="No role families found. Try a broader degree." href=start_url button="Start again" %}
+    {% else %}
+    {% include "includes/empty.html" with line="No role families found. Try adding more skills." href=start_url button="Start again" %}
+    {% endif %}
   </div>
 </section>
 {% else %}
