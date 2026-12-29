@@ -2,7 +2,7 @@
   <picture>
     <img src="{% static 'images/sketches/'|add:name|add:'-480.webp' %}"
          srcset="{% static 'images/sketches/'|add:name|add:'-480.webp' %} 480w, {% static 'images/sketches/'|add:name|add:'-960.webp' %} 960w"
-         sizes="(min-width: 768px) 320px, 90vw" width="480" height="480" alt="{{ alt }}"{% if not eager %} loading="lazy" decoding="async"{% endif %}>
+         sizes="(min-width: 768px) 240px, 90vw" width="480" height="480" alt="{{ alt }}"{% if not eager %} loading="lazy" decoding="async"{% endif %}>
   </picture>
   {% if caption %}<figcaption class="t-eyebrow">{{ caption }}</figcaption>{% endif %}
 </figure>
