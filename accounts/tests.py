@@ -287,6 +287,22 @@ class AccessTests(TestCase):
         self.assertEqual(user.profile.mode, Profile.Mode.FULL_TIME)
 
 
+class DoorCardTests(TestCase):
+    def test_the_two_cards_post_the_same_field_and_values(self):
+        html = self.client.get(reverse("register")).content.decode()
+        for value in ("full_time", "part_time"):
+            self.assertRegex(html, rf'<input type="radio" name="mode" value="{value}"')
+        for name in ("email", "password"):
+            self.assertIn(f'name="{name}"', html)
+        for line in ("Full-time job with sponsorship", "Part-time work now"):
+            self.assertIn(line, html)
+        images = re.findall(r"<img [^>]*sketches/door-[^>]*>", html)
+        self.assertEqual(len(images), 2)
+        for image in images:
+            for part in (' alt=""', " width=", " height="):
+                self.assertIn(part, image)
+
+
 class AuditTests(TestCase):
     def test_audit_rows_hold_no_email_or_password(self):
         self.client.post(reverse("register"), {"mode": "full_time", "email": "student1@example.test", "password": PASSWORD})

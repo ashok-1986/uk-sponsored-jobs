@@ -7,10 +7,10 @@
     <div class="hero">
       <p class="eyebrow">Page not found</p>
       <h1 class="t-display">404</h1>
-      <p class="t-lead hero-lead">The page you&rsquo;re looking for doesn&rsquo;t exist or has been moved.</p>
-      <div class="hero-actions">
+      <div class="sketch-empty">
+        {% include "includes/sketch.html" with name="empty-street" alt="" eager=True %}
+        <p class="t-lead">This page is not here.</p>
         <a class="pill pill--primary" href="{% url 'home' %}">Back to home</a>
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
       </div>
     </div>
   </div>
