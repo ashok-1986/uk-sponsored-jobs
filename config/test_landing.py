@@ -151,6 +151,9 @@ class LandingPageTestCase(TestCase):
         self.assertEqual(sorted({name for name in used if f"{name}:" not in tokens}), [])
 
 
+    def test_the_licence_picture_keeps_a_heading(self):
+        self.assertContains(self.client.get("/"), '<h2 class="visually-hidden" id="stakes-title">')
+
     def test_pictures_replaced_the_removed_sections(self):
         self.make_run()
         html = self.get_landing().content.decode()

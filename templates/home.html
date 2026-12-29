@@ -62,8 +62,9 @@
 </section>
 
 {# 3. Stakes. One picture and the one thing it says. #}
-<section class="contrast-band" id="stakes">
+<section class="contrast-band" id="stakes" aria-labelledby="stakes-title">
   <div class="container sketch-single">
+    <h2 class="visually-hidden" id="stakes-title">Licence and job offer</h2>
     {% include "includes/sketch.html" with name="licence-not-job" wipe=True caption="A licence is not a job offer." alt="An office with a framed certificate on the wall, its door shut and nobody at reception: a licence does not mean a job is open" %}
   </div>
 </section>
