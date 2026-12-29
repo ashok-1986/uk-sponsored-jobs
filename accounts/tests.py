@@ -65,6 +65,47 @@ class RegisterTests(TestCase):
         self.assertEqual(User.objects.count(), 2)
         self.assertEqual(mail.outbox[-1].subject, "You already have an account")
 
+    def test_unconfirmed_email_gets_a_fresh_link_not_the_already_registered_mail(self):
+        make_user(verified=False)
+        response = self.register()
+        self.assertRedirects(response, reverse("check_email"))
+        self.assertEqual(User.objects.count(), 1)
+        self.assertEqual(mail.outbox[-1].subject, "Confirm your email address")
+        self.assertIn("/verify/", mail.outbox[-1].body)
+
+    def test_register_sets_the_same_cookies_for_new_unconfirmed_and_confirmed_addresses(self):
+        make_user("confirmed@example.test")
+        make_user("pending@example.test", verified=False)
+        cookies = []
+        for email in ("brandnew@example.test", "pending@example.test", "confirmed@example.test"):
+            client = Client()
+            response = client.post(reverse("register"), {"mode": "full_time", "email": email, "password": PASSWORD})
+            cookies.append(sorted(response.cookies))
+        self.assertIn(settings.SESSION_COOKIE_NAME, cookies[0])  # a session cookie is set in every case, not none in all
+        self.assertEqual(cookies[0], cookies[1])
+        self.assertEqual(cookies[1], cookies[2])
+
+    def test_a_different_password_on_an_unconfirmed_account_gets_a_link_but_no_automatic_sign_in(self):
+        user = make_user(verified=False)
+        self.register(password="another-long-passphrase-77")
+        path = link_in(mail.outbox[-1]).replace("http://testserver", "")
+        response = self.client.get(path)
+        self.assertContains(response, "Email confirmed")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        user.refresh_from_db()
+        self.assertIsNotNone(user.email_verified_at)
+
+    def test_the_same_password_on_an_unconfirmed_account_signs_in_from_the_new_link(self):
+        make_user(verified=False)
+        self.register()
+        response = self.client.get(link_in(mail.outbox[-1]).replace("http://testserver", ""))
+        self.assertRedirects(response, reverse("account"), fetch_redirect_response=False)
+
+    def test_the_email_says_welcome_and_offers_activation(self):
+        self.register()
+        self.assertIn("Welcome", mail.outbox[0].body)
+        self.assertIn("Activate my account", mail.outbox[0].body)
+
     def test_weak_password_is_rejected(self):
         response = self.register(password="password1234")
         self.assertEqual(response.status_code, 200)
@@ -82,6 +123,27 @@ class VerifyEmailTests(TestCase):
         self.assertContains(response, "Email confirmed")
         self.user.refresh_from_db()
         self.assertIsNotNone(self.user.email_verified_at)
+
+    def test_link_opened_in_the_browser_that_registered_signs_the_student_in(self):
+        self.client.post(reverse("register"), {"mode": "full_time", "email": "student9@example.test", "password": PASSWORD})
+        user = User.objects.get(email="student9@example.test")
+        response = self.client.get(link_in(mail.outbox[-1]).replace("http://testserver", ""))
+        self.assertRedirects(response, reverse("account"), fetch_redirect_response=False)
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+
+    def test_link_opened_elsewhere_confirms_but_does_not_sign_in(self):
+        response = self.client.get(reverse("verify_email", args=[self.token]))
+        self.assertContains(response, "Email confirmed")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_a_used_link_does_not_sign_anyone_in_again(self):
+        self.client.post(reverse("register"), {"mode": "full_time", "email": "student9@example.test", "password": PASSWORD})
+        path = link_in(mail.outbox[-1]).replace("http://testserver", "")
+        self.client.get(path)
+        other = Client()
+        response = other.get(path)
+        self.assertContains(response, "Email confirmed")
+        self.assertNotIn("_auth_user_id", other.session)
 
     def test_expired_link_is_refused(self):
         with mock.patch("accounts.views.VERIFY_MAX_AGE", -1):
