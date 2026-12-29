@@ -27,7 +27,7 @@ class SketchFileTests(SimpleTestCase):
 class SketchIncludeTests(SimpleTestCase):
     def test_it_carries_alt_size_and_both_widths_and_loads_lazily(self):
         html = render_to_string("includes/sketch.html", {"name": "town", "alt": "A street", "caption": "Find a town"})
-        for part in ('alt="A street"', 'width="480"', 'height="480"', 'loading="lazy"', 'decoding="async"', 'sizes="(min-width: 768px) 240px, 90vw"',
+        for part in ('alt="A street"', 'width="480"', 'height="480"', 'loading="lazy"', 'decoding="async"', 'sizes="240px"',
                      "town-480.webp 480w", "town-960.webp 960w", "Find a town</figcaption>"):
             self.assertIn(part, html)
 

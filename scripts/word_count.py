@@ -17,7 +17,7 @@ import django  # noqa: E402
 django.setup()
 
 from django.template.loader import render_to_string  # noqa: E402
-from django.test import Client  # noqa: E402
+from django.test import Client, override_settings  # noqa: E402
 from django.test.utils import get_runner, setup_test_environment  # noqa: E402
 from django.conf import settings  # noqa: E402
 from django.utils import timezone  # noqa: E402
@@ -89,14 +89,21 @@ def main():
 
         anon, member = Client(), Client()
         member.force_login(user)
+
+        def page(client, url, status=200):
+            response = client.get(url, secure=True)
+            assert response.status_code == status, f"{url}: {response.status_code}"
+            return response.content.decode()
+
         with mock.patch("config.views.index_facts", return_value=facts):
-            home = anon.get("/").content.decode()
-        register = anon.get("/register/").content.decode()
-        roles = member.get("/jobs/discover/").content.decode()
-        shortlist = member.get("/jobs/shortlist/").content.decode()
-        cv = member.get("/jobs/cv-pack/").content.decode()
-        search = member.get("/jobs/?q=zzzzzzzz").content.decode()
-        missing = anon.get("/no-such-page/").content.decode()
+            home = page(anon, "/")
+        with override_settings(INVITE_CODE=""):
+            register = page(anon, "/register/")
+        roles = page(member, "/jobs/discover/")
+        shortlist = page(member, "/jobs/shortlist/")
+        cv = page(member, "/jobs/cv-pack/")
+        search = page(member, "/jobs/?q=zzzzzzzz")
+        missing = page(anon, "/no-such-page/", status=404)
         error = render_to_string("500.html")
 
         rows = [
