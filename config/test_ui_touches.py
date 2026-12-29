@@ -58,8 +58,9 @@ class HomeTileTests(TestCase):
         start = css.index("@media (hover: hover) and (pointer: fine) {")
         end = css.index("\n}", start)
         outside = css[:start] + css[end:]
-        # The one :hover outside only cancels movement, for reduced motion.
-        outside = outside[: outside.index("@media (prefers-reduced-motion: reduce)")]
+        # The one :hover allowed outside only cancels movement, for reduced motion.
+        reduced = outside.index("@media (prefers-reduced-motion: reduce)")
+        outside = outside[:reduced] + outside[outside.index("\n}", reduced) :]
         self.assertNotIn(":hover", outside)
 
 
