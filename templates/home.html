@@ -1,42 +1,36 @@
 {% extends "base.html" %}
 {% load static %}
 {% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
   <script type="module" src="{% static 'js/rotate.js' %}"></script>
+  <script type="module" src="{% static 'js/pathway-hero.js' %}"></script>
 {% endblock %}
 {% block content %}
 
-{# 1. The wordmark, drawn live, edge to edge. #}
-<div class="tech-text-hero tech-text-hero--lead" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="UK Sponsorship Portal"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
-
-{# 2. Promise. The centred opening, then the actions. #}
-<section class="hero-screen hero-screen--orbit" id="top">
-  <div class="orbit" aria-hidden="true"><span class="orbit__ring"></span><span class="orbit__ring orbit__ring--two"></span><span class="orbit__orb"></span></div>
-  <div class="container">
-    <div class="hero hero--orbit hero--reveal">
+{# 1. Promise. A pathway drawn live: many streams merge into one route, with the steps on it. #}
+<section class="pathway" id="top" data-pathway-hero>
+  <canvas class="pathway__layer" data-layer="far" aria-hidden="true"></canvas>
+  <canvas class="pathway__layer" data-layer="mid" aria-hidden="true"></canvas>
+  <canvas class="pathway__layer" data-layer="near" aria-hidden="true"></canvas>
+  <canvas class="pathway__layer" data-layer="tags" aria-hidden="true"></canvas>
+  <div class="pathway__veil" aria-hidden="true"></div>
+  <ol class="visually-hidden" data-pathway-tags>
+    <li data-id="1">Choose your role</li>
+    <li data-id="2">Match your degree</li>
+    <li data-id="3">Check the sponsor list</li>
+    <li data-id="4">Find sponsors near you</li>
+    <li data-id="5">Shape your CV</li>
+    <li data-id="6">Apply with care</li>
+  </ol>
+  <div class="container pathway__inner">
+    <div class="pathway__top">
       <p class="eyebrow">From the gov.uk sponsor register</p>
-      <h1 class="t-display"><span class="orbit-line">Find your</span> <span class="orbit-line orbit-line--end">path as</span> <span class="orbit-line"><span class="visually-hidden">a Business analyst, a Data analyst or an Administrator.</span><span aria-hidden="true" data-rotate="a Business analyst.|a Data analyst.|an Administrator.">a Business analyst.</span></span></h1>
+      <h1 class="t-display pathway__title"><span class="orbit-line">Find your</span> <span class="orbit-line">path as</span> <span class="orbit-line"><span class="visually-hidden">a Business analyst, a Data analyst or an Administrator.</span><span aria-hidden="true" data-rotate="a Business analyst.|a Data analyst.|an Administrator.">a Business analyst.</span></span></h1>
       <button type="button" class="rotate-toggle" data-rotate-toggle hidden>Pause words</button>
+    </div>
+    <div class="pathway__band" data-pathway-band aria-hidden="true"></div>
+    <div class="pathway__bottom">
       <p class="t-list-copy hero-roles-note">Administrator is part-time work only. It does not lead to sponsorship.</p>
-      <p class="t-lead hero-lead">Every row of the gov.uk register, matched to a Companies House record, so you can see how solid an entry is.</p>
+      <p class="t-lead hero-lead">Tell us your degree and your city. See which roles fit you, and which licensed sponsors are near you.</p>
       <div class="hero-actions">
         {% if user.is_authenticated %}
         <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>

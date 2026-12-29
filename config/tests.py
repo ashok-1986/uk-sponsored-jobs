@@ -130,9 +130,10 @@ class PlatformTests(TestCase):
         self.assertContains(response, "not an official list")
         self.assertNotContains(response, "on the sponsor register")  # the register has no occupation codes
 
-    def test_home_keeps_the_wordmark_but_not_the_placeholder_office(self):
+    def test_home_has_no_giant_wordmark_and_no_placeholder_office(self):
         response = self.client.get("/")
-        self.assertContains(response, "data-tech-text")
+        self.assertNotContains(response, "data-tech-text")  # the name lives in the top bar; the hero starts the page
+        self.assertContains(response, 'class="wordmark"')
         self.assertNotContains(response, "hero-office")
 
     def test_footer_links_the_free_tools(self):
