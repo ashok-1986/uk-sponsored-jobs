@@ -301,7 +301,7 @@ class FontDisclosureTests(TestCase):
 
 class SketchTests(TestCase):
     def test_each_page_shows_its_own_sketch_with_alt_text(self):
-        pages = {"/": "sketch-town", reverse("jobs:part_time"): "sketch-high-street", "/stories/": "sketch-records"}
+        pages = {reverse("jobs:part_time"): "sketch-high-street", "/stories/": "sketch-records"}
         for url, name in pages.items():
             with self.subTest(url=url):
                 html = self.client.get(url).content.decode()

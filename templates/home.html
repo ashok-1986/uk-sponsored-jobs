@@ -53,67 +53,19 @@
 <section class="chapter" aria-labelledby="pillars-title">
   <div class="container">
     <h2 class="visually-hidden" id="pillars-title">What you can do here</h2>
-    <ul class="pillars">
-      <li class="pillar">
-        <h3 class="t-card-heading">Pick the right role</h3>
-        <p class="t-card-copy">See which role codes your degree and skills point to.</p>
-      </li>
-      <li class="pillar">
-        <h3 class="t-card-heading">Find sponsors near you</h3>
-        <p class="t-card-copy">Search the sponsor register by town or city.</p>
-      </li>
-      <li class="pillar">
-        <h3 class="t-card-heading">Know your runway</h3>
-        <p class="t-card-copy">See how much time your Graduate visa gives you.</p>
-      </li>
+    <ul class="sketch-row sketch-row--three">
+      <li>{% include "includes/sketch.html" with name="role-desk" caption="Pick your role" alt="A desk with a laptop and graduation cap, and three signposts pointing to different buildings: one degree can lead to several roles" %}</li>
+      <li>{% include "includes/sketch.html" with name="town" caption="Find sponsors in your town" alt="A town of homes, an office, a college and a station with one office entrance marked: search licensed sponsors by town" %}</li>
+      <li>{% include "includes/sketch.html" with name="runway" caption="See your visa time left" alt="A long path with marker stones, its first stretch marked and a gate at the far end: your visa runs for a set time" %}</li>
     </ul>
   </div>
 </section>
 
-<figure class="sketch container">
-  <img src="{% static 'images/sketch-town.webp' %}" width="2000" height="1500" loading="lazy" decoding="async"
-       alt="Sketch of an invented street with terraced homes, an office, a college and a station, joined by a dotted walking route">
-</figure>
-
-{# 3. Stakes. The thesis on the left, its consequence on the right, then the numbered cards. #}
-<section class="contrast-band" id="stakes">
-  <div class="container">
-    <div class="contrast-band__tracks">
-      <div class="contrast-band__track">
-        <p class="eyebrow">The stakes</p>
-        <h2 class="t-heading contrast-band__title">The register says who can sponsor. It does not say who is hiring.</h2>
-      </div>
-      <div class="contrast-band__track contrast-band__track--end">
-        <p class="t-counterpoint contrast-band__counterpoint">It is a list of licences, <span class="marker">not a list of jobs</span>.</p>
-      </div>
-    </div>
-    {% if stakes_cards %}
-    <div class="contrast-band__cards">
-      {% include "partials/numbered_cards.html" with items=stakes_cards %}
-    </div>
-    {% endif %}
-  </div>
-</section>
-
-{# 4. Capability. What the reader can check, beside the real figure. #}
-<section class="chapter" id="check">
-  <div class="container">
-    <div class="split-chapter">
-      <div class="split-chapter__rail">
-        <p class="eyebrow">What you can check</p>
-        <h2 class="t-heading split-chapter__title">Read the licence, then read the match.</h2>
-        <p class="t-body split-chapter__support">Every entry carries what the register says and how well we could match the name. A doubtful match reads as doubtful.</p>
-        {% if bands %}{% include "partials/capability_list.html" with items=capability_items %}{% endif %}
-      </div>
-      <div class="split-chapter__media">
-        {# With no match run there is no figure, so the list takes the second column. #}
-        {% if bands %}
-        {% include "partials/match_figure.html" with bands=bands total_label=band_total_label total_copy=band_total_copy %}
-        {% else %}
-        {% include "partials/capability_list.html" with items=capability_items %}
-        {% endif %}
-      </div>
-    </div>
+{# 3. Stakes. One picture and the one thing it says. #}
+<section class="contrast-band" id="stakes" aria-labelledby="stakes-title">
+  <div class="container sketch-single">
+    <h2 class="visually-hidden" id="stakes-title">Licence and job offer</h2>
+    {% include "includes/sketch.html" with name="licence-not-job" wipe=True caption="A licence is not a job offer." alt="An office with a framed certificate on the wall, its door shut and nobody at reception: a licence does not mean a job is open" %}
   </div>
 </section>
 
@@ -124,22 +76,27 @@
   </div>
 </section>
 
-{# 6. Mechanism. The narrow rail and the exploded plate. #}
+{# 6. Mechanism. Four pictures, then the dated figures from the last run. #}
 <section class="chapter" id="method">
   <div class="container">
-    <div class="mechanism">
-      <div class="mechanism__rail">
-        <p class="eyebrow">How the match works</p>
-        <h2 class="t-heading mechanism__title">Four stages, one dated index.</h2>
-        <p class="t-body mechanism__body">We download the register, normalise the names, match them against Companies House, then publish every row with its band. Each run is recorded, so every figure on this page has a date.</p>
-        <hr class="mechanism__rule">
-        <p class="mechanism__label t-eyebrow">Reproducible</p>
-        <p class="t-list-copy mechanism__note">The same commands produce these figures each month. Nothing here is estimated.</p>
-      </div>
-      <div class="mechanism__plate">
-        {% include "partials/mechanism_plate.html" %}
-      </div>
-    </div>
+    <h2 class="eyebrow">How the match works</h2>
+    <ol class="sketch-row sketch-row--four">
+      <li>{% include "includes/sketch.html" with name="list" caption="Download the list" alt="A stack of ledgers with one open: the published list we start from" %}</li>
+      <li>{% include "includes/sketch.html" with name="tidy" caption="Clean the names" alt="Loose papers sorted into three trays: names are tidied before they are compared" %}</li>
+      <li>{% include "includes/sketch.html" with name="match" caption="Match to companies" alt="Two sheets joined together under a magnifying glass: each name is compared with company records" %}</li>
+      <li>{% include "includes/sketch.html" with name="dated" caption="Date every run" alt="An archive box, a date stamp and filed folders: every run is kept with its date" %}</li>
+    </ol>
+    {% if bands %}
+    <table class="dated-table">
+      <caption class="t-list-copy">{{ facts.unique_entries_label }} organisations, matched against {{ facts.live_companies_label }} live companies on {{ facts.ran_on_label }}</caption>
+      <thead><tr><th scope="col">Name match</th><th scope="col">Organisations</th><th scope="col">Share</th></tr></thead>
+      <tbody>
+        {% for band in bands %}
+        <tr><th scope="row">{{ band.label }}</th><td>{{ band.count_label }}</td><td>{{ band.share_label }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
   </div>
 </section>
 

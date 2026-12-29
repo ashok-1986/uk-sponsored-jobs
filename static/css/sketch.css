@@ -11,3 +11,20 @@
   }
 }
 @keyframes sketch-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Tiles in a row, a lone sketch, and the dated figures under them. */
+.sketch-row { display: grid; gap: var(--space-32) var(--space-16); margin: 0; padding: 0; list-style: none; }
+.sketch-single { max-width: 520px; }
+h2.eyebrow { margin-bottom: var(--space-32); }
+.dated-table { width: 100%; max-width: 640px; margin: var(--space-48) auto 0; border-collapse: collapse; font: var(--type-list-copy); letter-spacing: var(--track-list-copy); }
+.dated-table caption { padding-bottom: var(--space-12); text-align: left; }
+.dated-table th, .dated-table td { padding: var(--space-10) var(--space-8) var(--space-10) 0; border-top: 1px solid var(--color-ink); text-align: left; font-weight: 400; }
+.dated-table td { text-align: right; font-variant-numeric: tabular-nums slashed-zero; }
+.dated-table thead th:not(:first-child) { text-align: right; }
+@media (min-width: 600px) {
+  .sketch-row--three { grid-template-columns: repeat(3, 1fr); }
+  .sketch-row--four { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 992px) {
+  .sketch-row--four { grid-template-columns: repeat(4, 1fr); }
+}
