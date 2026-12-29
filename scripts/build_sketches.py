@@ -5,7 +5,8 @@
 """Turns the sketch masters into the served images. Run: uv run scripts/build_sketches.py
 
 For each master in static/images/sketches/src: white paper, grey ink, one yellow (#ffc83c), trimmed and
-padded to a square, then WebP at 480 and 960 px inside the size limits.
+padded to a square (lone sketches) or to 4:3 (homepage tiles), then WebP at 480 and 960 px wide inside the
+size limits.
 """
 
 import io
@@ -19,8 +20,6 @@ YELLOW = np.array([255, 200, 60], dtype=np.float32)
 SIZES = {480: 25_000, 960: 60_000}  # width: most bytes
 PAPER = 0.93  # anything this close to the local paper tone becomes white
 MARGIN = 0.04
-SQUARE = {"cv-sheet", "empty-street", "role-desk"}  # used by the pages that show a lone sketch
-WIDE = {"role-desk", "town", "runway", "licence-not-job"}  # homepage tiles
 SQUARE = {"cv-sheet", "empty-street", "role-desk"}  # used by the pages that show a lone sketch
 WIDE = {"role-desk", "town", "runway", "licence-not-job"}  # homepage tiles
 
