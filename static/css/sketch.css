@@ -37,7 +37,6 @@ h2.eyebrow { margin-bottom: var(--space-32); }
 .form .doors .door:has(input:checked) .door__line::before { content: "\2713\00a0"; }
 .form .doors .door:has(input:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 3px; }
 /* Empty and error states, and a picture beside a few short lines. */
-.sketch-single { max-width: 520px; }
 .sketch-note { margin-top: var(--space-16); text-align: center; }
 .sketch-empty { display: grid; gap: var(--space-16); justify-items: center; text-align: center; }
 .sketch-empty > p { margin: 0; }
