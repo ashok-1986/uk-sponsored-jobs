@@ -1,8 +1,8 @@
 /* Sketches that stand in for text. White paper drops into any light surface by multiply. */
 .sketch--set { display: grid; gap: var(--space-12); justify-items: center; align-content: start; margin: 0; text-align: center; }
-/* sizes= says 240px, so desktops up to 2x take the 480px file and a page stays under its weight budget. */
+/* 240px matches sizes= in includes/sketch.html: sharp on 2x from the 480px file, within the weight budget. */
 .sketch--set picture { display: flex; justify-content: center; width: 100%; }
-.sketch--set img { width: 100%; max-width: 320px; height: auto; mix-blend-mode: multiply; filter: none; }
+.sketch--set img { width: 100%; max-width: 240px; height: auto; mix-blend-mode: multiply; filter: none; }
 
 /* One left-to-right wipe as a lone sketch scrolls in. Browsers without scroll timelines show it complete. */
 @supports (animation-timeline: view()) {
