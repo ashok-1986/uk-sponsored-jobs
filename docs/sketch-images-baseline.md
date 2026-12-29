@@ -1,6 +1,6 @@
 # Sketch images: baseline
 
-Taken from `origin/main` at `a938d35`, before any page change. 279 tests passed.
+Taken from `origin/main` at `ffa72d0`, before any page change. 279 tests passed.
 
 ## Visible words
 
