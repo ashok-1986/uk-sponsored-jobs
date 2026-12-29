@@ -45,7 +45,6 @@ INSTALLED_APPS = [
     "django.contrib.postgres",
     "accounts",
     "sponsors",
-    "stories",
     "jobs",
     "disciplines",
     "legal",

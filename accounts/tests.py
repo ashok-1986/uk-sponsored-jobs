@@ -296,11 +296,8 @@ class DoorCardTests(TestCase):
             self.assertIn(f'name="{name}"', html)
         for line in ("Full-time job with sponsorship", "Part-time work now"):
             self.assertIn(line, html)
-        images = re.findall(r"<img [^>]*sketches/door-[^>]*>", html)
-        self.assertEqual(len(images), 2)
-        for image in images:
-            for part in (' alt=""', " width=", " height="):
-                self.assertIn(part, image)
+        doors = re.search(r'<fieldset class="doors">.*?</fieldset>', html, re.S).group(0)
+        self.assertNotIn("<img", doors)
 
 
 class AuditTests(TestCase):

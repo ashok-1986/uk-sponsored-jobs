@@ -5,11 +5,10 @@
   <a class="masthead-link" href="{% url 'jobs:part_time' %}"{% if here == 'jobs:part_time' %} aria-current="page"{% endif %}>Part-time</a>
   <a class="masthead-link" href="{% url 'jobs:search' %}"{% if here == 'jobs:search' %} aria-current="page"{% endif %}>Sponsors</a>
   {# Companies is reached from Sponsors, Disciplines from Your roles. #}
-  <a class="masthead-link" href="{% url 'stories:index' %}"{% if here == 'stories:index' %} aria-current="page"{% endif %}>Guides</a>
 {% elif variant == "footer" %}
   <a class="footer-link" href="{% url 'jobs:part_time' %}">Part-time roles</a>
   <a class="footer-link" href="{% url 'jobs:search' %}">Sponsors</a>
-  <a class="footer-link" href="{% url 'free_tools:register_plain' %}">Register in plain English</a>
+  <a class="footer-link" href="{% url 'free_tools:how_it_works' %}">How the sponsor list works</a>
   <a class="footer-link" href="{% url 'free_tools:visa_runway' %}">Visa runway calculator</a>
   <a class="footer-link" href="{% url 'legal:privacy' %}">Privacy Policy</a>
   <a class="footer-link" href="{% url 'legal:terms' %}">Terms of Service</a>
