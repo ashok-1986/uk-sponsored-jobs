@@ -1,0 +1,11 @@
+/* Sketches that stand in for text. White paper drops into any light surface by multiply. */
+.sketch--set { display: grid; gap: var(--space-12); justify-items: center; align-content: start; margin: 0; text-align: center; }
+.sketch--set img { width: 100%; max-width: 480px; height: auto; mix-blend-mode: multiply; filter: none; }
+
+/* One left-to-right wipe as a lone sketch scrolls in. Browsers without scroll timelines show it complete. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sketch--wipe img { animation: sketch-wipe linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+}
+@keyframes sketch-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
