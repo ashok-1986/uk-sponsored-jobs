@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Profile, User
+from reference.models import SocOccupation
 
 SKETCHES = settings.BASE_DIR / "static" / "images" / "sketches"
 
@@ -54,7 +55,9 @@ class SketchStateTests(TestCase):
 
     def test_empty_results_show_one_line_and_one_button(self):
         self.signed_in()
+        SocOccupation.objects.create(code="2134", title="Programmers")
         for url, line in (
+            (reverse("jobs:shortlist") + "?role_code=2134", "No results. A missing name is not a no."),
             (reverse("jobs:search") + "?q=zzzzzzzz", "No results. A missing name is not a no."),
             (reverse("jobs:company_index") + "?q=zzzzzzzz", "No companies match. A missing name is not a no."),
             (reverse("jobs:role_discover") + "?degree=zzzzzzzz", "No role families found. Try a broader degree."),
