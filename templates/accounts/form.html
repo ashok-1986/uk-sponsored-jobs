@@ -8,7 +8,14 @@
     {% if form %}
     <form method="post" class="form">
       {% csrf_token %}
+      {% if form.mode %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+      {% if field.name == "mode" %}{% include "includes/doors.html" %}{% else %}<div>{{ field.as_field_group }}</div>{% endif %}
+      {% endfor %}
+      {% else %}
       {{ form }}
+      {% endif %}
       <button class="pill pill--primary" type="submit">{{ submit }}</button>
     </form>
     {% else %}

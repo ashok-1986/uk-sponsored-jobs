@@ -28,3 +28,11 @@ h2.eyebrow { margin-bottom: var(--space-32); }
 @media (min-width: 992px) {
   .sketch-row--four { grid-template-columns: repeat(4, 1fr); }
 }
+/* Sign-up: two picture cards over the radios. The chosen one has a heavier border and a tick, not colour alone. */
+.form .doors > .doors__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-10); }
+.form .doors .door { position: relative; display: grid; gap: var(--space-8); align-content: start; justify-items: center; margin: 0; padding: var(--space-10); border: 1px solid var(--color-rule); border-radius: var(--radius-media); background: var(--color-white); color: var(--color-ink); font: var(--type-card-copy); letter-spacing: var(--track-card-copy); text-align: center; text-transform: none; cursor: pointer; }
+.form .doors .door img { width: 100%; max-width: 240px; height: auto; }
+.form .doors .door input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.form .doors .door:has(input:checked) { border-color: var(--color-ink); outline: 2px solid var(--color-ink); outline-offset: -3px; }
+.form .doors .door:has(input:checked) .door__line::before { content: "\2713\00a0"; }
+.form .doors .door:has(input:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 3px; }
