@@ -1,34 +1,12 @@
 {% extends "base.html" %}
 {% load static %}
 {% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
   <script type="module" src="{% static 'js/rotate.js' %}"></script>
   <script type="module" src="{% static 'js/pathway-hero.js' %}"></script>
 {% endblock %}
 {% block content %}
 
-{# 1. The wordmark, drawn live, edge to edge. #}
-<div class="tech-text-hero tech-text-hero--lead" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="UK Sponsorship Portal"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
-
-{# 2. Promise. A pathway drawn live: many streams merge into one route, with the steps on it. #}
+{# 1. Promise. A pathway drawn live: many streams merge into one route, with the steps on it. #}
 <section class="pathway" id="top" data-pathway-hero>
   <canvas class="pathway__layer" data-layer="far" aria-hidden="true"></canvas>
   <canvas class="pathway__layer" data-layer="mid" aria-hidden="true"></canvas>

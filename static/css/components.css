@@ -1425,12 +1425,10 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
   .pathway__band { display: block; flex: none; height: clamp(6rem, 20svh, 14rem); }
   .pathway__inner { gap: var(--space-16); padding-block: var(--space-32) var(--space-32); }
   .pathway { min-height: 0; }
-  main .tech-text-hero.tech-text-hero--lead { height: 112px; min-height: 0; max-height: none; } /* the wordmark above the hero is shorter on phones so the first screen reaches the buttons */
   .pathway .hero-lead { font-size: 1.0625rem; }
 }
 /* Short phones (about 667px high): tighten everything above the buttons. */
 @media (max-width: 40rem) and (max-height: 720px) {
-  main .tech-text-hero.tech-text-hero--lead { height: 72px; }
   .pathway__band { height: 6rem; }
   .pathway__inner { gap: var(--space-12); padding-block: var(--space-16) var(--space-24); }
   .pathway__title { font-size: 2rem; }

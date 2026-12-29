@@ -132,10 +132,10 @@ class LandingPageTestCase(TestCase):
         self.assertNotRegex(html, r"\sstyle=")
         self.assertNotRegex(html, r"\son[a-z]+=")
 
-    def test_the_animated_title_comes_before_the_promise(self):
+    def test_the_pathway_hero_opens_the_page_before_its_actions(self):
         self.make_run()
         html = self.get_landing().content.decode()
-        self.assertLess(html.index("tech-text-hero"), html.index("data-pathway-hero"))
+        self.assertNotIn("tech-text-hero", html)
         self.assertLess(html.index("data-pathway-hero"), html.index("hero-actions"))
 
     def test_the_opening_stages_three_phrases_over_the_pathway_scene(self):
