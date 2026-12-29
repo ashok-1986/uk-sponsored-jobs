@@ -1,4 +1,4 @@
-"""Three small touches: the changing headline word, the pillars and the wait bar."""
+"""Three small touches: the changing headline word, the task cards and the wait bar."""
 
 from django.conf import settings
 from django.test import TestCase
@@ -21,12 +21,19 @@ class RotatingWordTests(TestCase):
         self.assertIn("if (!hovered && !paused && !reduced.matches)", callback)
 
 
-class PillarTests(TestCase):
-    def test_three_pillars_follow_the_hero_in_order(self):
+class TaskCardTests(TestCase):
+    def test_three_task_cards_follow_the_hero_and_need_no_picture(self):
         html = self.client.get(reverse("home")).content.decode()
-        places = [html.index(t) for t in ("hero-note", "Pick your role", "Find sponsors in your town", "See your visa time left")]
+        places = [html.index(t) for t in ("hero-note", "Find your roles</h3>", "Search licensed sponsors", "Check your visa time</h3>")]
         self.assertEqual(places, sorted(places))
-        self.assertEqual(html[:html.index('id="stakes"')].count("<figure"), 3)
+        below = html[html.index('class="task-section"') : html.index("</main>")]
+        self.assertNotIn("<img", below)
+        for name in ("jobs:role_discover", "free_tools:visa_runway", "free_tools:how_it_works"):
+            self.assertIn(f'href="{reverse(name)}"', below)
+        self.assertIn(f'action="{reverse("jobs:search")}"', below)
+        self.assertIn('name="q"', below)
+        self.assertNotIn("pill--primary", below)  # the hero holds the one primary button
+        self.assertEqual(below.count("A licence is not a job offer."), 1)
 
 
 class FindingRolesTests(TestCase):

@@ -43,72 +43,52 @@
         {% else %}
         <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
         {% endif %}
-        <a class="pill pill--secondary" href="#method">See how it works</a>
+        <a class="pill pill--secondary" href="{% url 'free_tools:how_it_works' %}">See how it works</a>
       </div>
       <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
 
-<section class="chapter" aria-labelledby="pillars-title">
+<section class="task-section" aria-labelledby="tasks-title">
   <div class="container">
-    <h2 class="visually-hidden" id="pillars-title">What you can do here</h2>
-    <ul class="sketch-row sketch-row--three">
-      <li>{% include "includes/sketch.html" with name="role-desk" caption="Pick your role" alt="A desk with a laptop and graduation cap, and three signposts pointing to different buildings: one degree can lead to several roles" %}</li>
-      <li>{% include "includes/sketch.html" with name="town" caption="Find sponsors in your town" alt="A town of homes, an office, a college and a station with one office entrance marked: search licensed sponsors by town" %}</li>
-      <li>{% include "includes/sketch.html" with name="runway" caption="See your visa time left" alt="A long path with marker stones, its first stretch marked and a gate at the far end: your visa runs for a set time" %}</li>
+    <h2 class="visually-hidden" id="tasks-title">What you can do here</h2>
+    <ul class="task-cards">
+      <li class="numbered-card task-card task-card--link">
+        <h3 class="t-card-heading">Find your roles</h3>
+        <p class="t-card-copy">See which job titles fit your degree.</p>
+        <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Find your roles</a>
+      </li>
+      <li class="numbered-card task-card">
+        <h3 class="t-card-heading">Search licensed sponsors</h3>
+        <p class="t-card-copy">Look up an employer by company name or town.</p>
+        <form method="get" action="{% url 'jobs:search' %}">
+          <label class="search-form__label" for="id_home_q">Company name or town</label>
+          <input type="search" class="search-form__input" id="id_home_q" name="q" placeholder="e.g. Leeds">
+          <button type="submit" class="pill pill--secondary">Search sponsors</button>
+        </form>
+      </li>
+      <li class="numbered-card task-card task-card--link">
+        <h3 class="t-card-heading">Check your visa time</h3>
+        <p class="t-card-copy">Enter your visa date to see how many days are left.</p>
+        <a class="pill pill--secondary" href="{% url 'free_tools:visa_runway' %}">Check your visa time</a>
+      </li>
     </ul>
   </div>
 </section>
 
-{# 3. Stakes. One picture and the one thing it says. #}
-<section class="contrast-band" id="stakes" aria-labelledby="stakes-title">
-  <div class="container sketch-single">
-    <h2 class="visually-hidden" id="stakes-title">Licence and job offer</h2>
-    {% include "includes/sketch.html" with name="licence-not-job" wipe=True caption="A licence is not a job offer." alt="An office with a framed certificate on the wall, its door shut and nobody at reception: a licence does not mean a job is open" %}
-  </div>
+<section class="statement-band licence-band">
+  <p class="t-heading">A licence is not a job offer.</p>
 </section>
 
-{# 5. The thesis, stated once, plainly. #}
-<section class="statement-band">
+<section class="task-section" aria-labelledby="source-title">
   <div class="container">
-    <p class="t-statement">A licence proves a licence. <span class="marker">It is not a job offer</span>.</p>
-  </div>
-</section>
-
-{# 6. Mechanism. Four pictures, then the dated figures from the last run. #}
-<section class="chapter" id="method">
-  <div class="container">
-    <h2 class="eyebrow">How the match works</h2>
-    <ol class="sketch-row sketch-row--four">
-      <li>{% include "includes/sketch.html" with name="list" caption="Download the list" alt="A stack of ledgers with one open: the published list we start from" %}</li>
-      <li>{% include "includes/sketch.html" with name="tidy" caption="Clean the names" alt="Loose papers sorted into three trays: names are tidied before they are compared" %}</li>
-      <li>{% include "includes/sketch.html" with name="match" caption="Match to companies" alt="Two sheets joined together under a magnifying glass: each name is compared with company records" %}</li>
-      <li>{% include "includes/sketch.html" with name="dated" caption="Date every run" alt="An archive box, a date stamp and filed folders: every run is kept with its date" %}</li>
-    </ol>
-    {% if bands %}
-    <table class="dated-table">
-      <caption class="t-list-copy">{{ facts.unique_entries_label }} organisations, matched against {{ facts.live_companies_label }} live companies on {{ facts.ran_on_label }}</caption>
-      <thead><tr><th scope="col">Name match</th><th scope="col">Organisations</th><th scope="col">Share</th></tr></thead>
-      <tbody>
-        {% for band in bands %}
-        <tr><th scope="row">{{ band.label }}</th><td>{{ band.count_label }}</td><td>{{ band.share_label }}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% endif %}
-  </div>
-</section>
-
-{# 7. Dated proof, then the utility footer. #}
-<section class="chapter chapter--closing" id="proof">
-  <div class="container">
-    {% include "partials/section_head.html" with eyebrow="Dated evidence" title="What we can show today" support=legal.not_complete align="center" %}
-    {% if proof_items %}
-    <div class="proof-ledger-wrap">
-      {% include "partials/proof_ledger.html" with items=proof_items %}
-    </div>
-    {% endif %}
+    <h2 class="visually-hidden" id="source-title">Where the list comes from</h2>
+    <ul class="trust-strip t-card-copy">
+      <li>Source: the gov.uk Register of Licensed Sponsors</li>
+      {% if facts %}<li>Register published: {{ facts.register_published_on_label }}</li>{% endif %}
+      <li><a href="{% url 'free_tools:how_it_works' %}">How the sponsor list works</a></li>
+    </ul>
   </div>
 </section>
 

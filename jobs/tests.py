@@ -1,7 +1,7 @@
 """Entitlement lookup, the CV Pack gate and uploads, the vacancy page, and vacancy source wiring."""
 import io
 import zipfile
-from datetime import timedelta
+from datetime import date, timedelta
 from unittest import mock
 
 from asgiref.sync import async_to_sync
@@ -420,3 +420,10 @@ class VacancyDetailTests(TestCase):
 
     def test_missing_vacancy_is_404(self):
         self.assertEqual(self.client.get(reverse("jobs:vacancy_detail", args=[999999])).status_code, 404)
+
+
+class SearchByTownTests(TestCase):
+    def test_the_one_search_field_finds_a_sponsor_by_its_town(self):
+        ingest = SponsorIngest.objects.create(sha256="t" * 64, published_on=date(2026, 12, 4), row_count=1, status=SponsorIngest.Status.ACTIVE)
+        Sponsor.objects.create(ingest=ingest, organisation_name="Acme Ltd", normalised_name="acme", town="Leeds", route="Skilled Worker")
+        self.assertContains(self.client.get(reverse("jobs:search") + "?q=leeds"), "Acme Ltd")

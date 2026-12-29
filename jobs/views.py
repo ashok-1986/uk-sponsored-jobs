@@ -40,7 +40,8 @@ def job_search(request):
     if query:
         sponsors = sponsors.filter(
             Q(organisation_name__icontains=query) |
-            Q(normalised_name__icontains=query)
+            Q(normalised_name__icontains=query) |
+            Q(town__iexact=query)
         )
     if route:
         sponsors = sponsors.filter(route__iexact=route)

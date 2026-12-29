@@ -1,14 +1,9 @@
-{% load static %}<fieldset class="doors">
+<fieldset class="doors">
   {{ field.legend_tag }}
   {{ field.errors }}
   <div class="doors__row">
     {% for choice in field %}
     <label class="door" for="{{ choice.id_for_label }}">
-      {% if choice.data.value == "full_time" %}
-      <img src="{% static 'images/sketches/door-fulltime-480.webp' %}" srcset="{% static 'images/sketches/door-fulltime-480.webp' %} 480w, {% static 'images/sketches/door-fulltime-960.webp' %} 960w" sizes="240px" width="480" height="480" alt="">
-      {% else %}
-      <img src="{% static 'images/sketches/door-parttime-480.webp' %}" srcset="{% static 'images/sketches/door-parttime-480.webp' %} 480w, {% static 'images/sketches/door-parttime-960.webp' %} 960w" sizes="240px" width="480" height="480" alt="">
-      {% endif %}
       {{ choice.tag }}
       <span class="door__line">{% if choice.data.value == "full_time" %}Full-time job with sponsorship{% else %}Part-time work now{% endif %}</span>
     </label>

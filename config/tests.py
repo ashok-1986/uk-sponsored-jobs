@@ -30,9 +30,9 @@ class DenyByDefaultTests(SimpleTestCase):
         "jobs:search", "jobs:employer_check", "jobs:role_discover", "jobs:part_time", "jobs:shortlist", "jobs:company_index", "jobs:company_detail",
         "jobs:vacancy_detail",
         "disciplines:index", "disciplines:degree_detail", "disciplines:skill_detail", "disciplines:occupation_detail",
-        "free_tools:visa_runway", "free_tools:register_plain", "free_tools:occupation_index",
+        "free_tools:visa_runway", "free_tools:how_it_works", "free_tools:occupation_index",
         "free_tools:occupation_detail",
-        "stories:index", "stories:detail", "legal:privacy", "legal:terms",
+        "free_tools:old_register", "free_tools:old_guides", "free_tools:old_names_guide", "legal:privacy", "legal:terms",
         "billing:sumup_webhook",
     }
 
@@ -100,7 +100,7 @@ class PlatformTests(TestCase):
         response = self.client.get("/")
         self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:role_discover")}">Your roles</a>')
         self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:search")}">Sponsors</a>')
-        self.assertContains(response, f'<a class="masthead-link" href="{reverse("stories:index")}">Guides</a>')
+        self.assertNotContains(response, ">Guides</a>")
         self.assertNotContains(response, ">Jobs</a>")  # the register lists licences, not jobs
 
     def test_log_in_sits_beside_create_account(self):
@@ -137,19 +137,19 @@ class PlatformTests(TestCase):
 
     def test_footer_links_the_free_tools(self):
         footer = self.client.get("/").content.decode().split('class="footer-links"', 1)[1]
-        for name in ("free_tools:register_plain", "free_tools:visa_runway"):
+        for name in ("free_tools:how_it_works", "free_tools:visa_runway"):
             self.assertIn(f'href="{reverse(name)}"', footer, name)
 
     def test_phone_menu_carries_the_section_links(self):
         sheet = self.client.get("/").content.decode().split('id="account-sheet"', 1)[1].split("</nav>", 1)[0]
-        for name in ("jobs:role_discover", "jobs:search", "stories:index"):
+        for name in ("jobs:role_discover", "jobs:search"):
             self.assertIn(f'href="{reverse(name)}"', sheet, name)
 
 
 class PageBasicsTests(TestCase):
     PAGES = [
         "/", "/jobs/", "/jobs/discover/", "/jobs/shortlist/", "/jobs/companies/", "/disciplines/",
-        "/stories/", "/legal/privacy/", "/legal/terms/", "/tools/visa-runway/", "/tools/register/",
+        "/how-it-works/", "/legal/privacy/", "/legal/terms/", "/tools/visa-runway/",
         "/login/", "/register/",
     ]
 
@@ -301,7 +301,7 @@ class FontDisclosureTests(TestCase):
 
 class SketchTests(TestCase):
     def test_each_page_shows_its_own_sketch_with_alt_text(self):
-        pages = {reverse("jobs:part_time"): "sketch-high-street", "/stories/": "sketch-records"}
+        pages = {reverse("jobs:part_time"): "sketch-high-street"}
         for url, name in pages.items():
             with self.subTest(url=url):
                 html = self.client.get(url).content.decode()

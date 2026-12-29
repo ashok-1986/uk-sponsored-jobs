@@ -14,11 +14,10 @@ from django.test import TestCase
 from django.urls import reverse
 
 from reference.legal import legal_copy
+from sponsors.companies_house import CLEAN_MIN, QUESTIONABLE_MIN
 from sponsors.models import IndexRun, SponsorIngest
 
 import datetime
-
-from config.test_sketches import SKETCHES
 
 # Copy that would turn a licence into a promise. None of it may appear.
 BANNED_PHRASES = (
@@ -65,21 +64,21 @@ class LandingPageTestCase(TestCase):
     def get_landing(self):
         return self.client.get(reverse("home"))
 
+    def get_guide(self):
+        return self.client.get(reverse("free_tools:how_it_works")).content.decode()
+
     def test_the_page_renders_without_a_recorded_run(self):
-        """With nothing recorded, the page still renders and claims no figures."""
+        """With nothing recorded, both pages still render and claim no figures or date."""
         response = self.get_landing()
         self.assertEqual(response.status_code, 200)
-        html = response.content.decode()
-        # No run, so no figures and no fact sections.
-        self.assertNotIn("142,600", html)
-        self.assertNotIn("126,959", html)
-        self.assertNotIn("dated-table", html)
-        self.assertNotIn("proof-ledger", html)
-        self.assertIn("A licence is not a job offer.", html)
+        for html in (response.content.decode(), self.get_guide()):
+            for part in ("142,600", "126,959", "dated-table", "proof-ledger", "Register published"):
+                self.assertNotIn(part, html)
+        self.assertIn("A licence is not a job offer.", response.content.decode())
 
     def test_the_page_shows_the_recorded_figures(self):
         run = self.make_run()
-        html = self.get_landing().content.decode()
+        html = self.get_guide()
         # The headline numbers, read from the run.
         self.assertIn("142,600", html)
         self.assertIn("126,959", html)
@@ -95,18 +94,17 @@ class LandingPageTestCase(TestCase):
         self.assertIn("2026-12-04", html)
         self.assertEqual(run.ingest.published_on.isoformat(), "2026-12-04")
 
-    def test_the_page_links_to_the_source_it_reads_from(self):
+    def test_the_home_page_dates_the_register_and_the_guide_links_to_it(self):
         self.make_run()
-        html = self.get_landing().content.decode()
-        self.assertIn("assets.publishing.service.gov.uk", html)
-        self.assertIn("gov.uk", html)
+        self.assertIn("Register published: 2026-12-04", self.get_landing().content.decode())
+        self.assertIn("assets.publishing.service.gov.uk", self.get_guide())
 
     def test_every_legal_key_is_surfaced(self):
         """The disclaimer wording is shown, not just filed away in the footer."""
         self.make_run()
-        html = self.get_landing().content.decode()
         copy = legal_copy()
-        for key in ("licence_only", "not_advice", "not_complete"):
+        home, guide = self.get_landing().content.decode(), self.get_guide()
+        for html, key in ((home, "licence_only"), (home, "not_advice"), (guide, "not_complete")):
             with self.subTest(key=key):
                 self.assertIn(copy[key], html)
 
@@ -119,11 +117,24 @@ class LandingPageTestCase(TestCase):
                 self.assertNotIn(phrase, lowered)
 
     def test_the_page_states_the_difference_between_a_licence_and_a_job(self):
-        """The core promise of the site, in the reader's own words."""
+        """The core promise of the site, in the reader's own words, said once."""
         self.make_run()
-        html = self.get_landing().content.decode()
-        self.assertIn("It is not a job offer", html)
-        self.assertIn("A licence is not a job offer.", html)
+        self.assertEqual(self.get_landing().content.decode().count("A licence is not a job offer."), 1)
+
+    def test_the_guide_holds_the_matching_method_and_the_ledger(self):
+        self.make_run()
+        html = self.get_guide()
+        for part in ("How the names were matched", f"scores {CLEAN_MIN} or more", f"from {QUESTIONABLE_MIN} to {CLEAN_MIN - 1}",
+                     "How the match works", "dated-table", "proof-ledger", "Find your roles", "Search sponsors"):
+            self.assertIn(part, html)
+        self.assertEqual(html.split("<main>")[1].count("pill--primary"), 1)
+        for tag in ("p", "h2", "h3", "div", "li"):
+            self.assertEqual(len(re.findall(rf"<{tag}[ >]", html)), html.count(f"</{tag}>"), tag)
+
+    def test_old_urls_redirect_for_good(self):
+        for url in ("/tools/register/", "/stories/", "/stories/how-the-names-were-matched/"):
+            with self.subTest(url=url):
+                self.assertRedirects(self.client.get(url), "/how-it-works/", status_code=301)
 
     def test_the_page_needs_nothing_the_csp_blocks(self):
         """The stylesheet has no unsafe-inline, so no inline style may survive."""
@@ -151,28 +162,8 @@ class LandingPageTestCase(TestCase):
         self.assertEqual(sorted({name for name in used if f"{name}:" not in tokens}), [])
 
 
-    def test_the_licence_picture_keeps_a_heading(self):
-        self.assertContains(self.client.get("/"), '<h2 class="visually-hidden" id="stakes-title">')
 
-    def test_pictures_replaced_the_removed_sections(self):
-        self.make_run()
-        html = self.get_landing().content.decode()
-        for heading in ("It does not say who is hiring", "Read the licence, then read the match", "Four stages, one dated index", "What you can check"):
-            with self.subTest(heading=heading):
-                self.assertNotIn(heading, html)
-        self.assertNotIn('id="check"', html)
-        self.assert_images_are_complete(html, 8)
-        used = sum(SKETCHES.joinpath(name).stat().st_size for name in re.findall(r'src="[^"]*sketches/([^"]+)"', html))
-        self.assertLessEqual(used, 250_000)
 
-    def assert_images_are_complete(self, html, count):
-        images = re.findall(r"<img [^>]*>", html)
-        self.assertEqual(len(images), count)
-        for image in images:
-            for part in (' alt="', " width=", " height=", 'loading="lazy"'):
-                self.assertIn(part, image)
-        for caption in re.findall(r"<figcaption[^>]*>(.*?)</figcaption>", html):
-            self.assertNotIn("register", caption.lower())
 
     def test_the_headline_names_a_role_path(self):
         html = self.get_landing().content.decode()
@@ -193,7 +184,7 @@ class LandingPageTestCase(TestCase):
     def test_no_fact_section_appears_without_its_numbers(self):
         """A section that cannot be dated is left out, not padded out."""
         self.make_run()
-        html = self.get_landing().content.decode()
+        html = self.get_guide()
         # Every proof cell carries a date.
         ledger = html[html.index("proof-ledger") :]
         for cell in re.findall(r'<li class="proof-cell".*?</li>', ledger, flags=re.S):
