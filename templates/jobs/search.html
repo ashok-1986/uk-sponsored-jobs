@@ -133,7 +133,8 @@
       </li>
       {% empty %}
       <li class="result-item result-item--empty">
-        <p class="t-body">No results for these filters. A name that is missing is not a no: the register lists legal company names. Try the legal name, or <a href="{% url 'jobs:employer_check' %}">check an employer by name</a>.</p>
+        {% url 'jobs:employer_check' as check_url %}
+        {% include "includes/empty.html" with line="No results. A missing name is not a no." href=check_url button="Check by name" %}
       </li>
       {% endfor %}
     </ul>
