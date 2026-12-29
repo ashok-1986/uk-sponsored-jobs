@@ -34,6 +34,7 @@ class TaskCardTests(TestCase):
         self.assertIn('name="q"', below)
         self.assertNotIn("pill--primary", below)  # the hero holds the one primary button
         self.assertEqual(below.count("A licence is not a job offer."), 1)
+        self.assertIn('<h2 class="t-heading">A licence is not a job offer.</h2>', below)  # reachable by heading
 
 
 class FindingRolesTests(TestCase):

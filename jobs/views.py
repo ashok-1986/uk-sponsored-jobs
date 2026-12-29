@@ -38,10 +38,10 @@ def job_search(request):
     )
 
     if query:
-        sponsors = sponsors.filter(
-            Q(organisation_name__icontains=query) |
-            Q(normalised_name__icontains=query) |
-            Q(town__iexact=query)
+        name = Q(organisation_name__icontains=query) | Q(normalised_name__icontains=query)
+        # Name matches first, so a busy town cannot push them past the 50 shown.
+        sponsors = sponsors.filter(name | Q(town__iexact=query)).order_by(
+            Case(When(name, then=0), default=1, output_field=IntegerField()), "organisation_name", "pk"
         )
     if route:
         sponsors = sponsors.filter(route__iexact=route)
