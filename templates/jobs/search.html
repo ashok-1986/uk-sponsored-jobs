@@ -134,7 +134,7 @@
       {% empty %}
       <li class="result-item result-item--empty">
         {% url 'jobs:employer_check' as check_url %}
-        {% include "includes/empty.html" with line="No results. A missing name is not a no." href=check_url button="Check an employer by name" %}
+        {% include "includes/empty.html" with line="No results. A missing name is not a no." href=check_url button="Check by name" %}
       </li>
       {% endfor %}
     </ul>

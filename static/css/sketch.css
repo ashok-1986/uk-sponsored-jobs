@@ -47,3 +47,5 @@ h2.eyebrow { margin-bottom: var(--space-32); }
 @media (min-width: 768px) {
   .sketch-aside { grid-template-columns: auto auto; justify-content: center; }
 }
+.result-item--empty, .company-item--empty { padding-inline: var(--space-12); }
+.result-item--empty > .sketch-empty, .company-item--empty > .sketch-empty { width: 100%; }
