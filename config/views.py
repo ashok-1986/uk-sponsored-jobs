@@ -19,51 +19,9 @@ def home(request):
     context = {
         "facts": facts,
         "bands": organisation_bands(facts),
-        "capability_items": [
-            {
-                "title": "Check the route",
-                "copy": "The register says which immigration routes an organisation is licensed for.",
-            },
-            {
-                "title": "Check the rating",
-                "copy": "Worker, Temporary Worker or Creative Worker: the rating is on the row.",
-            },
-            {
-                "title": "Check the match",
-                "copy": "We mark every entry clean, questionable or unmatched, so a weak match reads as weak.",
-            },
-        ],
     }
 
     if facts:
-        context["band_total_label"] = facts["unique_entries_label"]
-        context["band_total_copy"] = (
-            f"organisations in the register, each checked against "
-            f"{facts['live_companies_label']} live companies"
-        )
-        context["stakes_cards"] = [
-            {
-                "title": "Every licensed sponsor",
-                "copy": (
-                    f"{facts['register_rows_label']} rows from the gov.uk publication, "
-                    f"published {facts['register_published_on_long']}."
-                ),
-            },
-            {
-                "title": f"{facts['unique_entries_label']} organisations",
-                "copy": (
-                    "The register lists an organisation once for each route it is "
-                    "licensed for, so the same employer repeats."
-                ),
-            },
-            {
-                "title": f"Checked against {facts['live_companies_label']} companies",
-                "copy": (
-                    "We match every row to a live Companies House record and keep "
-                    "the score, so a weak match reads as weak."
-                ),
-            },
-        ]
         context["proof_items"] = [
             {
                 "date": facts["register_published_on_label"],

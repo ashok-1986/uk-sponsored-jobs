@@ -1,0 +1,30 @@
+/* Sketches that stand in for text. White paper drops into any light surface by multiply. */
+.sketch--set { display: grid; gap: var(--space-12); justify-items: center; align-content: start; margin: 0; text-align: center; }
+/* 240px matches sizes= in includes/sketch.html: sharp on 2x from the 480px file, within the weight budget. */
+.sketch--set picture { display: flex; justify-content: center; width: 100%; }
+.sketch--set img { width: 100%; max-width: 240px; height: auto; mix-blend-mode: multiply; filter: none; }
+
+/* One left-to-right wipe as a lone sketch scrolls in. Browsers without scroll timelines show it complete. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sketch--wipe img { animation: sketch-wipe linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+}
+@keyframes sketch-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Tiles in a row, a lone sketch, and the dated figures under them. */
+.sketch-row { display: grid; gap: var(--space-32) var(--space-16); margin: 0; padding: 0; list-style: none; }
+.sketch-single { max-width: 520px; }
+h2.eyebrow { margin-bottom: var(--space-32); }
+.dated-table { width: 100%; max-width: 640px; margin: var(--space-48) auto 0; border-collapse: collapse; font: var(--type-list-copy); letter-spacing: var(--track-list-copy); }
+.dated-table caption { padding-bottom: var(--space-12); text-align: left; }
+.dated-table th, .dated-table td { padding: var(--space-10) var(--space-8) var(--space-10) 0; border-top: 1px solid var(--color-ink); text-align: left; font-weight: 400; }
+.dated-table td { text-align: right; font-variant-numeric: tabular-nums slashed-zero; }
+.dated-table thead th:not(:first-child) { text-align: right; }
+@media (min-width: 600px) {
+  .sketch-row--three { grid-template-columns: repeat(3, 1fr); }
+  .sketch-row--four { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 992px) {
+  .sketch-row--four { grid-template-columns: repeat(4, 1fr); }
+}
