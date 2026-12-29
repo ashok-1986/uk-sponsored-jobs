@@ -1,3 +1,46 @@
+/* Homepage tiles. Scroll-in moves .tile, press moves .tile__shell, hover moves .tile__art, so they never fight. */
+.t-role-section-heading { margin: 0 0 var(--space-32); font: var(--role-section-heading); letter-spacing: var(--role-section-heading-track); text-wrap: balance; }
+.t-role-tile-heading { margin: 0; font: var(--role-tile-heading); letter-spacing: var(--role-tile-heading-track); text-wrap: balance; }
+.t-role-tile-copy { max-width: 32ch; margin: 0; font: var(--role-tile-copy); letter-spacing: var(--role-tile-copy-track); text-wrap: pretty; }
+.tiles { display: grid; grid-template-columns: 1fr; gap: var(--space-20); margin: 0; padding: 0; list-style: none; }
+.tile { display: grid; transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1), transform 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tile__shell, .licence-tile { border-radius: var(--radius-editorial); background: var(--color-mist); padding: var(--space-24); }
+.tile__shell { position: relative; display: grid; gap: var(--space-12); align-content: start; transition: background-color 140ms ease, transform 120ms ease-out; }
+.tile__shell:active { transform: scale(0.98); }
+.tile__art { mix-blend-mode: multiply; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tile__art img, .licence-tile img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.tile__link { text-decoration: none; }
+.tile__link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-editorial); } /* the whole tile is the link */
+.tile__link:focus-visible { outline: none; }
+.tile__link:focus-visible::after { outline: 2px solid var(--color-wine); outline-offset: 3px; } /* the ring goes round the tile */
+.tile__title { position: relative; display: inline-block; }
+.tile__title::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tile__arrow { transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tile__link:focus-visible .tile__title::after { transform: scaleX(1); transition: none; }
+.tile__link:focus-visible .tile__arrow { transform: translateX(4px); transition: none; }
+@media (hover: hover) and (pointer: fine) {
+  .tile__shell:hover { background: var(--color-rule); transition: background-color 150ms ease, transform 120ms ease-out; }
+  .tile__shell:hover .tile__art { transform: translateY(-4px) scale(1.02); transition-duration: 200ms; }
+  .tile__shell:hover .tile__title::after { transform: scaleX(1); transition-duration: 200ms; }
+  .tile__shell:hover .tile__arrow { transform: translateX(4px); transition-duration: 200ms; }
+}
+.licence-tile { display: grid; gap: var(--space-24); align-items: center; margin-top: var(--space-48); transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1), transform 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+.licence-tile img { mix-blend-mode: multiply; }
+.licence-tile h2 { margin-bottom: var(--space-12); }
+.licence-tile p { max-width: 60ch; }
+.tile.reveal-wait, .licence-tile.reveal-wait { opacity: 0; transform: translateY(8px); }
+.tile:nth-child(2) { transition-delay: 60ms; }
+.tile:nth-child(3) { transition-delay: 120ms; }
+@media (min-width: 900px) {
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .licence-tile { grid-template-columns: 2fr 3fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile, .licence-tile, .tile__art, .tile__arrow, .tile__title::after { transition: none; }
+  .tile__shell { transition: background-color 150ms ease; }
+  .tile__shell:active, .tile__shell:hover .tile__art, .tile__shell:hover .tile__arrow, .tile__link:focus-visible .tile__arrow { transform: none; }
+}
+
 /* Sketches that stand in for text. White paper drops into any light surface by multiply. */
 .sketch--set { display: grid; gap: var(--space-12); justify-items: center; align-content: start; margin: 0; text-align: center; }
 /* 240px matches sizes= in includes/sketch.html: sharp on 2x from the 480px file, within the weight budget. */

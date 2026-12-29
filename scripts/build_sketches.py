@@ -19,6 +19,10 @@ YELLOW = np.array([255, 200, 60], dtype=np.float32)
 SIZES = {480: 25_000, 960: 60_000}  # width: most bytes
 PAPER = 0.93  # anything this close to the local paper tone becomes white
 MARGIN = 0.04
+SQUARE = {"cv-sheet", "empty-street", "role-desk"}  # used by the pages that show a lone sketch
+WIDE = {"role-desk", "town", "runway", "licence-not-job"}  # homepage tiles
+SQUARE = {"cv-sheet", "empty-street", "role-desk"}  # used by the pages that show a lone sketch
+WIDE = {"role-desk", "town", "runway", "licence-not-job"}  # homepage tiles
 
 
 def paper_level(value):
@@ -55,6 +59,16 @@ def square(image):
     return canvas
 
 
+def wide(image):
+    """Trimmed to the drawing plus 6% and padded to 4:3 with paper, for the homepage tiles."""
+    ink = image.convert("L").point(lambda v: 255 if v < 235 else 0)
+    image = image.crop(ink.filter(ImageFilter.MinFilter(3)).getbbox())
+    width, height = image.width * (1 + 2 * 0.06), image.height * (1 + 2 * 0.06)
+    canvas = Image.new("RGB", (round(max(width, height * 4 / 3)), round(max(height, width * 3 / 4))), "white")
+    canvas.paste(image, ((canvas.width - image.width) // 2, (canvas.height - image.height) // 2))
+    return canvas
+
+
 def webp(image, limit):
     for quality in range(82, 9, -4):
         buffer = io.BytesIO()
@@ -66,11 +80,18 @@ def webp(image, limit):
 
 def main():
     for master in sorted((OUT / "src").glob("*.[jp][pn]g")):
-        image = square(clean(Image.open(master)))
-        for width, limit in SIZES.items():
-            data, quality = webp(image.resize((width, width), Image.LANCZOS), limit)
-            (OUT / f"{master.stem}-{width}.webp").write_bytes(data)
-            print(f"{master.stem}-{width}: {len(data):,} bytes, quality {quality}")
+        cleaned = clean(Image.open(master))
+        shapes = []  # (file name part, image, height for each width unit)
+        if master.stem in SQUARE:
+            shapes.append(("", square(cleaned), 1))
+        if master.stem in WIDE:
+            shapes.append(("-wide", wide(cleaned), 3 / 4))
+        for part, image, ratio in shapes:
+            for width, limit in SIZES.items():
+                data, quality = webp(image.resize((width, round(width * ratio)), Image.LANCZOS), limit)
+                name = f"{master.stem}{part}-{width}"
+                (OUT / f"{name}.webp").write_bytes(data)
+                print(f"{name}: {len(data):,} bytes, quality {quality}")
 
 
 if __name__ == "__main__":
