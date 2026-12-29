@@ -40,7 +40,8 @@ class HomeTileTests(TestCase):
 
     def test_the_licence_band_is_a_statement_not_a_link(self):
         below = self.below_the_hero()
-        band = below[below.index('class="licence-tile"') : below.index("</section>")]
+        opening = below.rindex("<", 0, below.index('class="licence-tile"'))  # so a linked band is caught too
+        band = below[opening : below.index("</section>")]
         self.assertIn(">A licence is not a job offer</h2>", band)
         self.assertIn("A licence means an employer can sponsor. It does not mean they are hiring.", band)
         self.assertNotIn("<a ", band)
@@ -49,7 +50,7 @@ class HomeTileTests(TestCase):
         images = re.findall(r"<img [^>]*>", self.below_the_hero())
         self.assertEqual(len(images), 4)
         for image in images:
-            self.assertRegex(image, r'alt="[^"]+"')
+            self.assertRegex(image, r'\salt="\s*[^\s"][^"]*"')
             self.assertIn('width="480" height="360"', image)
 
     def test_hover_only_answers_a_fine_pointer_and_nothing_transitions_all(self):
@@ -58,10 +59,10 @@ class HomeTileTests(TestCase):
         start = css.index("@media (hover: hover) and (pointer: fine) {")
         end = css.index("\n}", start)
         outside = css[:start] + css[end:]
-        # The one :hover allowed outside only cancels movement, for reduced motion.
-        reduced = outside.index("@media (prefers-reduced-motion: reduce)")
-        outside = outside[:reduced] + outside[outside.index("\n}", reduced) :]
-        self.assertNotIn(":hover", outside)
+        # A :hover outside may only cancel movement, as the reduced-motion block does.
+        for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", outside):
+            if ":hover" in selectors:
+                self.assertEqual(body.strip(), "transform: none;", selectors.strip())
 
 
 class FindingRolesTests(TestCase):

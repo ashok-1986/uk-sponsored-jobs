@@ -29,6 +29,9 @@
 .licence-tile h2 { margin-bottom: var(--space-12); }
 .licence-tile p { max-width: 60ch; }
 .tile.reveal-wait, .licence-tile.reveal-wait { opacity: 0; transform: translateY(8px); }
+@media print { /* a page printed before scrolling must not lose what is still waiting */
+  .tile.reveal-wait, .licence-tile.reveal-wait { opacity: 1; transform: none; transition: none; }
+}
 .tile:nth-child(2) { transition-delay: 60ms; }
 .tile:nth-child(3) { transition-delay: 120ms; }
 @media (min-width: 900px) {

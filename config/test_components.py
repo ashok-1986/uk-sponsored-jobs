@@ -225,7 +225,10 @@ class StylesheetRuleTests(SimpleTestCase):
 
     def without_home_tiles(self):
         # The one exception, asked for by the owner: the homepage tiles lift, press and fade in.
-        return re.sub(r"[^{}]*\.(?:tile|licence-tile)[^{}]*\{[^{}]*\}", "", self.code)
+        # A rule is exempt only if every selector in it is a tile's, so nothing else can hide beside one.
+        tile = re.compile(r"\.(?:licence-tile|tile(?:__\w+)?)(?![\w-])")
+        return re.sub(r"([^{}]+)\{[^{}]*\}",
+                      lambda rule: "" if all(map(tile.search, rule[1].split(","))) else rule[0], self.code)
 
     def test_nothing_scales_or_lifts(self):
         self.assertNotRegex(self.without_home_tiles(), r"transform:\s*scale")
