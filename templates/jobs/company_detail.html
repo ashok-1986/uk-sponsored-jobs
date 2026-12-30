@@ -105,6 +105,31 @@
   </div>
 </section>
 
+{% if open_roles %}
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Vacancies</p>
+      <h2 class="t-heading section-head__title">Open roles at this employer</h2>
+      <p class="section-head__support">{{ legal.licence_only }}</p>
+    </div>
+    <ul class="results-list">
+      {% for vacancy in open_roles %}
+      <li class="result-item">
+        <div class="result-item__main">
+          <h3 class="result-item__name"><a href="{% url 'jobs:vacancy_detail' vacancy.pk %}">{{ vacancy.title }}</a></h3>
+          <div class="result-item__meta">
+            <span class="t-eyebrow">Source: {{ vacancy.get_source_display }}</span>
+            <span class="t-eyebrow">Posted: {{ vacancy.posted_at|date:"j F Y"|default:"date not given" }}</span>
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
 {% if company.sic_codes %}
 <section class="chapter">
   <div class="container">

@@ -4,7 +4,7 @@ from functools import cache
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
-REQUIRED_KEYS = ("licence_only", "not_advice", "not_complete")
+REQUIRED_KEYS = ("licence_only", "not_advice", "not_complete", "profile_data")
 
 
 @cache

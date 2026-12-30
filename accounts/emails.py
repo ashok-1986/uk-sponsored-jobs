@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 
 VERIFY_SALT = "accounts.verify-email"
 VERIFY_MAX_AGE = 60 * 60 * 24
+VERIFY_SESSION_KEY = "verify_user"  # which account this browser asked to confirm; the link signs in only that browser
 
 
 def send(subject, body, email):

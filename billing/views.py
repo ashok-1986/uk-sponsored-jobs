@@ -20,7 +20,7 @@ from django.views.decorators.http import require_GET, require_POST
 from sumup import Sumup
 
 from billing.models import Order, Tier, Entitlement
-from jobs.services import EntitlementService
+from billing.tiers import TIERS, EntitlementService
 
 logger = logging.getLogger(__name__)
 
@@ -40,8 +40,7 @@ def checkout_start(request, tier: str):
     if tier == Tier.FREE:
         return redirect("jobs:shortlist")
 
-    # Only Entry is delivered. Direction and Conversion wait for the AI features; old keys are not sold.
-    if tier != Tier.ENTRY:
+    if not TIERS[tier].buyable:
         return JsonResponse({"error": "Not yet available"}, status=400)
 
     amount_pence = EntitlementService.get_price(tier)
@@ -163,10 +162,6 @@ def checkout_success(request):
 @login_required
 @require_GET
 def checkout_cancel(request):
-    """Handle cancelled checkout."""
-    order_id = request.GET.get("order_id")
-    if order_id:
-        Order.objects.filter(id=order_id, user=request.user, status=Order.Status.PENDING).update(
-            status=Order.Status.FAILED
-        )
+    """The payer left the checkout. A GET can be triggered by a link, so it changes nothing:
+    sync_order settles the order from SumUp's own status."""
     return render(request, "billing/checkout_cancel.html")

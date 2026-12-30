@@ -1,0 +1,93 @@
+"""Role discovery and the shortlist."""
+from django.contrib.auth.decorators import login_not_required
+from django.shortcuts import render
+from django.views.decorators.http import require_GET
+from accounts.models import Profile
+from jobs.models import Vacancy
+from reference.models import SocOccupation
+from sponsors.models import CompaniesHouseMatch, Sponsor
+from billing.tiers import EntitlementService
+from jobs.services import RoleDiscoveryService, ShortlistService
+
+
+FREE_EMPLOYERS = 3   # PRD 8.1: free gets the match count and 3 named employers
+PAID_EMPLOYERS = 50  # shortcut: no paging yet, add it before selling a longer paid list
+
+
+@login_not_required
+@require_GET
+def role_discover(request):
+    """Role discovery: degree + skills → 3–5 role families with SOC codes + reasoning."""
+    degree = request.GET.get("degree", "").strip()
+    skills = request.GET.get("skills", "").strip()
+    mode = request.GET.get("mode", "full_time")  # full_time or part_time
+
+    service = RoleDiscoveryService()
+    role_families = service.discover(degree=degree, skills=skills, mode=mode)
+
+    context = {
+        "degree": degree,
+        "skills": skills,
+        "mode": mode,
+        "role_families": role_families,
+    }
+    return render(request, "jobs/role_discover.html", context)
+
+
+@login_not_required
+@require_GET
+def shortlist(request):
+    """Shortlist: ranked sponsors filtered by selected role families + location + band."""
+    # Codes in the URL are a fresh choice: kept on the profile when signed in, else in the session.
+    role_codes = request.GET.getlist("role_code")
+    signed_in = request.user.is_authenticated
+    profiles = Profile.objects.filter(user=request.user) if signed_in else Profile.objects.none()
+    if role_codes:
+        if signed_in:
+            known = list(SocOccupation.objects.filter(code__in=role_codes).values_list("code", flat=True))
+            if known:
+                profiles.update(role_codes=known)
+        else:
+            request.session["selected_roles"] = role_codes
+    else:
+        role_codes = profiles.values_list("role_codes", flat=True).first() or request.session.get("selected_roles", [])
+
+    location = request.GET.get("location", "").strip()
+    band = request.GET.get("band", "").strip()
+
+    # The cap is applied on the server, so a free page never contains the other names.
+    paid = EntitlementService.can_access(EntitlementService.tier_for(request.user), "shortlist")
+    service = ShortlistService()
+    shortlist_items = service.build_shortlist(
+        role_codes=role_codes,
+        location=location,
+        band=band,
+        limit=PAID_EMPLOYERS if paid else FREE_EMPLOYERS,
+    )
+
+    # Get role families for display
+    selected_roles = list(SocOccupation.objects.filter(code__in=role_codes)) if role_codes else []
+
+    # Facets for filter UI
+    routes = Sponsor.objects.filter(ingest__status="active").values_list(
+        "route", flat=True
+    ).distinct().order_by("route")
+    bands = CompaniesHouseMatch.Band.choices
+    towns = Sponsor.objects.filter(ingest__status="active").exclude(
+        town=""
+    ).values_list("town", flat=True).distinct().order_by("town")[:100]
+
+    context = {
+        "shortlist_items": shortlist_items,
+        "total": service.count_employers(role_codes, location, band),
+        "paid": paid,
+        "has_vacancies": Vacancy.objects.live().exists(),
+        "selected_roles": list(SocOccupation.objects.filter(code__in=role_codes)) if role_codes else [],
+        "selected_location": location,
+        "selected_band": band,
+        "routes": [r for r in Sponsor.objects.filter(ingest__status="active").values_list("route", flat=True).distinct() if r],
+        "bands": CompaniesHouseMatch.Band.choices,
+        "towns": [t for t in Sponsor.objects.filter(ingest__status="active").exclude(town="").values_list("town", flat=True).distinct().order_by("town")[:100] if t],
+        "all_role_families": SocOccupation.objects.all().order_by("title"),
+    }
+    return render(request, "jobs/shortlist.html", context)

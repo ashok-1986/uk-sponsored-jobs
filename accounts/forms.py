@@ -5,7 +5,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from django.utils.crypto import constant_time_compare
 
-from accounts.emails import send_verification
+from accounts.emails import VERIFY_SESSION_KEY, send_verification
 from accounts.models import Profile, User
 from accounts.security import audit
 
@@ -47,6 +47,13 @@ class RegisterForm(forms.Form):
         return cleaned
 
 
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["degree", "skills", "city", "visa_end_date"]
+        widgets = {"visa_end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+
 class LoginForm(AuthenticationForm):
     # One message for an unknown email and a wrong password, so neither reveals which accounts exist.
     error_messages = {
@@ -62,6 +69,8 @@ class LoginForm(AuthenticationForm):
         if user.email_verified_at is None:
             # Only reachable with the right password, so it reveals nothing to a guesser.
             sent = send_verification(self.request, user)
+            if sent:  # they just typed the right password, so the new link may sign this browser in
+                self.request.session[VERIFY_SESSION_KEY] = user.pk
             audit(self.request, "login_unverified", user=user)
             raise ValidationError(
                 "Confirm your email address first. "

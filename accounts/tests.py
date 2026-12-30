@@ -1,5 +1,7 @@
 import json
 import re
+from datetime import date, timedelta
+
 from pathlib import Path
 from smtplib import SMTPRecipientsRefused
 from unittest import mock
@@ -65,6 +67,47 @@ class RegisterTests(TestCase):
         self.assertEqual(User.objects.count(), 2)
         self.assertEqual(mail.outbox[-1].subject, "You already have an account")
 
+    def test_unconfirmed_email_gets_a_fresh_link_not_the_already_registered_mail(self):
+        make_user(verified=False)
+        response = self.register()
+        self.assertRedirects(response, reverse("check_email"))
+        self.assertEqual(User.objects.count(), 1)
+        self.assertEqual(mail.outbox[-1].subject, "Confirm your email address")
+        self.assertIn("/verify/", mail.outbox[-1].body)
+
+    def test_register_sets_the_same_cookies_for_new_unconfirmed_and_confirmed_addresses(self):
+        make_user("confirmed@example.test")
+        make_user("pending@example.test", verified=False)
+        cookies = []
+        for email in ("brandnew@example.test", "pending@example.test", "confirmed@example.test"):
+            client = Client()
+            response = client.post(reverse("register"), {"mode": "full_time", "email": email, "password": PASSWORD})
+            cookies.append(sorted(response.cookies))
+        self.assertIn(settings.SESSION_COOKIE_NAME, cookies[0])  # a session cookie is set in every case, not none in all
+        self.assertEqual(cookies[0], cookies[1])
+        self.assertEqual(cookies[1], cookies[2])
+
+    def test_a_different_password_on_an_unconfirmed_account_gets_a_link_but_no_automatic_sign_in(self):
+        user = make_user(verified=False)
+        self.register(password="another-long-passphrase-77")
+        path = link_in(mail.outbox[-1]).replace("http://testserver", "")
+        response = self.client.get(path)
+        self.assertContains(response, "Email confirmed")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        user.refresh_from_db()
+        self.assertIsNotNone(user.email_verified_at)
+
+    def test_the_same_password_on_an_unconfirmed_account_signs_in_from_the_new_link(self):
+        make_user(verified=False)
+        self.register()
+        response = self.client.get(link_in(mail.outbox[-1]).replace("http://testserver", ""))
+        self.assertRedirects(response, reverse("account"), fetch_redirect_response=False)
+
+    def test_the_email_says_welcome_and_offers_activation(self):
+        self.register()
+        self.assertIn("Welcome", mail.outbox[0].body)
+        self.assertIn("Activate my account", mail.outbox[0].body)
+
     def test_weak_password_is_rejected(self):
         response = self.register(password="password1234")
         self.assertEqual(response.status_code, 200)
@@ -82,6 +125,27 @@ class VerifyEmailTests(TestCase):
         self.assertContains(response, "Email confirmed")
         self.user.refresh_from_db()
         self.assertIsNotNone(self.user.email_verified_at)
+
+    def test_link_opened_in_the_browser_that_registered_signs_the_student_in(self):
+        self.client.post(reverse("register"), {"mode": "full_time", "email": "student9@example.test", "password": PASSWORD})
+        user = User.objects.get(email="student9@example.test")
+        response = self.client.get(link_in(mail.outbox[-1]).replace("http://testserver", ""))
+        self.assertRedirects(response, reverse("account"), fetch_redirect_response=False)
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+
+    def test_link_opened_elsewhere_confirms_but_does_not_sign_in(self):
+        response = self.client.get(reverse("verify_email", args=[self.token]))
+        self.assertContains(response, "Email confirmed")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_a_used_link_does_not_sign_anyone_in_again(self):
+        self.client.post(reverse("register"), {"mode": "full_time", "email": "student9@example.test", "password": PASSWORD})
+        path = link_in(mail.outbox[-1]).replace("http://testserver", "")
+        self.client.get(path)
+        other = Client()
+        response = other.get(path)
+        self.assertContains(response, "Email confirmed")
+        self.assertNotIn("_auth_user_id", other.session)
 
     def test_expired_link_is_refused(self):
         with mock.patch("accounts.views.VERIFY_MAX_AGE", -1):
@@ -185,10 +249,12 @@ class AccessTests(TestCase):
         self.assertContains(response, f'<a class="pill pill--primary" href="{reverse("jobs:role_discover")}">Find your roles</a>')
         self.assertNotContains(response, "being built")
 
-    def test_part_time_account_goes_to_the_part_time_page(self):
+    def test_part_time_account_shows_the_same_home_with_part_time_first(self):
         make_user(mode=Profile.Mode.PART_TIME)
         self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
-        self.assertRedirects(self.client.get(reverse("account")), reverse("jobs:part_time"))
+        response = self.client.get(reverse("account"))
+        self.assertContains(response, f'<a class="pill pill--primary" href="{reverse("jobs:part_time")}">See part-time roles</a>')
+        self.assertContains(response, "Your details")
 
     def test_both_doors_link_to_cv_help(self):
         for mode, page in ((Profile.Mode.FULL_TIME, "account"), (Profile.Mode.PART_TIME, "jobs:part_time")):
@@ -223,6 +289,19 @@ class AccessTests(TestCase):
         self.assertEqual(self.client.get(reverse("switch_door")).status_code, 405)
         user.profile.refresh_from_db()
         self.assertEqual(user.profile.mode, Profile.Mode.FULL_TIME)
+
+
+class DoorCardTests(TestCase):
+    def test_the_two_cards_post_the_same_field_and_values(self):
+        html = self.client.get(reverse("register")).content.decode()
+        for value in ("full_time", "part_time"):
+            self.assertRegex(html, rf'<input type="radio" name="mode" value="{value}"')
+        for name in ("email", "password"):
+            self.assertIn(f'name="{name}"', html)
+        for line in ("Full-time job with sponsorship", "Part-time work now"):
+            self.assertIn(line, html)
+        doors = re.search(r'<fieldset class="doors">.*?</fieldset>', html, re.S).group(0)
+        self.assertNotIn("<img", doors)
 
 
 class AuditTests(TestCase):
@@ -359,3 +438,40 @@ class InviteCodeTests(TestCase):
     def test_with_no_code_configured_sign_up_works(self):
         self.assertRedirects(self.register(), reverse("check_email"))
         self.assertEqual(User.objects.count(), 1)
+
+
+class ProfileTests(TestCase):
+    def setUp(self):
+        self.user = make_user()
+        self.client.force_login(self.user)
+
+    def save(self, **data):
+        return self.client.post(reverse("account"), data)
+
+    def test_details_save_and_past_visa_dates_are_allowed(self):
+        response = self.save(degree="Business", skills="Excel, SQL", city="Leeds", visa_end_date="2020-01-31")
+        self.assertRedirects(response, reverse("account"))
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual((profile.degree, profile.city, str(profile.visa_end_date)), ("Business", "Leeds", "2020-01-31"))
+        self.assertContains(self.client.get(reverse("account")), "has passed")
+
+    def test_long_city_and_bad_date_are_refused(self):
+        response = self.save(city="x" * 61, visa_end_date="31/31/2027")
+        self.assertEqual(set(response.context["form"].errors), {"city", "visa_end_date"})
+        self.assertEqual(Profile.objects.get(user=self.user).city, "")
+
+    def test_days_left_and_the_six_month_warning_are_in_words(self):
+        Profile.objects.filter(user=self.user).update(visa_end_date=date.today() + timedelta(days=10))
+        self.assertContains(self.client.get(reverse("account")), "10 days left on your visa. That is less than 6 months.")
+
+    def test_another_students_details_never_show(self):
+        other = make_user("student2@example.test")
+        Profile.objects.filter(user=other).update(degree="Archaeology", city="Truro")
+        response = self.client.get(reverse("account"))
+        self.assertNotContains(response, "Archaeology")
+        self.assertNotContains(response, "Truro")
+
+    def test_privacy_page_names_each_field(self):
+        response = self.client.get(reverse("legal:privacy"))
+        for words in ("degree subject", "key skills", "city", "visa end date", "role families"):
+            self.assertContains(response, words)

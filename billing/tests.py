@@ -1,17 +1,18 @@
 """Payment flow. SumUp is mocked; the rule under test is that only SumUp's own checkout status unlocks a tier."""
 from datetime import timedelta
+from importlib import import_module
 from io import StringIO
 from types import SimpleNamespace
 from unittest import mock
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import resolve, reverse
 from django.utils import timezone
 
 from accounts.tests import make_user
 from billing.models import Entitlement, Order, Tier
-from jobs.services import EntitlementService
+from billing.tiers import TIERS, EntitlementService
 
 
 def sumup_reporting(status="PAID"):
@@ -35,6 +36,11 @@ class TierPriceTests(TestCase):
         self.assertEqual(prices[Tier.DIRECTION], 1699)
         self.assertEqual(prices[Tier.CONVERSION], 1999)
         self.assertLessEqual(max(prices.values()), 1999)
+
+    def test_no_tier_is_above_19_99_and_only_entry_is_on_sale(self):
+        for tier, spec in TIERS.items():
+            self.assertLessEqual(spec.price_pence or 0, 1999, tier)
+        self.assertEqual([tier for tier, spec in TIERS.items() if spec.buyable], [Tier.ENTRY])
 
     def test_every_tier_has_features_and_old_tiers_match_their_successors(self):
         for tier in Tier:
@@ -173,9 +179,47 @@ class CheckoutSuccessTests(TestCase):
         self.assertFalse(Entitlement.objects.exists())
 
 
+class CheckoutCancelTests(TestCase):
+    """The cancel page is a GET, so a link or image tag can load it. It must not change an order."""
+
+    def setUp(self):
+        self.user = make_user()
+        self.order = pending_order(self.user)
+        self.client.force_login(self.user)
+
+    def test_loading_the_cancel_page_leaves_the_order_pending_so_a_later_payment_still_unlocks(self):
+        response = self.client.get(reverse("billing:checkout_cancel"), {"order_id": self.order.id})
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PENDING)
+        with sumup_reporting("PAID"):
+            self.client.get(f"{reverse('billing:checkout_success')}?order={self.order.id}")
+        self.assertTrue(Entitlement.objects.filter(user=self.user, tier=Tier.DIRECTION).exists())
+
+    def test_a_non_numeric_order_id_is_not_a_server_error(self):
+        response = self.client.get(reverse("billing:checkout_cancel"), {"order_id": "abc"})
+        self.assertEqual(response.status_code, 200)
+
+
 class RescanShortlistsTests(TestCase):
     def test_nothing_is_reported_updated_because_no_shortlist_is_built_yet(self):
         Entitlement.objects.create(user=make_user(), tier=Tier.CONVERSION)
         out = StringIO()
         call_command("rescan_shortlists", stdout=out)
         self.assertIn("Processed 1 users, 0 shortlists updated", out.getvalue())
+
+
+class DropGuardTests(SimpleTestCase):
+    def test_a_table_with_rows_is_never_dropped(self):
+        for name in (
+            "billing.migrations.0005_remove_application_application_user_id_4cfcce_idx_and_more",
+            "jobs.migrations.0002_delete_savedrole",
+        ):
+            apps = mock.Mock()
+            exists = apps.get_model.return_value.objects.using.return_value.exists
+            exists.return_value = True
+            with self.assertRaises(RuntimeError):
+                import_module(name).refuse_if_rows(apps, mock.Mock())
+            exists.return_value = False
+            import_module(name).refuse_if_rows(apps, mock.Mock())
+

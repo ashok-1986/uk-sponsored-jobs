@@ -1,10 +1,13 @@
 """
 Vacancy services: fetch, parse, and normalize live job vacancies from employer feeds.
 """
+import hashlib
+import html
 import logging
 import re
+import time
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone as dt_timezone
 from typing import List, Optional, Dict, Any
 from urllib.parse import urljoin, urlparse
 
@@ -12,11 +15,13 @@ import requests
 import feedparser
 from django.conf import settings
 from django.utils import timezone
+from django.utils.html import strip_tags
 
 from jobs.models import Vacancy
 from sponsors.models import CHCompany
 
 logger = logging.getLogger(__name__)
+HEADERS = {"User-Agent": "vacancy-refresh/1.0 (weekly read of public job boards)"}
 
 
 @dataclass
@@ -43,6 +48,8 @@ class ParsedVacancy:
 class BaseVacancySource:
     """Base class for vacancy sources."""
 
+    company_number: Optional[str] = None  # set from VACANCY_FEEDS; feeds do not carry it
+
     def fetch(self) -> List[ParsedVacancy]:
         raise NotImplementedError
 
@@ -56,26 +63,22 @@ class GreenhouseSource(BaseVacancySource):
     def __init__(self, company_name: str, greenhouse_token: str = None):
         self.company_name = company_name
         self.token = greenhouse_token
-        self.base_url = f"https://boards-api.greenhouse.io/v1/boards/{company_name}/jobs"
+        self.base_url = f"https://boards-api.greenhouse.io/v1/boards/{company_name}/jobs?content=true"
 
     def fetch(self) -> List[ParsedVacancy]:
-        headers = {}
+        headers = dict(HEADERS)
         if self.token:
             headers["Authorization"] = f"Basic {self.token}"
 
-        try:
-            response = requests.get(self.base_url, headers=headers, timeout=30)
-            response.raise_for_status()
-            data = response.json()
-            vacancies = []
-            for job in data.get("jobs", []):
-                parsed = self.parse(job)
-                if parsed:
-                    vacancies.append(parsed)
-            return vacancies
-        except Exception as e:
-            logger.error(f"Failed to fetch Greenhouse jobs for {self.company_name}: {e}")
-            return []
+        response = requests.get(self.base_url, headers=headers, timeout=30)
+        response.raise_for_status()
+        data = response.json()
+        vacancies = []
+        for job in data.get("jobs", []):
+            parsed = self.parse(job)
+            if parsed:
+                vacancies.append(parsed)
+        return vacancies
 
     def parse(self, job: Dict) -> Optional[ParsedVacancy]:
         try:
@@ -110,8 +113,8 @@ class GreenhouseSource(BaseVacancySource):
                 salary_currency="GBP",
                 employment_type=job.get("employment_type", "full_time"),
                 remote_type=self._parse_remote_type(job),
-                posted_at=self._parse_date(job.get("created_at")),
-                expires_at=self._parse_date(job.get("updated_at")),
+                posted_at=self._parse_date(job.get("first_published") or job.get("updated_at")),
+                expires_at=None,
                 apply_url=job.get("absolute_url", ""),
                 source="greenhouse",
                 raw_data=job,
@@ -145,19 +148,15 @@ class LeverSource(BaseVacancySource):
         self.base_url = f"https://api.lever.co/v0/postings/{company_name}"
 
     def fetch(self) -> List[ParsedVacancy]:
-        try:
-            response = requests.get(self.base_url, timeout=30)
-            response.raise_for_status()
-            data = response.json()
-            vacancies = []
-            for job in data:
-                parsed = self.parse(job)
-                if parsed:
-                    vacancies.append(parsed)
-            return vacancies
-        except Exception as e:
-            logger.error(f"Failed to fetch Lever jobs for {self.company_name}: {e}")
-            return []
+        response = requests.get(self.base_url, headers=HEADERS, timeout=30)
+        response.raise_for_status()
+        data = response.json()
+        vacancies = []
+        for job in data:
+            parsed = self.parse(job)
+            if parsed:
+                vacancies.append(parsed)
+        return vacancies
 
     def parse(self, job: Dict) -> Optional[ParsedVacancy]:
         try:
@@ -208,7 +207,7 @@ class LeverSource(BaseVacancySource):
         try:
             # Lever uses milliseconds since epoch
             if isinstance(date_str, (int, float)):
-                return datetime.fromtimestamp(date_str / 1000)
+                return datetime.fromtimestamp(date_str / 1000, tz=dt_timezone.utc)
             return datetime.fromisoformat(date_str.replace("Z", "+00:00"))
         except Exception:
             return None
@@ -222,19 +221,15 @@ class AshbySource(BaseVacancySource):
         self.base_url = f"https://api.ashbyhq.com/posting-api/job-board/{company_name}"
 
     def fetch(self) -> List[ParsedVacancy]:
-        try:
-            response = requests.get(self.base_url, timeout=30)
-            response.raise_for_status()
-            data = response.json()
-            vacancies = []
-            for job in data.get("jobs", []):
-                parsed = self.parse(job)
-                if parsed:
-                    vacancies.append(parsed)
-            return vacancies
-        except Exception as e:
-            logger.error(f"Failed to fetch Ashby jobs for {self.company_name}: {e}")
-            return []
+        response = requests.get(self.base_url, headers=HEADERS, timeout=30)
+        response.raise_for_status()
+        data = response.json()
+        vacancies = []
+        for job in data.get("jobs", []):
+            parsed = self.parse(job) if job.get("isListed", True) else None
+            if parsed:
+                vacancies.append(parsed)
+        return vacancies
 
     def parse(self, job: Dict) -> Optional[ParsedVacancy]:
         try:
@@ -250,14 +245,14 @@ class AshbySource(BaseVacancySource):
                 title=job.get("title", ""),
                 company_name=self.company_name,
                 company_number=None,
-                description=job.get("description", ""),
+                description=job.get("descriptionPlain", "") or job.get("descriptionHtml", ""),
                 location=location,
                 salary_min=salary_min,
                 salary_max=salary_max,
                 salary_currency="GBP",
                 employment_type=job.get("employmentType", "full_time"),
                 remote_type=job.get("isRemote", False) and "remote" or "onsite",
-                posted_at=self._parse_date(job.get("publishedDate")),
+                posted_at=self._parse_date(job.get("publishedAt")),
                 expires_at=None,
                 apply_url=job.get("jobUrl", ""),
                 source="ashby",
@@ -279,27 +274,25 @@ class AshbySource(BaseVacancySource):
 class RSSSource(BaseVacancySource):
     """Generic RSS/Atom feed parser for job boards."""
 
-    def __init__(self, feed_url: str, company_name: str):
+    def __init__(self, feed_url: str, company_name: str = ""):
         self.feed_url = feed_url
         self.company_name = company_name
 
     def fetch(self) -> List[ParsedVacancy]:
-        try:
-            feed = feedparser.parse(self.feed_url)
-            vacancies = []
-            for entry in feed.entries:
-                parsed = self.parse(entry)
-                if parsed:
-                    vacancies.append(parsed)
-            return vacancies
-        except Exception as e:
-            logger.error(f"Failed to fetch RSS feed {self.feed_url}: {e}")
-            return []
+        # requests, not feedparser, does the reading: it gives a timeout, our User-Agent and real errors.
+        response = requests.get(self.feed_url, headers=HEADERS, timeout=30)
+        response.raise_for_status()
+        feed = feedparser.parse(response.content)
+        if feed.bozo and not feed.entries:
+            raise ValueError(f"Not a readable feed: {self.feed_url}")
+        return [vacancy for vacancy in map(self.parse, feed.entries) if vacancy]
 
     def parse(self, entry) -> Optional[ParsedVacancy]:
         try:
+            # Feed ids can be bare numbers shared between employers, or longer than the column.
+            key = f"{self.feed_url} {entry.get('id') or entry.get('link', '')}"
             return ParsedVacancy(
-                external_id=entry.get("id", entry.get("link", "")),
+                external_id=hashlib.sha256(key.encode()).hexdigest(),
                 title=entry.get("title", ""),
                 company_name=self.company_name,
                 company_number=None,
@@ -333,6 +326,22 @@ class RSSSource(BaseVacancySource):
                 return None
 
 
+def plain_text(value: str) -> str:
+    """Feed descriptions are HTML, sometimes escaped twice; keep the words and the line breaks."""
+    value = html.unescape(value or "")
+    value = re.sub(r"(?i)<br\s*/?>|</(p|li|h\d|div)>", "\n", value)
+    return html.unescape(strip_tags(value)).strip()
+
+
+def employment_type(value: str) -> str:
+    """Each board words this its own way ("FullTime", "Part-time", "Intern")."""
+    word = re.sub(r"[^a-z]", "", str(value or "").lower())
+    for needle, kind in (("part", "part_time"), ("intern", "internship"), ("contract", "contract"), ("temp", "contract")):
+        if needle in word:
+            return kind
+    return "full_time"
+
+
 class VacancyIngestionService:
     """Orchestrate vacancy ingestion from multiple sources."""
 
@@ -354,14 +363,19 @@ class VacancyIngestionService:
     def add_rss(self, feed_url: str, company_name: str):
         self.add_source(RSSSource(feed_url, company_name))
 
-    def ingest_all(self, dry_run: bool = False) -> Dict[str, int]:
+    def ingest_all(self, delay: float = 0) -> Dict[str, int]:
         """Ingest vacancies from all sources."""
         stats = {"total": 0, "created": 0, "updated": 0, "errors": 0}
 
-        for source in self.sources:
+        for number, source in enumerate(self.sources):
+            if number:
+                time.sleep(delay)  # one board at a time, politely
             try:
                 vacancies = source.fetch()
                 for vacancy in vacancies:
+                    if not vacancy.apply_url.startswith(("https://", "http://")):
+                        continue  # the link is rendered on a public page
+                    vacancy.company_number = source.company_number
                     stats["total"] += 1
                     result = self._upsert_vacancy(vacancy)
                     if result == "created":
@@ -383,15 +397,15 @@ class VacancyIngestionService:
             external_id=vacancy.external_id,
             source=vacancy.source,
             defaults={
-                "title": vacancy.title,
+                "title": vacancy.title[:300],
                 "company_name": vacancy.company_name,
                 "company_number": vacancy.company_number,
-                "description": vacancy.description,
-                "location": vacancy.location,
+                "description": plain_text(vacancy.description),
+                "location": vacancy.location[:200],
                 "salary_min": vacancy.salary_min,
                 "salary_max": vacancy.salary_max,
                 "salary_currency": vacancy.salary_currency,
-                "employment_type": vacancy.employment_type,
+                "employment_type": employment_type(vacancy.employment_type),
                 "remote_type": vacancy.remote_type,
                 "posted_at": vacancy.posted_at,
                 "expires_at": vacancy.expires_at,

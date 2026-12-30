@@ -28,11 +28,11 @@ class DenyByDefaultTests(SimpleTestCase):
         "register", "login", "check_email", "verify_email",
         "password_reset", "password_reset_done", "password_reset_confirm", "password_reset_complete",
         "jobs:search", "jobs:employer_check", "jobs:role_discover", "jobs:part_time", "jobs:shortlist", "jobs:company_index", "jobs:company_detail",
-        "jobs:vacancy_detail",
+        "jobs:vacancy_list", "jobs:vacancy_detail",
         "disciplines:index", "disciplines:degree_detail", "disciplines:skill_detail", "disciplines:occupation_detail",
-        "free_tools:visa_runway", "free_tools:register_plain", "free_tools:occupation_index",
+        "free_tools:visa_runway", "free_tools:how_it_works", "free_tools:occupation_index",
         "free_tools:occupation_detail",
-        "stories:index", "stories:detail", "legal:privacy", "legal:terms",
+        "free_tools:old_register", "free_tools:old_guides", "free_tools:old_names_guide", "legal:privacy", "legal:terms",
         "billing:sumup_webhook",
     }
 
@@ -100,7 +100,7 @@ class PlatformTests(TestCase):
         response = self.client.get("/")
         self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:role_discover")}">Your roles</a>')
         self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:search")}">Sponsors</a>')
-        self.assertContains(response, f'<a class="masthead-link" href="{reverse("stories:index")}">Guides</a>')
+        self.assertNotContains(response, ">Guides</a>")
         self.assertNotContains(response, ">Jobs</a>")  # the register lists licences, not jobs
 
     def test_log_in_sits_beside_create_account(self):
@@ -130,26 +130,27 @@ class PlatformTests(TestCase):
         self.assertContains(response, "not an official list")
         self.assertNotContains(response, "on the sponsor register")  # the register has no occupation codes
 
-    def test_home_keeps_the_wordmark_but_not_the_placeholder_office(self):
+    def test_home_has_no_giant_wordmark_and_no_placeholder_office(self):
         response = self.client.get("/")
-        self.assertContains(response, "data-tech-text")
+        self.assertNotContains(response, "data-tech-text")  # the name lives in the top bar; the hero starts the page
+        self.assertContains(response, 'class="wordmark"')
         self.assertNotContains(response, "hero-office")
 
     def test_footer_links_the_free_tools(self):
         footer = self.client.get("/").content.decode().split('class="footer-links"', 1)[1]
-        for name in ("free_tools:register_plain", "free_tools:visa_runway"):
+        for name in ("free_tools:how_it_works", "free_tools:visa_runway"):
             self.assertIn(f'href="{reverse(name)}"', footer, name)
 
     def test_phone_menu_carries_the_section_links(self):
         sheet = self.client.get("/").content.decode().split('id="account-sheet"', 1)[1].split("</nav>", 1)[0]
-        for name in ("jobs:role_discover", "jobs:search", "stories:index"):
+        for name in ("jobs:role_discover", "jobs:search"):
             self.assertIn(f'href="{reverse(name)}"', sheet, name)
 
 
 class PageBasicsTests(TestCase):
     PAGES = [
         "/", "/jobs/", "/jobs/discover/", "/jobs/shortlist/", "/jobs/companies/", "/disciplines/",
-        "/stories/", "/legal/privacy/", "/legal/terms/", "/tools/visa-runway/", "/tools/register/",
+        "/how-it-works/", "/legal/privacy/", "/legal/terms/", "/tools/visa-runway/",
         "/login/", "/register/",
     ]
 
@@ -264,6 +265,27 @@ class EmailBackendTests(SimpleTestCase):
                 self.prod_settings(**{"RESEND_API_KEY": "re_test_dummy", name: ""})
 
 
+class RequestSizeTests(SimpleTestCase):
+    """Django has no cap on upload size, and the CSRF check parses the body before login is checked."""
+
+    def post(self, length):
+        return self.client.post(reverse("jobs:cv_pack"), {}, CONTENT_LENGTH=str(length))
+
+    def test_a_body_over_the_cap_is_refused_before_anything_parses_it(self):
+        response = self.post(settings.MAX_REQUEST_BYTES + 1)
+        self.assertEqual(response.status_code, 413)
+
+    def test_the_refusal_still_carries_the_security_headers(self):
+        response = self.post(settings.MAX_REQUEST_BYTES + 1)
+        self.assertEqual(response["X-Frame-Options"], "DENY")
+        self.assertIn("default-src", response["Content-Security-Policy"])
+        self.assertIn("camera=()", response["Permissions-Policy"])
+
+    def test_a_body_at_the_cap_still_reaches_the_app(self):
+        response = self.post(settings.MAX_REQUEST_BYTES)
+        self.assertEqual(response.status_code, 302)  # on to the login page, not refused
+
+
 class NoPopoverTests(SimpleTestCase):
     def test_the_menu_sheet_is_hidden_where_popovers_do_not_exist(self):
         css = (settings.BASE_DIR / "static/css/components.css").read_text(encoding="utf-8")
@@ -280,7 +302,7 @@ class FontDisclosureTests(TestCase):
 
 class SketchTests(TestCase):
     def test_each_page_shows_its_own_sketch_with_alt_text(self):
-        pages = {"/": "sketch-town", reverse("jobs:part_time"): "sketch-high-street", "/stories/": "sketch-records"}
+        pages = {reverse("jobs:part_time"): "sketch-high-street"}
         for url, name in pages.items():
             with self.subTest(url=url):
                 html = self.client.get(url).content.decode()

@@ -139,7 +139,7 @@ main { display: block; }
   text-decoration: none;
   white-space: nowrap;
 }
-a.wordmark:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { a.wordmark:hover { color: var(--color-wine); } }
 
 /* Plain mono links. The current page is marked by an underline as well as colour. */
 .masthead-link {
@@ -151,7 +151,7 @@ a.wordmark:hover { color: var(--color-wine); }
   text-decoration: none;
   transition: color 0.2s ease;
 }
-.masthead-link:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .masthead-link:hover { color: var(--color-wine); } }
 .masthead-link[aria-current="page"] {
   color: var(--color-wine);
   text-decoration: underline;
@@ -178,9 +178,11 @@ a.wordmark:hover { color: var(--color-wine); }
 }
 /* Pale capsules: the primary one is told apart by its ink edge. */
 .pill--primary { background-color: var(--color-panel); border-color: var(--color-ink); color: var(--color-ink); }
-.pill--primary:hover, .pill--primary:active { background-color: var(--color-white); }
+.pill--primary:active { background-color: var(--color-white); }
+@media (hover: hover) and (pointer: fine) { .pill--primary:hover { background-color: var(--color-white); } }
 .pill--secondary { background-color: var(--color-canvas); border-color: var(--color-rule); color: var(--color-ink); }
-.pill--secondary:hover, .pill--secondary:active { background-color: var(--color-panel); }
+.pill--secondary:active { background-color: var(--color-panel); }
+@media (hover: hover) and (pointer: fine) { .pill--secondary:hover { background-color: var(--color-panel); } }
 
 /* Phones get a Menu button and a bottom sheet; wider screens keep the links in the masthead.
    Browsers without native popovers keep the links everywhere. */
@@ -356,7 +358,7 @@ a.wordmark:hover { color: var(--color-wine); }
   background-color: var(--color-mist);
   transition: background-color 0.2s ease;
 }
-.editorial-card:hover { background-color: var(--color-rule); }
+@media (hover: hover) and (pointer: fine) { .editorial-card:hover { background-color: var(--color-rule); } }
 .editorial-card__thumb {
   border-radius: var(--radius-thumb);
   overflow: clip;
@@ -386,7 +388,7 @@ a.wordmark:hover { color: var(--color-wine); }
   text-underline-offset: 0.25em;
   transition: color 0.2s ease;
 }
-.editorial-card__link:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .editorial-card__link:hover { color: var(--color-wine); } }
 
 /* Diagonal arrow notch: the white wedge that merges with the page.
    It is decoration only, so it is never a tab stop. */
@@ -421,7 +423,7 @@ a.wordmark:hover { color: var(--color-wine); }
   text-decoration: none;
   transition: background-color 0.2s ease;
 }
-.index-card:hover { background-color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .index-card:hover { background-color: var(--color-wine); } }
 .index-card__eyebrow {
   margin: 0;
   color: var(--color-marker);
@@ -459,7 +461,7 @@ a.wordmark:hover { color: var(--color-wine); }
   border-left: 1px solid var(--color-rule);
   transition: background-color 0.2s ease;
 }
-.proof-cell:hover { background-color: var(--color-hover); }
+@media (hover: hover) and (pointer: fine) { .proof-cell:hover { background-color: var(--color-hover); } }
 /* The yellow square straddles the top of each divider. */
 .proof-cell::before {
   content: "";
@@ -492,7 +494,7 @@ a.wordmark:hover { color: var(--color-wine); }
   text-decoration: none;
   transition: color 0.2s ease;
 }
-.proof-cell__link:hover { color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .proof-cell__link:hover { color: var(--color-ink); } }
 
 /* The tighter editorial intro used by an index or collection page. */
 .editorial-intro { display: flex; flex-direction: column; gap: var(--space-16); max-width: 760px; }
@@ -670,7 +672,7 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   text-transform: none;
   cursor: pointer;
 }
-.form fieldset div div label:hover { background: var(--color-rule); }
+@media (hover: hover) and (pointer: fine) { .form fieldset div div label:hover { background: var(--color-rule); } }
 .form fieldset div div label:has(input:checked) {
   background: var(--color-canvas);
   outline: 2px solid var(--color-ink);
@@ -693,10 +695,11 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--color-wine);
   font: var(--type-list-copy);
   letter-spacing: var(--track-list-copy);
 }
+/* Every error message. 600 is the heaviest weight the body font ships. Element selectors outrank the type classes. */
+.errorlist, p.error-text, h2.error-text { color: var(--color-error); font-family: var(--font-body); font-weight: 600; }
 
 .form-links {
   display: flex;
@@ -708,7 +711,7 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   text-transform: uppercase;
 }
 .form-links a { display: inline-flex; align-items: center; min-height: 44px; } /* 44px tap target */
-.form-links a:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .form-links a:hover { color: var(--color-wine); } }
 
 /* Utility footer: hairline top, wordmark left, links centre, copyright right. */
 .footer { border-top: 1px solid var(--color-rule); }
@@ -742,7 +745,7 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   text-decoration: none;
   transition: color 0.2s ease;
 }
-.footer-link:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .footer-link:hover { color: var(--color-wine); } }
 button.footer-link { border: 0; background: none; cursor: pointer; }
 .footer-copyright { margin: 0; color: var(--color-ink); }
 .footer-note { max-width: 640px; margin: var(--space-24) 0 0; color: var(--color-copy); }
@@ -1023,7 +1026,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   color: inherit;
   transition: background-color 0.2s ease;
 }
-.occupation-item__link:hover { background: var(--color-mist); }
+@media (hover: hover) and (pointer: fine) { .occupation-item__link:hover { background: var(--color-mist); } }
 .occupation-item__code { display: block; margin-bottom: var(--space-4); }
 .occupation-item__title { color: var(--color-copy); }
 
@@ -1303,7 +1306,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .hero.hero--orbit h1 { width: 100%; max-width: none; }
 .orbit-line { display: block; }
 .orbit-line--end { text-align: right; }
-.hero--orbit .orbit-line + .orbit-line { margin-top: clamp(24px, 9vh, 112px); }
+.hero--orbit .orbit-line + .orbit-line { margin-top: clamp(24px, 9vh, 112px); margin-top: clamp(24px, 9svh, 112px); }
 .hero--orbit .hero-actions { justify-content: flex-start; }
 .hero--orbit .hero-note { margin-top: var(--space-16); }
 @media (prefers-reduced-motion: no-preference) {
@@ -1386,3 +1389,58 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
   .finding__track::after { content: ""; display: block; width: 40%; height: 100%; background-color: var(--color-ink); animation: finding 1.2s ease-in-out infinite; }
 }
 @keyframes finding { from { translate: -100% 0; } to { translate: 250% 0; } }
+
+/* Home, below the hero: three tasks, one warning, where the list comes from. */
+.task-section { padding-block: clamp(56px, 8vw, 96px); }
+.task-section + .task-section { padding-top: 0; } /* never two section gaps stacked */
+.trust-strip { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.trust-strip a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Pathway hero: a canvas scene behind the headline. Colours come from the tokens, text stays on top.
+   Heights use svh so a phone's address bar does not push the buttons off screen. */
+.pathway { position: relative; isolation: isolate; overflow: clip; display: flex; min-height: clamp(34rem, 100svh - var(--masthead-offset, 0px), 60rem); }
+.pathway__layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pathway__veil {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(90% 60% at 0% 0%, color-mix(in srgb, var(--color-canvas) 85%, transparent) 0%, transparent 62%),
+    radial-gradient(80% 60% at 0% 100%, color-mix(in srgb, var(--color-canvas) 96%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 85%, transparent) 45%, transparent 80%);
+}
+.pathway__inner { position: relative; width: 100%; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-40); padding-block: var(--space-56) var(--space-48); }
+.pathway__top, .pathway__bottom { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-16); text-align: left; }
+.pathway__top > *, .pathway__bottom > * { margin: 0; }
+.pathway__title { max-width: none; font-size: clamp(2.25rem, 4.6vw, 4.5rem); }
+.pathway .hero-actions { justify-content: flex-start; flex-wrap: nowrap; }
+.pathway .hero-lead { max-width: 34ch; }
+.pathway .hero-note { margin-top: var(--space-8); }
+@media (max-width: 40rem) {
+  .pathway .hero-actions { flex-direction: column; align-items: stretch; width: 100%; }
+  .pathway .hero-actions .pill { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pathway__title, .pathway .hero-lead { animation: hero-reveal 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .pathway .hero-lead { animation-delay: 250ms; }
+}
+
+/* The main action has to stick out of the scene: solid ink with light text (the marker yellow stays a small mark, per the style rules). */
+.pathway .pill--primary { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-white); }
+.pathway .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .pathway .pill--primary:hover { background-color: var(--color-white); color: var(--color-ink); } }
+/* Phones: the scene gets a clear band of its own between the headline and the small text.
+   The band shrinks on short screens so "Create account" stays on the first screen. */
+.pathway__band { display: none; }
+@media (max-width: 40rem) {
+  .pathway__veil { display: none; }
+  .pathway__band { display: block; flex: none; height: clamp(6rem, 20svh, 14rem); }
+  .pathway__inner { gap: var(--space-16); padding-block: var(--space-32) var(--space-32); }
+  .pathway { min-height: 0; }
+  .pathway .hero-lead { font-size: 1.0625rem; }
+}
+/* Short phones (about 667px high): tighten everything above the buttons. */
+@media (max-width: 40rem) and (max-height: 720px) {
+  .pathway__band { height: 6rem; }
+  .pathway__inner { gap: var(--space-12); padding-block: var(--space-16) var(--space-24); }
+  .pathway__title { font-size: 2rem; }
+  .pathway .hero-lead { font-size: 1rem; }
+  .pathway .pill { min-height: 44px; }
+}

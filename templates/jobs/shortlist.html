@@ -25,6 +25,7 @@
         </form>
         {% endif %}
         <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Change role families</a>
+        {% if has_vacancies %}<a class="pill pill--secondary" href="{% url 'jobs:vacancy_list' %}">Open roles</a>{% endif %}
       </div>
       <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
@@ -103,7 +104,7 @@
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Results</p>
-      <h2 class="t-heading section-head__title">{{ total }} matching employer{{ total|pluralize }}</h2>
+      <h2 class="t-heading section-head__title">{{ total|floatformat:"g" }} matching employer{{ total|pluralize }}</h2>
       {% if selected_roles or selected_location or selected_band %}
       <p class="section-head__support">
         {% if selected_roles %}Role families: {% for role in selected_roles %}{{ role.title }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
@@ -144,13 +145,14 @@
       </li>
       {% empty %}
       <li class="result-item result-item--empty">
-        <p class="t-body">No results for these filters. A name that is missing is not a no: the register lists legal company names. Try the legal name, or <a href="{% url 'jobs:employer_check' %}">check an employer by name</a>.</p>
+        {% url 'jobs:employer_check' as check_url %}
+        {% include "includes/empty.html" with line="No results. A missing name is not a no." href=check_url button="Check by name" %}
       </li>
       {% endfor %}
     </ul>
 
     {% if total > shortlist_items|length %}
-    <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}The free view names {{ shortlist_items|length }} of them. Paid access to the rest is not open yet.{% endif %}</p>
+    <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}The free view is showing {{ shortlist_items|length }} of {{ total|floatformat:"g" }}. You can <a href="{% url 'jobs:employer_check' %}">check any employer by name</a> to see whether it holds a sponsor licence.{% endif %}</p>
     {% endif %}
   </div>
 </section>
