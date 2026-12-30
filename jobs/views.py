@@ -3,9 +3,8 @@ import logging
 from collections import Counter
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.db.models import Count, Q, Case, When, IntegerField
-from django.shortcuts import get_object_or_404, render, redirect
+from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET, require_http_methods
-from django.http import JsonResponse
 from django.conf import settings
 
 from jobs.models import Vacancy
@@ -361,13 +360,3 @@ def vacancy_detail(request, pk: int):
     vacancy = get_object_or_404(Vacancy, pk=pk)
     context = {"vacancy": vacancy}
     return render(request, "jobs/vacancy_detail.html", context)
-
-
-@login_required
-@require_GET
-def checkout_start(request, tier: str):
-    """Redirect to billing checkout for the given tier."""
-    from billing.models import Tier
-    if tier not in dict(Tier.choices):
-        return JsonResponse({"error": "Invalid tier"}, status=400)
-    return redirect("billing:checkout_start", tier=tier)

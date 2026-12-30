@@ -1,7 +1,6 @@
 """
-Jobs models: Vacancies, Saved roles, etc.
+Jobs models: vacancies.
 """
-from django.conf import settings
 from django.db import models
 
 
@@ -68,24 +67,3 @@ class Vacancy(models.Model):
 
     def __str__(self):
         return f"{self.title} at {self.company_name}"
-
-
-class SavedRole(models.Model):
-    """User-saved roles from shortlist."""
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="saved_roles"
-    )
-    # Could link to Vacancy or just store role details
-    role_title = models.CharField(max_length=300)
-    soc_code = models.CharField(max_length=4, blank=True)
-    location = models.CharField(max_length=200, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        db_table = "saved_roles"
-        unique_together = ["user", "role_title", "location"]
-
-    def __str__(self):
-        return f"{self.user.email} → {self.role_title}"

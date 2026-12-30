@@ -27,7 +27,7 @@ State on 6 Dec 2026, updated 11 Dec 2026 (docs audit, see the dated notes). Each
 
 ## Open questions
 
-- **Leftovers of the job-board scope.** `PRD.md` 1.1 (7 Dec) dropped the applications pipeline, saved roles, employer posting and salaries, and puts the account page at `/account/`. `/jobs/dashboard/` is gone. Still in the code, to delete: the `SavedRole` and `billing.Application` models (each needs a migration), the orphan `templates/jobs/post.html`, and the unrouted `jobs.views.checkout_start`.
+- **Leftovers of the job-board scope.** `PRD.md` 1.1 (7 Dec) dropped the applications pipeline, saved roles, employer posting and salaries, and puts the account page at `/account/`. `/jobs/dashboard/` is gone. *30 Dec 2026: the leftovers (the `SavedRole` and `billing.Application` models, `templates/jobs/post.html` and `jobs.views.checkout_start`) are deleted.*
 - **Which pages need login.** `PRD.md` 1.1 records sponsor search, companies, vacancies, role discovery and the shortlist as public in the current build, which suits search traffic (§8A.1 and open question 8). It waits on the founder's confirmation; making any of them private means changing the `PUBLIC` list in `config/tests.py` on purpose.
 - **`PRD.md` and `PLAN.md` disagree on scope.** The PRD added payments, CV Pack and part-time mode, which the first build brief excluded. `PLAN.md` has not been reconciled with it.
 
