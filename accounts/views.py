@@ -9,15 +9,17 @@ from django.http import HttpResponseBadRequest
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
-from accounts.forms import LoginForm, RegisterForm
+from accounts.forms import LoginForm, ProfileForm, RegisterForm
 from accounts.models import Profile, User
 from accounts.security import audit, client_ip, over_limit, private_hash, rate_limited
+from free_tools.views import SOON_DAYS, days_until
+from reference.models import SocOccupation
 
 HOUR, QUARTER_HOUR = 60 * 60, 15 * 60  # rate-limit windows, PLAN.md A6
 
 
-def message(request, heading, *paragraphs, action=None, status=200, switch_to=None):
-    context = {"heading": heading, "paragraphs": paragraphs, "action": action, "switch_to": switch_to}
+def message(request, heading, *paragraphs, action=None, status=200):
+    context = {"heading": heading, "paragraphs": paragraphs, "action": action}
     return render(request, "accounts/message.html", context, status=status)
 
 
@@ -107,19 +109,32 @@ def verify_email(request, token):
 
 
 @login_required
-@require_GET
+@require_http_methods(["GET", "POST"])
 def account(request):
     profile = request.user.profile  # always the signed-in user's own record; no ids in URLs
-    if profile.mode == Profile.Mode.PART_TIME:
-        return redirect("jobs:part_time")
-    return message(
-        request, "Your account",
-        f"Signed in as {request.user.email}.",
-        "You chose: a full-time job with visa sponsorship.",
-        "Start with the roles your degree and skills point to, then see which employers hold a sponsor licence.",
-        action=(reverse("jobs:role_discover"), "Find your roles"),
-        switch_to=Profile.Mode.PART_TIME,
-    )
+    visa_end = profile.visa_end_date  # the saved date: validation below writes into the instance
+    form = ProfileForm(request.POST if request.method == "POST" else None, instance=profile)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("account")
+
+    part_time = profile.mode == Profile.Mode.PART_TIME
+    if part_time:
+        next_step = (reverse("jobs:part_time"), "See part-time roles")
+    elif profile.role_codes:
+        next_step = (reverse("jobs:shortlist"), "See your shortlist")
+    else:
+        next_step = (reverse("jobs:role_discover"), "Find your roles")
+    days_left = days_until(visa_end) if visa_end else None
+    return render(request, "accounts/account.html", {
+        "profile": profile,
+        "form": form,
+        "next_step": next_step,
+        "days_left": days_left,
+        "visa_soon": days_left is not None and 0 <= days_left < SOON_DAYS,
+        "saved_roles": SocOccupation.objects.filter(code__in=profile.role_codes).order_by("title"),
+        "switch_to": Profile.Mode.FULL_TIME if part_time else Profile.Mode.PART_TIME,
+    })
 
 
 @login_required

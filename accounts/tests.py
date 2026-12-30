@@ -1,5 +1,7 @@
 import json
 import re
+from datetime import date, timedelta
+
 from pathlib import Path
 from smtplib import SMTPRecipientsRefused
 from unittest import mock
@@ -247,10 +249,12 @@ class AccessTests(TestCase):
         self.assertContains(response, f'<a class="pill pill--primary" href="{reverse("jobs:role_discover")}">Find your roles</a>')
         self.assertNotContains(response, "being built")
 
-    def test_part_time_account_goes_to_the_part_time_page(self):
+    def test_part_time_account_shows_the_same_home_with_part_time_first(self):
         make_user(mode=Profile.Mode.PART_TIME)
         self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
-        self.assertRedirects(self.client.get(reverse("account")), reverse("jobs:part_time"))
+        response = self.client.get(reverse("account"))
+        self.assertContains(response, f'<a class="pill pill--primary" href="{reverse("jobs:part_time")}">See part-time roles</a>')
+        self.assertContains(response, "Your details")
 
     def test_both_doors_link_to_cv_help(self):
         for mode, page in ((Profile.Mode.FULL_TIME, "account"), (Profile.Mode.PART_TIME, "jobs:part_time")):
@@ -434,3 +438,40 @@ class InviteCodeTests(TestCase):
     def test_with_no_code_configured_sign_up_works(self):
         self.assertRedirects(self.register(), reverse("check_email"))
         self.assertEqual(User.objects.count(), 1)
+
+
+class ProfileTests(TestCase):
+    def setUp(self):
+        self.user = make_user()
+        self.client.force_login(self.user)
+
+    def save(self, **data):
+        return self.client.post(reverse("account"), data)
+
+    def test_details_save_and_past_visa_dates_are_allowed(self):
+        response = self.save(degree="Business", skills="Excel, SQL", city="Leeds", visa_end_date="2020-01-31")
+        self.assertRedirects(response, reverse("account"))
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual((profile.degree, profile.city, str(profile.visa_end_date)), ("Business", "Leeds", "2020-01-31"))
+        self.assertContains(self.client.get(reverse("account")), "has passed")
+
+    def test_long_city_and_bad_date_are_refused(self):
+        response = self.save(city="x" * 61, visa_end_date="31/31/2027")
+        self.assertEqual(set(response.context["form"].errors), {"city", "visa_end_date"})
+        self.assertEqual(Profile.objects.get(user=self.user).city, "")
+
+    def test_days_left_and_the_six_month_warning_are_in_words(self):
+        Profile.objects.filter(user=self.user).update(visa_end_date=date.today() + timedelta(days=10))
+        self.assertContains(self.client.get(reverse("account")), "10 days left on your visa. That is less than 6 months.")
+
+    def test_another_students_details_never_show(self):
+        other = make_user("student2@example.test")
+        Profile.objects.filter(user=other).update(degree="Archaeology", city="Truro")
+        response = self.client.get(reverse("account"))
+        self.assertNotContains(response, "Archaeology")
+        self.assertNotContains(response, "Truro")
+
+    def test_privacy_page_names_each_field(self):
+        response = self.client.get(reverse("legal:privacy"))
+        for words in ("degree subject", "key skills", "city", "visa end date", "role families"):
+            self.assertContains(response, words)

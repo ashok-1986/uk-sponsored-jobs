@@ -47,6 +47,13 @@ class RegisterForm(forms.Form):
         return cleaned
 
 
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["degree", "skills", "city", "visa_end_date"]
+        widgets = {"visa_end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+
 class LoginForm(AuthenticationForm):
     # One message for an unknown email and a wrong password, so neither reveals which accounts exist.
     error_messages = {

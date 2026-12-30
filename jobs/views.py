@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET, require_http_methods
 from django.conf import settings
 
+from accounts.models import Profile
 from jobs.models import Vacancy
 from reference.models import SocDegreeMap, SocOccupation, SocSkillMap
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
@@ -126,14 +127,19 @@ def part_time(request):
 @require_GET
 def shortlist(request):
     """Shortlist: ranked sponsors filtered by selected role families + location + band."""
-    # Get selected role families from session or GET
+    # Codes in the URL are a fresh choice: kept on the profile when signed in, else in the session.
     role_codes = request.GET.getlist("role_code")
-    if not role_codes and request.session.get("selected_roles"):
-        role_codes = request.session.get("selected_roles", [])
-
-    # Store in session for persistence
+    signed_in = request.user.is_authenticated
+    profiles = Profile.objects.filter(user=request.user) if signed_in else Profile.objects.none()
     if role_codes:
-        request.session["selected_roles"] = role_codes
+        if signed_in:
+            known = list(SocOccupation.objects.filter(code__in=role_codes).values_list("code", flat=True))
+            if known:
+                profiles.update(role_codes=known)
+        else:
+            request.session["selected_roles"] = role_codes
+    else:
+        role_codes = profiles.values_list("role_codes", flat=True).first() or request.session.get("selected_roles", [])
 
     location = request.GET.get("location", "").strip()
     band = request.GET.get("band", "").strip()

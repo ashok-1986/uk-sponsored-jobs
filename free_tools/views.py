@@ -18,6 +18,12 @@ from sponsors.stats import index_facts, organisation_bands, proof_items
 # https://www.gov.uk/graduate-visa, read 10 December 2026. The length depends on the application date.
 # A doctorate gets 3 years, which this tool does not count.
 GRADUATE_18_MONTHS_FROM = date(2027, 1, 1)
+SOON_DAYS = 180  # under this, the visa counts as ending soon
+
+
+def days_until(day):
+    """Days from today to a visa date; negative once it has passed."""
+    return (day - date.today()).days
 
 
 def add_months(day, months):
@@ -42,7 +48,7 @@ def visa_runway_planner(request):
     if visa_expiry:
         try:
             expiry = date.fromisoformat(visa_expiry)
-            days_left = (expiry - today).days
+            days_left = days_until(expiry)
             months_left = days_left / 30.44
             result["days_left"] = max(0, days_left)
             result["months_left"] = round(max(0, months_left), 1)
@@ -85,7 +91,7 @@ def visa_runway_planner(request):
             result["error"] = "Invalid application_date format. Use YYYY-MM-DD."
 
     # Add contextual advice
-    if result.get("days_left", 0) < 180 and not result.get("expired", False):
+    if result.get("days_left", 0) < SOON_DAYS and not result.get("expired", False):
         result["advice"] = "Your visa expires in less than 6 months. Start job hunting now or prepare visa extension."
     elif result.get("expired"):
         result["advice"] = "Your visa has expired. You must leave the UK or have a valid application pending."
