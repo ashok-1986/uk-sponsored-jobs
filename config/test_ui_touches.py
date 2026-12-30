@@ -42,7 +42,7 @@ class HomeTileTests(TestCase):
         below = self.below_the_hero()
         opening = below.rindex("<", 0, below.index('class="licence-tile"'))  # so a linked band is caught too
         band = below[opening : below.index("</section>")]
-        self.assertIn(">A licence is not a job offer</h2>", band)
+        self.assertIn(">A licence is not a job offer</h3>", band)
         self.assertIn("A licence means an employer can sponsor. It does not mean they are hiring.", band)
         self.assertNotIn("<a ", band)
 
