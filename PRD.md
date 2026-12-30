@@ -173,7 +173,7 @@ International students in the UK don't know which roles their degree/strengths q
 - **No vacancies here.** The register lists licences, not jobs, and the page carries the licence-only note
 
 ### 4.3 Vacancy Page (`/jobs/vacancy/<id>/`) — Public in the current build (§8A.1)
-- **Source:** a vacancy read from the employer's own public careers feed (Greenhouse, Lever, Ashby or RSS)
+- **Source:** a vacancy read from the employer's own public careers feed (Greenhouse, Lever or Ashby) *(RSS not read, 30 Dec 2026)*
 - **Meta:** Burgundy eyebrow metadata line; the title; 720px-feel body column at 18px; "About the role" and "About the employer" sections
 - **Actions:** Primary "Apply on the employer's site" (opens the employer's page in a new tab; ink, hover burgundy) + Secondary "View employer profile" (pale gray, hover yellow), 12px apart
 - **No in-site application.** No apply form, no saved jobs, no post-apply status
