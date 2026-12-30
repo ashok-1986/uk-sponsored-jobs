@@ -2,15 +2,14 @@
 {% block title %}Check an employer · UK Sponsorship Portal{% endblock %}
 {% block content %}
 
-<section class="chapter">
+<section class="hero-screen" id="top">
   <div class="container">
-    <div class="section-head">
+    <div class="hero">
       <p class="eyebrow">Check an employer</p>
-      <h1 class="t-heading section-head__title">Is this employer on the sponsor register?</h1>
-      <p class="section-head__support">Enter the employer's legal company name. For several employers, put one name on each line (up to 20).</p>
-    </div>
+      <h1 class="t-display">Is this employer on the sponsor register?</h1>
+      <p class="t-lead hero-lead">Enter the employer's legal company name. For several employers, put one name on each line (up to 20).</p>
 
-    <form class="search-form" method="get" action="{% url 'jobs:employer_check' %}">
+    <form class="search-form search-form--stack" method="get" action="{% url 'jobs:employer_check' %}#results">
       <div class="search-form__row">
         <label class="search-form__label" for="id_q">Employer legal name</label>
         <textarea class="search-form__input" id="id_q" name="q" rows="4">{{ query }}</textarea>
@@ -19,7 +18,12 @@
         <button type="submit" class="pill pill--primary">Check register</button>
       </div>
     </form>
+    </div>
+  </div>
+</section>
 
+<section class="chapter" id="results">
+  <div class="container">
     {% for name in too_short %}
     <p class="t-list-copy">Too short to search: {{ name }}. Type the full legal name of the employer.</p>
     {% endfor %}

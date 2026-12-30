@@ -1449,3 +1449,12 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 /* Privacy and terms: sized headings instead of the browser defaults. */
 .legal-content h2 { margin: var(--space-32) 0 var(--space-8); font: var(--type-card-heading); letter-spacing: var(--track-card-heading); }
 .legal-content h3 { margin: var(--space-20) 0 var(--space-4); font: var(--type-lead); letter-spacing: var(--track-lead); }
+
+/* One size per heading level on every page: 120/56/32px from 1280px wide, 48/32/24px on phones.
+   !important so that no page or component class can set its own heading size. */
+h1 { font-size: clamp(3rem, 9.375vw, 7.5rem) !important; line-height: 1 !important; overflow-wrap: break-word; }
+h2 { font-size: clamp(2rem, 4.375vw, 3.5rem) !important; line-height: 1.1 !important; overflow-wrap: break-word; }
+h3 { font-size: clamp(1.5rem, 2.5vw, 2rem) !important; line-height: 1.2 !important; overflow-wrap: break-word; }
+
+/* A form inside a centred hero, one field above its button. */
+.search-form.search-form--stack { grid-template-columns: 1fr; width: 100%; }
