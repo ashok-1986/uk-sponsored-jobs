@@ -3,7 +3,7 @@ import logging
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
-from jobs.services import EntitlementService
+from billing.tiers import EntitlementService
 from jobs.cv_services import CVParser, JDParser, CVMatcher
 
 

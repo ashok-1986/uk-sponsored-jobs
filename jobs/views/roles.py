@@ -5,7 +5,8 @@ from django.views.decorators.http import require_GET
 from accounts.models import Profile
 from reference.models import SocOccupation
 from sponsors.models import CompaniesHouseMatch, Sponsor
-from jobs.services import RoleDiscoveryService, ShortlistService, EntitlementService
+from billing.tiers import EntitlementService
+from jobs.services import RoleDiscoveryService, ShortlistService
 
 
 FREE_EMPLOYERS = 3   # PRD 8.1: free gets the match count and 3 named employers
