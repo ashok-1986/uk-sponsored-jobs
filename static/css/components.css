@@ -849,6 +849,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   flex-wrap: wrap;
   gap: var(--space-12);
   margin-top: var(--space-8);
+  align-self: end; /* beside a tall field the button keeps its own height */
 }
 
 /* Jobs: results list */
@@ -871,7 +872,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   background: var(--color-canvas);
 }
 .result-item__main { min-width: 0; overflow-wrap: anywhere; }
-.result-item__name { margin: 0 0 var(--space-8); overflow-wrap: anywhere; } /* register names can be one long word */
+.result-item__name { margin: 0 0 var(--space-8); overflow-wrap: anywhere; font: var(--type-proof-title); letter-spacing: var(--track-proof-title); } /* register names can be one long word */
 .result-item__meta {
   display: flex;
   flex-wrap: wrap;
@@ -1444,3 +1445,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
   .pathway .hero-lead { font-size: 1rem; }
   .pathway .pill { min-height: 44px; }
 }
+
+/* Privacy and terms: sized headings instead of the browser defaults. */
+.legal-content h2 { margin: var(--space-32) 0 var(--space-8); font: var(--type-card-heading); letter-spacing: var(--track-card-heading); }
+.legal-content h3 { margin: var(--space-20) 0 var(--space-4); font: var(--type-lead); letter-spacing: var(--track-lead); }
