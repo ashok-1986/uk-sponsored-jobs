@@ -1,4 +1,6 @@
-"""Three small touches: the changing headline word, the task cards and the wait bar."""
+"""Three small touches: the changing headline word, the homepage tiles and the wait bar."""
+
+import re
 
 from django.conf import settings
 from django.test import TestCase
@@ -21,20 +23,46 @@ class RotatingWordTests(TestCase):
         self.assertIn("if (!hovered && !paused && !reduced.matches)", callback)
 
 
-class TaskCardTests(TestCase):
-    def test_three_task_cards_follow_the_hero_and_need_no_picture(self):
+class HomeTileTests(TestCase):
+    def below_the_hero(self):
         html = self.client.get(reverse("home")).content.decode()
-        places = [html.index(t) for t in ("hero-note", "Find your roles</h3>", "Search licensed sponsors", "Check your visa time</h3>")]
-        self.assertEqual(places, sorted(places))
-        below = html[html.index('class="task-section"') : html.index("</main>")]
-        self.assertNotIn("<img", below)
-        for name in ("jobs:role_discover", "free_tools:visa_runway", "free_tools:how_it_works"):
-            self.assertIn(f'href="{reverse(name)}"', below)
-        self.assertIn(f'action="{reverse("jobs:search")}"', below)
-        self.assertIn('name="q"', below)
-        self.assertNotIn("pill--primary", below)  # the hero holds the one primary button
-        self.assertEqual(below.count("A licence is not a job offer."), 1)
-        self.assertIn('<h2 class="t-heading">A licence is not a job offer.</h2>', below)  # reachable by heading
+        return html[html.index('class="task-section"') : html.index("</main>")]
+
+    def test_each_tile_has_a_heading_one_line_and_one_link(self):
+        below = self.below_the_hero()
+        tiles = re.findall(r'<li class="tile".*?</li>', below, flags=re.S)
+        for tile, name, heading in zip(tiles, ("jobs:role_discover", "jobs:search", "free_tools:visa_runway"),
+                                       ("Pick your role", "Find sponsors in your town", "See your visa time left"), strict=True):
+            with self.subTest(heading=heading):
+                self.assertEqual((tile.count("<h3 "), tile.count("<p "), tile.count("<a ")), (1, 1, 1))
+                self.assertIn(f'href="{reverse(name)}"', tile)
+                self.assertIn(heading, tile)
+
+    def test_the_licence_band_is_a_statement_not_a_link(self):
+        below = self.below_the_hero()
+        opening = below.rindex("<", 0, below.index('class="licence-tile"'))  # so a linked band is caught too
+        band = below[opening : below.index("</section>")]
+        self.assertIn(">A licence is not a job offer</h2>", band)
+        self.assertIn("A licence means an employer can sponsor. It does not mean they are hiring.", band)
+        self.assertNotIn("<a ", band)
+
+    def test_every_picture_has_alt_text_and_its_size(self):
+        images = re.findall(r"<img [^>]*>", self.below_the_hero())
+        self.assertEqual(len(images), 4)
+        for image in images:
+            self.assertRegex(image, r'\salt="\s*[^\s"][^"]*"')
+            self.assertIn('width="480" height="360"', image)
+
+    def test_hover_only_answers_a_fine_pointer_and_nothing_transitions_all(self):
+        css = (settings.BASE_DIR / "static/css/sketch.css").read_text(encoding="utf-8")
+        self.assertNotRegex(css, r"transition:\s*all")
+        start = css.index("@media (hover: hover) and (pointer: fine) {")
+        end = css.index("\n}", start)
+        outside = css[:start] + css[end:]
+        # A :hover outside may only cancel movement, as the reduced-motion block does.
+        for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", outside):
+            if ":hover" in selectors:
+                self.assertEqual(body.strip(), "transform: none;", selectors.strip())
 
 
 class FindingRolesTests(TestCase):
