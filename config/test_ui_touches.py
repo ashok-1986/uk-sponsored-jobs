@@ -79,3 +79,27 @@ class FindingRolesTests(TestCase):
         handler = script.split('addEventListener("pageshow"')[1].split("});")[0]  # the handler's own body
         self.assertIn('removeAttribute("data-busy")', handler)
         self.assertIn("Finding roles...", script)
+
+
+class ProposedPageTests(TestCase):
+    def test_no_page_loads_the_giant_wordmark(self):
+        for template in (settings.BASE_DIR / "templates").rglob("*.html"):
+            with self.subTest(template=template.name):
+                self.assertNotRegex(template.read_text(encoding="utf-8"), "TechText|data-tech-text")
+
+    def test_form_labels_have_no_trailing_colon(self):
+        for name in ("register", "login", "password_reset"):
+            with self.subTest(page=name):
+                self.assertNotRegex(self.client.get(reverse(name)).content.decode(), r":</(label|legend)>")
+
+    def test_example_degrees_and_a_quiet_browse_link(self):
+        html = self.client.get(reverse("jobs:role_discover")).content.decode()
+        for word in ("Business", "Data", "Marketing"):
+            self.assertIn(f">{word}</button>", html)
+        self.assertIn('class="text-link t-list-copy">Browse degrees and skills</a>', html)
+
+    def test_absence_from_the_list_is_not_called_proof(self):
+        html = self.client.get(reverse("free_tools:how_it_works")).content.decode()
+        self.assertIn("we cannot confirm a licence", html)
+        self.assertNotIn("sponsor a Skilled Worker visa.", html)
+

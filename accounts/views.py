@@ -9,7 +9,7 @@ from django.http import HttpResponseBadRequest
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
-from accounts.forms import LoginForm, ProfileForm, RegisterForm
+from accounts.forms import LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
 from accounts.models import Profile, User
 from accounts.security import audit, client_ip, over_limit, private_hash, rate_limited
 from free_tools.views import SOON_DAYS, days_until
@@ -171,6 +171,7 @@ class LoginView(auth_views.LoginView):
 
 
 class PasswordResetView(auth_views.PasswordResetView):
+    form_class = ResetForm
     template_name = "accounts/form.html"
     email_template_name = "accounts/email/password_reset.txt"
     subject_template_name = "accounts/email/password_reset_subject.txt"
@@ -189,6 +190,7 @@ class PasswordResetView(auth_views.PasswordResetView):
 
 
 class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
+    form_class = NewPasswordForm
     template_name = "accounts/form.html"
     success_url = reverse_lazy("password_reset_complete")
     extra_context = {
