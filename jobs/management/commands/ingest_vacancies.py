@@ -2,9 +2,9 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from jobs.vacancy_services import AshbySource, GreenhouseSource, LeverSource, VacancyIngestionService
+from jobs.vacancy_services import AshbySource, GreenhouseSource, LeverSource, RSSSource, VacancyIngestionService
 
-SOURCES = {"greenhouse": GreenhouseSource, "lever": LeverSource, "ashby": AshbySource}
+SOURCES = {"greenhouse": GreenhouseSource, "lever": LeverSource, "ashby": AshbySource, "rss": RSSSource}
 SECONDS_BETWEEN_BOARDS = 2
 
 
@@ -33,7 +33,7 @@ class Command(BaseCommand):
 
         service = VacancyIngestionService()
         for source, feed in feeds:
-            board = SOURCES[source](feed["board"])
+            board = SOURCES[source](feed["url"] if source == "rss" else feed["board"])
             board.company_name = feed["name"]
             board.company_number = feed.get("company_number")
             service.add_source(board)

@@ -223,9 +223,16 @@ class StylesheetRuleTests(SimpleTestCase):
         self.assertNotRegex(code, r"font-weight:\s*(600|700|800|900|bold)")
         self.assertNotRegex(code, r"font:\s*[^;}]*\b(600|700|800|900|bold)\b")
 
+    def without_home_tiles(self):
+        # The one exception, asked for by the owner: the homepage tiles lift, press and fade in.
+        # A rule is exempt only if every selector in it is a tile's, so nothing else can hide beside one.
+        tile = re.compile(r"\.(?:licence-tile|tile(?:__\w+)?)(?![\w-])")
+        return re.sub(r"([^{}]+)\{[^{}]*\}",
+                      lambda rule: "" if all(map(tile.search, rule[1].split(","))) else rule[0], self.code)
+
     def test_nothing_scales_or_lifts(self):
-        self.assertNotRegex(self.code, r"transform:\s*scale")
-        self.assertNotRegex(self.code, r"translateY\(\s*-\d")
+        self.assertNotRegex(self.without_home_tiles(), r"transform:\s*scale")
+        self.assertNotRegex(self.without_home_tiles(), r"translateY\(\s*-\d")
 
     def test_hover_rules_apply_only_to_a_mouse_or_trackpad(self):
         for line in self.code.splitlines():
@@ -233,7 +240,7 @@ class StylesheetRuleTests(SimpleTestCase):
                 self.fail(f"unguarded hover rule: {line.strip()}")
 
     def test_motion_is_only_a_change_of_fill_or_ink(self):
-        declarations = re.findall(r"transition:\s*([^;}]+)", self.code)
+        declarations = re.findall(r"transition:\s*([^;}]+)", self.without_home_tiles())
         self.assertTrue(declarations, "the stylesheets should declare their transitions")
         for declaration in declarations:
             for part in declaration.split(","):

@@ -1,6 +1,7 @@
 """
 Vacancy services: fetch, parse, and normalize live job vacancies from employer feeds.
 """
+import hashlib
 import html
 import logging
 import re
@@ -273,27 +274,25 @@ class AshbySource(BaseVacancySource):
 class RSSSource(BaseVacancySource):
     """Generic RSS/Atom feed parser for job boards."""
 
-    def __init__(self, feed_url: str, company_name: str):
+    def __init__(self, feed_url: str, company_name: str = ""):
         self.feed_url = feed_url
         self.company_name = company_name
 
     def fetch(self) -> List[ParsedVacancy]:
-        try:
-            feed = feedparser.parse(self.feed_url)
-            vacancies = []
-            for entry in feed.entries:
-                parsed = self.parse(entry)
-                if parsed:
-                    vacancies.append(parsed)
-            return vacancies
-        except Exception as e:
-            logger.error(f"Failed to fetch RSS feed {self.feed_url}: {e}")
-            return []
+        # requests, not feedparser, does the reading: it gives a timeout, our User-Agent and real errors.
+        response = requests.get(self.feed_url, headers=HEADERS, timeout=30)
+        response.raise_for_status()
+        feed = feedparser.parse(response.content)
+        if feed.bozo and not feed.entries:
+            raise ValueError(f"Not a readable feed: {self.feed_url}")
+        return [vacancy for vacancy in map(self.parse, feed.entries) if vacancy]
 
     def parse(self, entry) -> Optional[ParsedVacancy]:
         try:
+            # Feed ids can be bare numbers shared between employers, or longer than the column.
+            key = f"{self.feed_url} {entry.get('id') or entry.get('link', '')}"
             return ParsedVacancy(
-                external_id=entry.get("id", entry.get("link", "")),
+                external_id=hashlib.sha256(key.encode()).hexdigest(),
                 title=entry.get("title", ""),
                 company_name=self.company_name,
                 company_number=None,
