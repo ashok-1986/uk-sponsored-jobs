@@ -1,9 +1,9 @@
 {% with here=request.resolver_match.view_name %}{# view_name keeps the namespace ("jobs:search"); url_name drops it #}
 {% if variant == "masthead" or variant == "sections" %}
   {# The wordmark links home. "Sponsors" is the register search: a list of licences, not jobs. Keep labels short so the row does not wrap. #}
-  <a class="masthead-link" href="{% url 'jobs:role_discover' %}"{% if here == 'jobs:role_discover' %} aria-current="page"{% endif %}>Your roles</a>
-  <a class="masthead-link" href="{% url 'jobs:part_time' %}"{% if here == 'jobs:part_time' %} aria-current="page"{% endif %}>Part-time</a>
-  <a class="masthead-link" href="{% url 'jobs:search' %}"{% if here == 'jobs:search' %} aria-current="page"{% endif %}>Sponsors</a>
+  <a class="masthead-link" data-icon="roles" href="{% url 'jobs:role_discover' %}"{% if here == 'jobs:role_discover' %} aria-current="page"{% endif %}>Your roles</a>
+  <a class="masthead-link" data-icon="clock" href="{% url 'jobs:part_time' %}"{% if here == 'jobs:part_time' %} aria-current="page"{% endif %}>Part-time</a>
+  <a class="masthead-link" data-icon="building" href="{% url 'jobs:search' %}"{% if here == 'jobs:search' %} aria-current="page"{% endif %}>Sponsors</a>
   {# Companies is reached from Sponsors, Disciplines from Your roles. #}
 {% elif variant == "footer" %}
   <a class="footer-link" href="{% url 'jobs:part_time' %}">Part-time roles</a>
