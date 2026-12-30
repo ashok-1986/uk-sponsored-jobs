@@ -3,12 +3,15 @@
 {% block description %}What the gov.uk sponsor register tells you, what it does not, and how we match its names to Companies House records.{% endblock %}
 {% block content %}
 
-<section class="chapter" id="top">
+<section class="hero-screen" id="top">
   <div class="container">
-    <div class="section-head section-head--center">
-      <h1 class="t-heading section-head__title">How the sponsor list works</h1>
-      <p class="t-body section-head__support">What the gov.uk register says, and how far you can rely on it.</p>
-      <a class="pill pill--primary" href="{% url 'jobs:search' %}">Search sponsors</a>
+    <div class="hero">
+      <p class="eyebrow">Our method</p>
+      <h1 class="t-display">How the sponsor list works</h1>
+      <p class="t-lead hero-lead">What the gov.uk register says, and how far you can rely on it.</p>
+      <div class="hero-actions">
+        <a class="pill pill--primary" href="{% url 'jobs:search' %}">Search sponsors</a>
+      </div>
     </div>
   </div>
 </section>
