@@ -85,3 +85,18 @@
 }
 .result-item--empty, .company-item--empty { padding-inline: var(--space-12); }
 .result-item--empty > .sketch-empty, .company-item--empty > .sketch-empty { width: 100%; }
+
+/* Part-time street: three layers in one box. Far ones lag the scroll, near ones lead it.
+   Without scroll timelines, or with reduced motion, it is one still picture. */
+.street { display: grid; margin-block: 0; view-timeline: --street block; }
+/* Positioned so the layers paint in page order, moving or not. */
+.street img { position: relative; grid-area: 1 / 1; width: 100%; height: auto; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .street__back { animation: street-back linear both; animation-timeline: --street; }
+    .street__front { animation: street-front linear both; animation-timeline: --street; }
+  }
+}
+@keyframes street-back { from { translate: 0 -6%; } to { translate: 0 6%; } }
+/* Never above the shopfronts' ground line. */
+@keyframes street-front { from { translate: 0 10%; } to { translate: 0 0; } }
