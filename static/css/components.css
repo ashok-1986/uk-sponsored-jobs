@@ -528,7 +528,6 @@ main { display: block; }
    centred promise. The media reveal follows the actions, not the other way round. */
 .hero-screen { padding-block: var(--space-104) var(--space-56); }
 .hero-screen .container { padding-block: 0; }
-.tech-text-hero--lead + .hero-screen { padding-top: var(--space-24); }
 
 /* Mask reveal: the headline wipes up into view, then the line under it. */
 @media (prefers-reduced-motion: no-preference) {
