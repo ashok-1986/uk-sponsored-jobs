@@ -1,11 +1,12 @@
 """Payment flow. SumUp is mocked; the rule under test is that only SumUp's own checkout status unlocks a tier."""
 from datetime import timedelta
+from importlib import import_module
 from io import StringIO
 from types import SimpleNamespace
 from unittest import mock
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import resolve, reverse
 from django.utils import timezone
 
@@ -201,3 +202,19 @@ class RescanShortlistsTests(TestCase):
         out = StringIO()
         call_command("rescan_shortlists", stdout=out)
         self.assertIn("Processed 1 users, 0 shortlists updated", out.getvalue())
+
+
+class DropGuardTests(SimpleTestCase):
+    def test_a_table_with_rows_is_never_dropped(self):
+        for name in (
+            "billing.migrations.0005_remove_application_application_user_id_4cfcce_idx_and_more",
+            "jobs.migrations.0002_delete_savedrole",
+        ):
+            apps = mock.Mock()
+            exists = apps.get_model.return_value.objects.using.return_value.exists
+            exists.return_value = True
+            with self.assertRaises(RuntimeError):
+                import_module(name).refuse_if_rows(apps, mock.Mock())
+            exists.return_value = False
+            import_module(name).refuse_if_rows(apps, mock.Mock())
+
