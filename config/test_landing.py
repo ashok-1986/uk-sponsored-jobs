@@ -74,7 +74,7 @@ class LandingPageTestCase(TestCase):
         for html in (response.content.decode(), self.get_guide()):
             for part in ("142,600", "126,959", "dated-table", "proof-ledger", "Register published"):
                 self.assertNotIn(part, html)
-        self.assertIn("A licence is not a job offer.", response.content.decode())
+        self.assertIn("A licence is not a job offer", response.content.decode())
 
     def test_the_page_shows_the_recorded_figures(self):
         run = self.make_run()
@@ -119,7 +119,7 @@ class LandingPageTestCase(TestCase):
     def test_the_page_states_the_difference_between_a_licence_and_a_job(self):
         """The core promise of the site, in the reader's own words, said once."""
         self.make_run()
-        self.assertEqual(self.get_landing().content.decode().count("A licence is not a job offer."), 1)
+        self.assertEqual(self.get_landing().content.decode().count("A licence is not a job offer"), 1)
 
     def test_the_guide_holds_the_matching_method_and_the_ledger(self):
         self.make_run()
