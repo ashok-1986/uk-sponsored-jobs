@@ -3,6 +3,7 @@
 {% block head_extra %}
   <script type="module" src="{% static 'js/rotate.js' %}"></script>
   <script type="module" src="{% static 'js/pathway-hero.js' %}"></script>
+  <script type="module" src="{% static 'js/reveal.js' %}"></script>
 {% endblock %}
 {% block content %}
 
@@ -46,33 +47,26 @@
 
 <section class="task-section" aria-labelledby="tasks-title">
   <div class="container">
-    <h2 class="visually-hidden" id="tasks-title">What you can do here</h2>
-    <ul class="task-cards">
-      <li class="numbered-card task-card task-card--link">
-        <h3 class="t-card-heading">Find your roles</h3>
-        <p class="t-card-copy">See which job titles fit your degree.</p>
-        <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Find your roles</a>
-      </li>
-      <li class="numbered-card task-card">
-        <h3 class="t-card-heading">Search licensed sponsors</h3>
-        <p class="t-card-copy">Look up an employer by company name or town.</p>
-        <form method="get" action="{% url 'jobs:search' %}">
-          <label class="search-form__label" for="id_home_q">Company name or town</label>
-          <input type="search" class="search-form__input" id="id_home_q" name="q" placeholder="e.g. Leeds">
-          <button type="submit" class="pill pill--secondary">Search sponsors</button>
-        </form>
-      </li>
-      <li class="numbered-card task-card task-card--link">
-        <h3 class="t-card-heading">Check your visa time</h3>
-        <p class="t-card-copy">Enter your visa date to see how many days are left.</p>
-        <a class="pill pill--secondary" href="{% url 'free_tools:visa_runway' %}">Check your visa time</a>
-      </li>
+    <h2 class="t-role-section-heading" id="tasks-title">What you can do here</h2>
+    <ul class="tiles">
+      {% url 'jobs:role_discover' as roles_url %}
+      {% include "includes/tile.html" with name="role-desk" url=roles_url heading="Pick your role" line="Tell us your degree and see which roles fit it." alt="A desk with a laptop and graduation cap, and three signposts pointing to different buildings" %}
+      {% url 'jobs:search' as search_url %}
+      {% include "includes/tile.html" with name="town" url=search_url heading="Find sponsors in your town" line="Search licensed sponsors by town or city." alt="A town of homes, an office, a college and a station, with one office entrance marked" %}
+      {% url 'free_tools:visa_runway' as runway_url %}
+      {% include "includes/tile.html" with name="runway" url=runway_url heading="See your visa time left" line="See how much time your Graduate visa gives you." alt="A long path with marker stones, its first stretch marked, and a gate at the far end" %}
     </ul>
+    <div class="licence-tile" data-reveal>
+      <img src="{% static 'images/sketches/licence-not-job-wide-480.webp' %}"
+           srcset="{% static 'images/sketches/licence-not-job-wide-480.webp' %} 480w, {% static 'images/sketches/licence-not-job-wide-960.webp' %} 960w"
+           sizes="(min-width: 900px) 40vw, 90vw" width="480" height="360" loading="lazy" decoding="async"
+           alt="An office with a framed certificate on the wall, its door shut and nobody at reception">
+      <div>
+        <h2 class="t-role-tile-heading">A licence is not a job offer</h2>
+        <p class="t-role-tile-copy">A licence means an employer can sponsor. It does not mean they are hiring.</p>
+      </div>
+    </div>
   </div>
-</section>
-
-<section class="statement-band licence-band">
-  <h2 class="t-heading">A licence is not a job offer.</h2>
 </section>
 
 <section class="task-section" aria-labelledby="source-title">

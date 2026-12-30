@@ -3,6 +3,13 @@
 from django.db import migrations
 
 
+def refuse_if_rows(apps, schema_editor):
+    """The drop cannot be undone, so fail the deploy instead of losing rows."""
+    rows = apps.get_model("billing", "Application").objects.using(schema_editor.connection.alias)
+    if rows.exists():
+        raise RuntimeError("applications still has rows: export or delete them before this migration drops it.")
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -10,6 +17,7 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        migrations.RunPython(refuse_if_rows, migrations.RunPython.noop),
         migrations.RemoveIndex(
             model_name="application",
             name="application_user_id_4cfcce_idx",
