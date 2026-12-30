@@ -1,13 +1,33 @@
 from django.test import TestCase
 from django.urls import reverse
 
+BLANK = "Type an employer's legal name"
+
 
 class HeroLabelTests(TestCase):
-    """Every public hero opens with a small label above its one heading."""
+    """Every public hero opens with its own label directly above its heading."""
 
-    def test_public_pages_have_a_label(self):
-        names = ["register", "check_email", "login", "password_reset", "password_reset_done",
-                 "password_reset_complete", "free_tools:how_it_works", "jobs:employer_check"]
-        for name in names:
+    def test_public_pages_have_their_label_above_the_heading(self):
+        labels = {
+            "register": "Get started", "check_email": "One more step", "login": "Welcome back",
+            "password_reset": "Password", "password_reset_done": "Password",
+            "password_reset_complete": "Password", "free_tools:how_it_works": "Our method",
+            "jobs:employer_check": "Check an employer",
+        }
+        for name, label in labels.items():
             with self.subTest(name=name):
-                self.assertContains(self.client.get(reverse(name)), 'class="eyebrow"')
+                self.assertRegex(
+                    self.client.get(reverse(name)).content.decode(),
+                    rf'class="(?:hero|panel)">\s*<p class="eyebrow">{label}</p>\s*<h1',
+                )
+
+
+class EmptyCheckTests(TestCase):
+    """The check form jumps to the results, so an empty submission must say something there."""
+
+    def test_blank_submission_shows_a_message(self):
+        url = reverse("jobs:employer_check")
+        for q in ("", "  \n  "):
+            with self.subTest(q=q):
+                self.assertContains(self.client.get(url, {"q": q}), BLANK)
+        self.assertNotContains(self.client.get(url), BLANK)

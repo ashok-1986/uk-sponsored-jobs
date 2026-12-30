@@ -24,6 +24,7 @@
 
 <section class="chapter" id="results">
   <div class="container">
+    {% if blank %}<p class="t-list-copy error-text" role="alert">Type an employer's legal name, then check the register.</p>{% endif %}
     {% for name in too_short %}
     <p class="t-list-copy">Too short to search: {{ name }}. Type the full legal name of the employer.</p>
     {% endfor %}
