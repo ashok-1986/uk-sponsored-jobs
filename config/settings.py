@@ -212,7 +212,9 @@ REPORTS_DIR = BASE_DIR / "reports"
 # "board" is the name in the board's public URL; "name" is the employer's legal name; "company_number"
 # is optional and links roles to the company page. Example:
 #   "greenhouse": [{"board": "examplecorp", "name": "Example Corp Ltd", "company_number": "01234567"}],
-VACANCY_FEEDS = {"greenhouse": [], "lever": [], "ashby": []}
+# An RSS or Atom feed also needs its "url"; "board" is then any short label:
+#   "rss": [{"board": "example", "url": "https://example.com/jobs.xml", "name": "Example Ltd"}],
+VACANCY_FEEDS = {"greenhouse": [], "lever": [], "ashby": [], "rss": []}
 
 # SumUp (merchant of record)
 SUMUP_API_KEY = env("SUMUP_API_KEY", "")

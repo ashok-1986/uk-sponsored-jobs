@@ -505,6 +505,20 @@ class VacancyListTests(TestCase):
 
 
 class IngestVacanciesTests(TestCase):
+    @override_settings(VACANCY_FEEDS={"rss": [
+        {"board": "one", "url": "https://one.example.test/jobs.xml", "name": "One Ltd"},
+        {"board": "two", "url": "https://two.example.test/jobs.xml", "name": "Two Ltd"},
+    ]})
+    def test_rss_feeds_keep_each_employers_roles_apart(self):
+        item = "<item><guid>1</guid><title>Analyst</title><link>https://jobs.example.test/1</link><description>&lt;p&gt;Work&lt;/p&gt;</description></item>"
+        response = mock.Mock(content=f'<rss version="2.0"><channel>{item}</channel></rss>'.encode())
+        with mock.patch("jobs.vacancy_services.requests.get", return_value=response), mock.patch("jobs.vacancy_services.time.sleep"):
+            call_command("ingest_vacancies", stdout=io.StringIO())
+        self.assertEqual(
+            sorted(Vacancy.objects.values_list("company_name", "description", "source")),
+            [("One Ltd", "Work", "rss"), ("Two Ltd", "Work", "rss")],
+        )
+
     def test_empty_config_says_so(self):
         out = io.StringIO()
         call_command("ingest_vacancies", stdout=out)
