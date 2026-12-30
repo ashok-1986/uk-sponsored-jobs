@@ -2,8 +2,6 @@
 {% block title %}Find your roles · UK Sponsorship Portal{% endblock %}
 {% load static %}
 {% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
   <script type="module" src="{% static 'js/finding.js' %}"></script>
 {% endblock %}
 {% block content %}
@@ -18,6 +16,13 @@
         <div class="search-form__row">
           <label class="search-form__label" for="id_degree">Degree subject</label>
           <input type="text" class="search-form__input" id="id_degree" name="degree" value="{{ degree }}" placeholder="e.g. Computer Science" aria-label="Degree subject">
+          <div data-chips hidden>
+            <div class="search-form__actions" role="group" aria-label="Example degrees">
+              <button type="button" class="pill pill--secondary">Business</button>
+              <button type="button" class="pill pill--secondary">Data</button>
+              <button type="button" class="pill pill--secondary">Marketing</button>
+            </div>
+          </div>
         </div>
         <div class="search-form__row">
           <label class="search-form__label" for="id_skills">Key skills (comma-separated)</label>
@@ -28,7 +33,7 @@
           {% if degree or skills %}
           <a href="{% url 'jobs:role_discover' %}" class="pill pill--secondary">Clear</a>
           {% endif %}
-          <a href="{% url 'disciplines:index' %}" class="pill pill--secondary">Browse degrees and skills</a>
+          <a href="{% url 'disciplines:index' %}" class="text-link t-list-copy">Browse degrees and skills</a>
         </div>
         <div class="finding" role="status">
           <p class="finding__label t-list-copy"></p>
@@ -38,25 +43,6 @@
     </div>
   </div>
 </section>
-
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="Discover roles"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
 
 {% if role_families %}
 <section class="chapter">

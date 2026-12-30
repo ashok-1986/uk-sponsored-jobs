@@ -239,6 +239,8 @@ main { display: block; }
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
 }
+.text-link { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; }
+@media (max-width: 599px) { .eyebrow__dot { display: none; } .eyebrow__more { display: block; } }
 .eyebrow::before { content: ""; flex: none; width: 9px; height: 9px; background: var(--color-ink); }
 
 /* Highlighter: a hard-stop band through the lower letters of one short phrase */
@@ -657,7 +659,6 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   color: var(--color-wine);
   font: var(--type-eyebrow);
   letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
 }
 .form fieldset div div label {
   display: flex;
@@ -831,7 +832,6 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   color: var(--color-wine);
   font: var(--type-eyebrow);
   letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
 }
 .search-form__input,
 .search-form__select {
