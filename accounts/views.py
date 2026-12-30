@@ -18,8 +18,8 @@ from reference.models import SocOccupation
 HOUR, QUARTER_HOUR = 60 * 60, 15 * 60  # rate-limit windows, PLAN.md A6
 
 
-def message(request, heading, *paragraphs, action=None, status=200):
-    context = {"heading": heading, "paragraphs": paragraphs, "action": action}
+def message(request, heading, *paragraphs, eyebrow="One more step", action=None, status=200):
+    context = {"eyebrow": eyebrow, "heading": heading, "paragraphs": paragraphs, "action": action}
     return render(request, "accounts/message.html", context, status=status)
 
 
@@ -64,6 +64,7 @@ def register(request):
             return redirect("check_email")
     return render(request, "accounts/form.html", {
         "form": form,
+        "eyebrow": "Get started",
         "heading": "Create your account",
         "submit": "Create account",
         "links": [(reverse("login"), "Already have an account? Log in")],
@@ -152,6 +153,7 @@ class LoginView(auth_views.LoginView):
     template_name = "accounts/form.html"
     redirect_authenticated_user = True
     extra_context = {
+        "eyebrow": "Welcome back",
         "heading": "Log in",
         "submit": "Log in",
         "links": [
@@ -177,6 +179,7 @@ class PasswordResetView(auth_views.PasswordResetView):
     subject_template_name = "accounts/email/password_reset_subject.txt"
     success_url = reverse_lazy("password_reset_done")
     extra_context = {
+        "eyebrow": "Password",
         "heading": "Reset your password",
         "intro": "Enter your email address and we will send you a link to choose a new password.",
         "submit": "Send reset link",
@@ -194,6 +197,7 @@ class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
     template_name = "accounts/form.html"
     success_url = reverse_lazy("password_reset_complete")
     extra_context = {
+        "eyebrow": "Password",
         "heading": "Choose a new password",
         "submit": "Save password",
         "invalid": "This reset link has expired or has already been used. Ask for a new one.",
@@ -212,6 +216,7 @@ def password_reset_done(request):
         request, "Check your email",
         "If that address has an account, we have sent a link to choose a new password.",
         "The link works for one hour.",
+        eyebrow="Password",
     )
 
 
@@ -219,6 +224,6 @@ def password_reset_done(request):
 @require_GET
 def password_reset_complete(request):
     return message(
-        request, "Password changed", "You can now log in with your new password.",
+        request, "Password changed", "You can now log in with your new password.", eyebrow="Password",
         action=(reverse("login"), "Log in"),
     )
