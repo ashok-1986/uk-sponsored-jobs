@@ -1389,16 +1389,8 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 @keyframes finding { from { translate: -100% 0; } to { translate: 250% 0; } }
 
 /* Home, below the hero: three tasks, one warning, where the list comes from. */
-.task-section { padding-block: var(--space-32); }
-.task-cards { display: grid; grid-template-columns: 1fr; gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
-@media (min-width: 992px) { .task-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.task-card { position: relative; align-items: flex-start; gap: var(--space-16); padding: var(--space-24); }
-.task-card h3, .task-card p { margin: 0; }
-.task-card > .pill, .task-card form { margin-top: auto; }
-.task-card--link > .pill::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); } /* the whole card is the link */
-.task-card form { display: grid; gap: var(--space-8); width: 100%; }
-.licence-band.statement-band { padding-block: var(--space-32); }
-.licence-band h2 { padding-inline: var(--space-16); text-align: center; }
+.task-section { padding-block: clamp(56px, 8vw, 96px); }
+.task-section + .task-section { padding-top: 0; } /* never two section gaps stacked */
 .trust-strip { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
 .trust-strip a { display: inline-flex; align-items: center; min-height: 44px; }
 
