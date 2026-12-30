@@ -79,6 +79,7 @@ def employer_check(request):
         "query": text,
         "verdicts": verdicts,
         "too_short": too_short,
+        "blank": "q" in request.GET and not names and not too_short,
         "summary": batch_summary(verdicts) if len(verdicts) > 1 else None,
         "register_date": register_date(),
     })
