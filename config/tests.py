@@ -302,8 +302,7 @@ class FontDisclosureTests(TestCase):
 
 class SketchTests(TestCase):
     def test_each_page_shows_its_own_sketch_with_alt_text(self):
-        pages = {reverse("jobs:part_time"): "sketch-high-street"}
-        for url, name in pages.items():
-            with self.subTest(url=url):
-                html = self.client.get(url).content.decode()
-                self.assertRegex(html, rf'<img src="/static/images/{name}\.webp"[^>]*\salt="Sketch of [^"]+"')
+        html = self.client.get(reverse("jobs:part_time")).content.decode()
+        for part, alt in (("back", ""), ("middle", "Sketch of [^\"]+"), ("front", "")):
+            with self.subTest(layer=part):
+                self.assertRegex(html, rf'src="/static/images/sketches/street-{part}-800\.webp"[^>]*\salt="{alt}"')

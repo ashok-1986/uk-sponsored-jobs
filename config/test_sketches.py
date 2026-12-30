@@ -17,12 +17,17 @@ SKETCHES = settings.BASE_DIR / "static" / "images" / "sketches"
 class SketchFileTests(SimpleTestCase):
     def test_every_master_is_built_within_its_size_limit(self):
         self.assertEqual(sorted(m.stem for m in (SKETCHES / "src").iterdir()),
-                         ["cv-sheet", "empty-street", "licence-not-job", "role-desk", "runway", "town"])
+                         ["cv-sheet", "empty-street", "licence-not-job", "role-desk", "runway",
+                          "street-back", "street-front", "street-middle", "town"])
         for name in ("cv-sheet", "empty-street", "role-desk",
                      "licence-not-job-wide", "role-desk-wide", "runway-wide", "town-wide"):
             for width, limit in ((480, 25_000), (960, 60_000)):
                 with self.subTest(name=name, width=width):
                     self.assertLessEqual((SKETCHES / f"{name}-{width}.webp").stat().st_size, limit)
+        for part in ("back", "middle", "front"):
+            for width, limit in ((800, 60_000), (1600, 180_000)):
+                with self.subTest(name=part, width=width):
+                    self.assertLessEqual((SKETCHES / f"street-{part}-{width}.webp").stat().st_size, limit)
 
 
 class SketchIncludeTests(SimpleTestCase):

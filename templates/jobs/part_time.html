@@ -32,9 +32,16 @@
   </div>
 </section>
 
-<figure class="sketch container">
-  <img src="{% static 'images/sketch-high-street.webp' %}" width="2000" height="1500" loading="lazy" decoding="async"
-       alt="Sketch of a high street with a cafe, a bakery and an office reception, labelled 20 hours a week, term time and near campus">
+<figure class="street container">
+  <img class="street__back" src="{% static 'images/sketches/street-back-800.webp' %}"
+       srcset="{% static 'images/sketches/street-back-800.webp' %} 800w, {% static 'images/sketches/street-back-1600.webp' %} 1600w"
+       sizes="(min-width: 1280px) 1200px, 100vw" width="1600" height="846" loading="lazy" decoding="async" alt="">
+  <img class="street__middle" src="{% static 'images/sketches/street-middle-800.webp' %}"
+       srcset="{% static 'images/sketches/street-middle-800.webp' %} 800w, {% static 'images/sketches/street-middle-1600.webp' %} 1600w"
+       sizes="(min-width: 1280px) 1200px, 100vw" width="1600" height="846" loading="lazy" decoding="async" alt="Sketch of a high street with a cafe, a bakery and an office front, rooftops behind, and a lamp post, bicycles and bollards in front">
+  <img class="street__front" src="{% static 'images/sketches/street-front-800.webp' %}"
+       srcset="{% static 'images/sketches/street-front-800.webp' %} 800w, {% static 'images/sketches/street-front-1600.webp' %} 1600w"
+       sizes="(min-width: 1280px) 1200px, 100vw" width="1600" height="846" loading="lazy" decoding="async" alt="">
 </figure>
 
 <section class="chapter">
