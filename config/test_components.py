@@ -234,6 +234,13 @@ class StylesheetRuleTests(SimpleTestCase):
         self.assertNotRegex(self.without_home_tiles(), r"transform:\s*scale")
         self.assertNotRegex(self.without_home_tiles(), r"translateY\(\s*-\d")
 
+    def test_hover_rules_apply_only_to_a_mouse_or_trackpad(self):
+        unguarded = re.sub(r"@media \(hover: hover\) and \(pointer: fine\) \{(?:[^{}]*\{[^{}]*\})+\s*\}", "", self.code)
+        for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", unguarded):
+            # The reduced-motion block may name :hover only to cancel movement.
+            if ":hover" in selectors and body.strip() != "transform: none;":
+                self.fail(f"unguarded hover rule: {selectors.strip()}")
+
     def test_motion_is_only_a_change_of_fill_or_ink(self):
         declarations = re.findall(r"transition:\s*([^;}]+)", self.without_home_tiles())
         self.assertTrue(declarations, "the stylesheets should declare their transitions")
