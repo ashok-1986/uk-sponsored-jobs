@@ -25,8 +25,8 @@ FORBIDDEN = ("not a sponsor", "does not sponsor", "cannot sponsor", "not a licen
 class EmployerCheckViewTests(SimpleTestCase):
     def get(self, q):
         with mock.patch("sponsors.verdict.candidate_rows", return_value=ROWS), \
-                mock.patch("jobs.views.register_date", return_value=AS_OF), \
-                mock.patch("jobs.views.over_limit", return_value=False):
+                mock.patch("jobs.views.sponsors.register_date", return_value=AS_OF), \
+                mock.patch("jobs.views.sponsors.over_limit", return_value=False):
             return self.client.get(reverse("jobs:employer_check"), {"q": q})
 
     def test_licensed_on_skilled_worker(self):
@@ -69,7 +69,7 @@ class EmployerCheckViewTests(SimpleTestCase):
         self.assertContains(response, "Checked 20 employers")
 
     def test_empty_page_has_no_verdict(self):
-        with mock.patch("jobs.views.register_date", return_value=AS_OF):
+        with mock.patch("jobs.views.sponsors.register_date", return_value=AS_OF):
             response = self.client.get(reverse("jobs:employer_check"))
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "unconfirmed")

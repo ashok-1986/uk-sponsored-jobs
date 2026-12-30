@@ -435,3 +435,28 @@ class SearchByTownTests(TestCase):
         Sponsor.objects.create(ingest=ingest, organisation_name="Zed Leeds Ltd", normalised_name="zed leeds", town="York", route="Skilled Worker")
         results = self.client.get(reverse("jobs:search") + "?q=leeds").context["results"]
         self.assertEqual(results[0].organisation_name, "Zed Leeds Ltd")  # a name match is never cut off by town matches
+
+
+class ShortlistSavedRolesTests(TestCase):
+    def setUp(self):
+        SocOccupation.objects.create(code="9991", title="Fake software role")
+        self.user = make_user("student9@example.test")
+
+    def saved(self):
+        return Profile.objects.get(user=self.user).role_codes
+
+    def test_signed_in_choice_is_kept_on_the_profile_and_used_later(self):
+        self.client.force_login(self.user)
+        self.client.get(reverse("jobs:shortlist"), {"role_code": ["9991", "nonsense"]})
+        self.assertEqual(self.saved(), ["9991"])
+        self.client.logout()
+        self.client.force_login(self.user)  # a new session: only the profile remembers
+        response = self.client.get(reverse("jobs:shortlist"))
+        self.assertEqual([r.code for r in response.context["selected_roles"]], ["9991"])
+        self.assertContains(self.client.get(reverse("account")), "Fake software role")
+
+    def test_signed_out_visitors_keep_the_session_behaviour(self):
+        self.client.get(reverse("jobs:shortlist"), {"role_code": "9991"})
+        response = self.client.get(reverse("jobs:shortlist"))
+        self.assertEqual([r.code for r in response.context["selected_roles"]], ["9991"])
+        self.assertEqual(self.saved(), [])

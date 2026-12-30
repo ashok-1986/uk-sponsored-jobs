@@ -34,6 +34,12 @@ class Profile(models.Model):
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     mode = models.CharField(max_length=10, choices=Mode)
+    # All optional. Listed on the privacy page; CV text is never stored here.
+    degree = models.CharField("degree subject", max_length=200, blank=True)
+    skills = models.CharField("key skills (comma-separated)", max_length=500, blank=True)
+    city = models.CharField(max_length=60, blank=True)
+    visa_end_date = models.DateField(null=True, blank=True)
+    role_codes = models.JSONField(default=list, blank=True)  # SOC 2020 codes the student chose
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
