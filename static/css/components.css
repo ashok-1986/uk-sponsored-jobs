@@ -158,7 +158,7 @@ main { display: block; }
   text-underline-offset: 0.35em;
 }
 
-/* Header menu: icon and name in a pill that turns marker yellow. The current page is solid ink. */
+/* Header menu: icon and name in a pill that turns marker yellow. The current page is solid ink, and underlined. */
 .masthead-nav .masthead-link {
   display: inline-flex;
   align-items: center;
@@ -184,7 +184,7 @@ main { display: block; }
 @media (hover: hover) and (pointer: fine) {
   .masthead-nav .masthead-link:hover { background-image: linear-gradient(45deg, var(--color-marker), color-mix(in srgb, var(--color-marker) 55%, var(--color-white))); color: var(--color-ink); }
 }
-.masthead-nav .masthead-link[aria-current="page"] { background-color: var(--color-ink); background-image: none; color: var(--color-white); text-decoration: none; }
+.masthead-nav .masthead-link[aria-current="page"] { background-color: var(--color-ink); background-image: none; color: var(--color-white); }
 @media (prefers-reduced-motion: no-preference) {
   .masthead-nav .masthead-link { transition: background-color 0.2s ease, color 0.2s ease; }
 }
@@ -197,7 +197,6 @@ main { display: block; }
 @media (forced-colors: active) {
   .masthead-nav .masthead-link { border-color: LinkText; }
   .masthead-nav .masthead-link::before { background-color: LinkText; }
-  .masthead-nav .masthead-link[aria-current="page"] { text-decoration: underline; }
 }
 
 /* Pills. Fill and ink are the only things that change; nothing lifts or scales. */
