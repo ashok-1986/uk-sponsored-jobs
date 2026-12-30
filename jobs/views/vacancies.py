@@ -17,6 +17,7 @@ def add_licence_verdicts(vacancies):
             company_number__in=numbers, band="clean", sponsor__ingest__status="active"
         ).values_list("company_number", flat=True)
     ) if numbers else set()
+    # shortcut: up to 20 unthrottled name checks a page; cache or store verdicts before the feed list grows.
     by_name = {}
     for vacancy in vacancies:
         if vacancy.company_number in licensed:
