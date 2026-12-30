@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from accounts.tests import make_user
 from billing.models import Entitlement, Order, Tier
-from jobs.services import EntitlementService
+from billing.tiers import TIERS, EntitlementService
 
 
 def sumup_reporting(status="PAID"):
@@ -36,6 +36,11 @@ class TierPriceTests(TestCase):
         self.assertEqual(prices[Tier.DIRECTION], 1699)
         self.assertEqual(prices[Tier.CONVERSION], 1999)
         self.assertLessEqual(max(prices.values()), 1999)
+
+    def test_no_tier_is_above_19_99_and_only_entry_is_on_sale(self):
+        for tier, spec in TIERS.items():
+            self.assertLessEqual(spec.price_pence or 0, 1999, tier)
+        self.assertEqual([tier for tier, spec in TIERS.items() if spec.buyable], [Tier.ENTRY])
 
     def test_every_tier_has_features_and_old_tiers_match_their_successors(self):
         for tier in Tier:

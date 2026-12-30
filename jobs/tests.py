@@ -7,7 +7,8 @@ from unittest import mock
 from asgiref.sync import async_to_sync
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import SimpleTestCase, TestCase
+from django.core.management import call_command
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
@@ -24,7 +25,7 @@ from jobs.services import EntitlementService, RoleDiscoveryService
 from jobs.vacancy_services import RSSSource, VacancyIngestionService
 from reference.legal import legal_copy
 from reference.models import SocDegreeMap, SocOccupation, SocSicMap, SocSkillMap
-from sponsors.models import CompaniesHouseMatch, Sponsor, SponsorIngest
+from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor, SponsorIngest
 
 
 def tiny_pdf(text):
@@ -460,3 +461,82 @@ class ShortlistSavedRolesTests(TestCase):
         response = self.client.get(reverse("jobs:shortlist"))
         self.assertEqual([r.code for r in response.context["selected_roles"]], ["9991"])
         self.assertEqual(self.saved(), [])
+
+
+def make_vacancy(n, **fields):
+    fields = {"company_name": "Example Analytics Ltd", "title": f"Role {n:02d}", **fields}
+    return Vacancy.objects.create(
+        external_id=f"v{n}", source=Vacancy.Source.LEVER, description="Fake.",
+        apply_url="https://jobs.example.test/apply", **fields,
+    )
+
+
+class VacancyListTests(TestCase):
+    EMPTY = "No open roles found for this employer. Not every employer is listed here."
+
+    def test_no_rows_shows_the_empty_state_and_no_links_in(self):
+        self.assertContains(self.client.get(reverse("jobs:vacancy_list")), self.EMPTY)
+        self.assertNotContains(self.client.get(reverse("jobs:shortlist")), reverse("jobs:vacancy_list"))
+
+    def test_list_pages_filters_and_labels_each_role(self):
+        for n in range(21):
+            make_vacancy(n, location="Leeds" if n == 0 else "York", salary_min=3_000_000)
+        response = self.client.get(reverse("jobs:vacancy_list"))
+        self.assertEqual(len(response.context["page_obj"]), 20)
+        for text in ("Sponsor licence: unconfirmed", "Source: Lever", "£30,000 per year", "?page=2"):
+            self.assertContains(response, text)
+        filtered = self.client.get(reverse("jobs:vacancy_list"), {"location": "Leeds"})
+        self.assertEqual([v.title for v in filtered.context["page_obj"]], ["Role 00"])
+        self.assertContains(self.client.get(reverse("jobs:shortlist")), reverse("jobs:vacancy_list"))
+
+    def test_stale_and_expired_roles_are_hidden(self):
+        make_vacancy(1, expires_at=timezone.now() - timedelta(days=1))
+        old = make_vacancy(2)
+        Vacancy.objects.filter(pk=old.pk).update(updated_at=timezone.now() - timedelta(days=11))
+        self.assertContains(self.client.get(reverse("jobs:vacancy_list")), self.EMPTY)
+        self.assertEqual(self.client.get(reverse("jobs:vacancy_detail", args=[old.pk])).status_code, 404)
+
+    def test_company_page_shows_its_roles_only_when_it_has_some(self):
+        CHCompany.objects.create(company_number="01234567", name="Example Analytics Ltd", snapshot_date=date.today())
+        url = reverse("jobs:company_detail", args=["01234567"])
+        self.assertNotContains(self.client.get(url), "Open roles at this employer")
+        make_vacancy(1, company_number="01234567")
+        self.assertContains(self.client.get(url), "Role 01")
+
+
+class IngestVacanciesTests(TestCase):
+    @override_settings(VACANCY_FEEDS={"rss": [
+        {"board": "one", "url": "https://one.example.test/jobs.xml", "name": "One Ltd"},
+        {"board": "two", "url": "https://two.example.test/jobs.xml", "name": "Two Ltd"},
+    ]})
+    def test_rss_feeds_keep_each_employers_roles_apart(self):
+        item = "<item><guid>1</guid><title>Analyst</title><link>https://jobs.example.test/1</link><description>&lt;p&gt;Work&lt;/p&gt;</description></item>"
+        response = mock.Mock(content=f'<rss version="2.0"><channel>{item}</channel></rss>'.encode())
+        with mock.patch("jobs.vacancy_services.requests.get", return_value=response), mock.patch("jobs.vacancy_services.time.sleep"):
+            call_command("ingest_vacancies", stdout=io.StringIO())
+        self.assertEqual(
+            sorted(Vacancy.objects.values_list("company_name", "description", "source")),
+            [("One Ltd", "Work", "rss"), ("Two Ltd", "Work", "rss")],
+        )
+
+    def test_empty_config_says_so(self):
+        out = io.StringIO()
+        call_command("ingest_vacancies", stdout=out)
+        self.assertIn("No employer feeds are configured", out.getvalue())
+
+    @override_settings(VACANCY_FEEDS={"lever": [{"board": "example", "name": "Example Ltd", "company_number": "01234567"}]})
+    def test_a_configured_board_is_read_and_cleaned(self):
+        jobs = [
+            {"id": "a", "text": "Analyst", "hostedUrl": "https://jobs.example.test/a", "createdAt": 1767000000000,
+             "description": "<p>One</p><p>Two</p>", "categories": {"commitment": "Part-time"}},
+            {"id": "b", "text": "Bad link", "hostedUrl": "javascript:alert(1)", "categories": {}},
+        ]
+        response = mock.Mock(json=mock.Mock(return_value=jobs))
+        with mock.patch("jobs.vacancy_services.requests.get", return_value=response):
+            call_command("ingest_vacancies", stdout=io.StringIO())
+        role = Vacancy.objects.get()
+        self.assertEqual(
+            (role.title, role.company_name, role.company_number, role.employment_type, role.description),
+            ("Analyst", "Example Ltd", "01234567", "part_time", "One\nTwo"),
+        )
+

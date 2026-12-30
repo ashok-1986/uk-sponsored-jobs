@@ -25,6 +25,7 @@
         </form>
         {% endif %}
         <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Change role families</a>
+        {% if has_vacancies %}<a class="pill pill--secondary" href="{% url 'jobs:vacancy_list' %}">Open roles</a>{% endif %}
       </div>
       <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>

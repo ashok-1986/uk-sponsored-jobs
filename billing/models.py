@@ -1,20 +1,9 @@
 from django.conf import settings
 from django.db import models
 
+from billing.tiers import Tier
+
 # Schema only. No payment code until the merchant of record is chosen.
-
-
-class Tier(models.TextChoices):
-    """Tiers from the BRD. Prices live on each order, because pricing is still being tested."""
-
-    FREE = "free", "Free"
-    ENTRY = "entry", "Entry"
-    DIRECTION = "direction", "Direction"
-    CONVERSION = "conversion", "Conversion"
-    # Old keys stay so past orders and entitlements keep reading; they can no longer be bought.
-    SINGLE_SCAN = "single_scan", "Single Scan (old)"
-    SCAN_CV_PACK = "scan_cv_pack", "Scan + CV Pack (old)"
-    ACCESS_90_DAY = "access_90_day", "90-Day Access (old)"
 
 
 class Order(models.Model):
