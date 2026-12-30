@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.db.models import Count, Q, Case, When, IntegerField
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
+from jobs.models import Vacancy
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 from sponsors.verdict import MAX_BATCH, MIN_KEY, batch_summary, check_employer, register_date, search_key
 from accounts.security import client_ip, over_limit, rate_limited
@@ -102,6 +103,7 @@ def company_detail(request, company_number):
 
     context = {
         "company": company,
+        "open_roles": Vacancy.objects.live().filter(company_number=company_number).order_by("title"),
         "matches": matches,
         "routes": [r for r in routes if r],
         "match_count": matches.count(),

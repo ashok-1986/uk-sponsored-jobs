@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 from accounts.models import Profile
+from jobs.models import Vacancy
 from reference.models import SocOccupation
 from sponsors.models import CompaniesHouseMatch, Sponsor
 from billing.tiers import EntitlementService
@@ -80,6 +81,7 @@ def shortlist(request):
         "shortlist_items": shortlist_items,
         "total": service.count_employers(role_codes, location, band),
         "paid": paid,
+        "has_vacancies": Vacancy.objects.live().exists(),
         "selected_roles": list(SocOccupation.objects.filter(code__in=role_codes)) if role_codes else [],
         "selected_location": location,
         "selected_band": band,

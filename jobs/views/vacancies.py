@@ -1,9 +1,30 @@
 """Vacancy pages."""
 from django.contrib.auth.decorators import login_not_required
-from django.db.models import Q
+from django.core.paginator import Paginator
+from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 from jobs.models import Vacancy
+from sponsors.models import CompaniesHouseMatch
+from sponsors.verdict import LICENSED, check_employer
+
+
+def add_licence_verdicts(vacancies):
+    """Set .verdict on each: licensed, ambiguous or unconfirmed. A company number is used only when set."""
+    numbers = {v.company_number for v in vacancies if v.company_number}
+    licensed = set(
+        CompaniesHouseMatch.objects.filter(
+            company_number__in=numbers, band="clean", sponsor__ingest__status="active"
+        ).values_list("company_number", flat=True)
+    ) if numbers else set()
+    by_name = {}
+    for vacancy in vacancies:
+        if vacancy.company_number in licensed:
+            vacancy.verdict = LICENSED
+            continue
+        if vacancy.company_name not in by_name:
+            by_name[vacancy.company_name] = check_employer(vacancy.company_name).kind
+        vacancy.verdict = by_name[vacancy.company_name]
 
 
 @login_not_required
@@ -16,8 +37,7 @@ def vacancy_list(request):
     remote_type = request.GET.get("remote_type", "").strip()
     source = request.GET.get("source", "").strip()
 
-    vacancies = Vacancy.objects.select_related("ch_company").filter(
-        expires_at__isnull=True) | Vacancy.objects.filter(expires_at__gte=timezone.now())
+    vacancies = Vacancy.objects.live()
 
     if query:
         vacancies = vacancies.filter(
@@ -37,18 +57,14 @@ def vacancy_list(request):
     if source:
         vacancies = vacancies.filter(source=source)
 
-    vacancies = vacancies.select_related("ch_company").order_by("-posted_at")
-
-    # Pagination
-    from django.core.paginator import Paginator
-    paginator = Paginator(vacancies, 20)
-    page_number = request.GET.get("page")
-    page_obj = paginator.get_page(page_number)
+    page_obj = Paginator(vacancies.order_by(F("posted_at").desc(nulls_last=True), "-pk"), 20).get_page(
+        request.GET.get("page")
+    )
+    add_licence_verdicts(page_obj)
 
     # Facets for filter UI
-    sources = Vacancy.objects.values_list("source", flat=True).distinct()
+    sources = Vacancy.objects.live().values_list("source", flat=True).distinct()
     employment_types = Vacancy.EmploymentType.choices
-    remote_types = Vacancy.RemoteType.choices
 
     context = {
         "page_obj": page_obj,
@@ -68,6 +84,7 @@ def vacancy_list(request):
 @require_GET
 def vacancy_detail(request, pk: int):
     """Vacancy detail page."""
-    vacancy = get_object_or_404(Vacancy, pk=pk)
+    vacancy = get_object_or_404(Vacancy.objects.live(), pk=pk)
+    add_licence_verdicts([vacancy])
     context = {"vacancy": vacancy}
     return render(request, "jobs/vacancy_detail.html", context)

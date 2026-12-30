@@ -15,8 +15,7 @@
       <p class="t-lead hero-lead">
         {{ vacancy.company_name }}
         {% if vacancy.location %} · {{ vacancy.location }}{% endif %}
-        {% if vacancy.salary_min or vacancy.salary_max %}
-        · {% if vacancy.salary_min %}£{{ vacancy.salary_min|divisibleby:100|floatformat:0 }}{% endif %}{% if vacancy.salary_max %}–£{{ vacancy.salary_max|divisibleby:100|floatformat:0 }}{% endif %} per year{% endif %}
+        {% if vacancy.salary_text %} · {{ vacancy.salary_text }}{% endif %}
       </p>
       <div class="hero-actions">
         <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener">Apply now</a>
@@ -64,17 +63,16 @@
         <dt class="t-eyebrow">Remote type</dt>
         <dd class="t-body">{{ vacancy.get_remote_type_display }}</dd>
 
-        {% if vacancy.salary_min or vacancy.salary_max %}
+        {% if vacancy.salary_text %}
         <dt class="t-eyebrow">Salary</dt>
-        <dd class="t-body">
-          {% if vacancy.salary_min %}£{{ vacancy.salary_min|divisibleby:100|floatformat:0 }}{% endif %}
-          {% if vacancy.salary_max %}–£{{ vacancy.salary_max|divisibleby:100|floatformat:0 }}{% endif %}
-          per year ({{ vacancy.salary_currency }})
-        </dd>
+        <dd class="t-body">{{ vacancy.salary_text }}</dd>
         {% endif %}
 
-        <dt class="t-eyebrow">Employment type</dt>
-        <dd class="t-body">{{ vacancy.get_employment_type_display }}</dd>
+        <dt class="t-eyebrow">Sponsor licence</dt>
+        <dd class="t-body">{{ vacancy.verdict|capfirst }}</dd>
+
+        <dt class="t-eyebrow">Source</dt>
+        <dd class="t-body">{{ vacancy.get_source_display }}</dd>
 
         <dt class="t-eyebrow">Posted</dt>
         <dd class="t-body">{{ vacancy.posted_at|date:"j F Y"|default:"Not specified" }}</dd>
