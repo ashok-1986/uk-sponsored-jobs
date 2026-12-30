@@ -180,7 +180,8 @@ main { display: block; }
 .pill--primary { background-color: var(--color-panel); border-color: var(--color-ink); color: var(--color-ink); }
 .pill--primary:active { background-color: var(--color-white); }
 @media (hover: hover) and (pointer: fine) { .pill--primary:hover { background-color: var(--color-white); } }
-.pill--secondary { background-color: var(--color-canvas); border-color: var(--color-rule); color: var(--color-ink); }
+/* Half ink on the canvas is just over 3:1, so the button edge can be seen. */
+.pill--secondary { background-color: var(--color-canvas); border-color: color-mix(in srgb, var(--color-ink) 50%, var(--color-canvas)); color: var(--color-ink); }
 .pill--secondary:active { background-color: var(--color-panel); }
 @media (hover: hover) and (pointer: fine) { .pill--secondary:hover { background-color: var(--color-panel); } }
 
@@ -728,7 +729,7 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--space-8) var(--space-24);
   min-width: 0;
 }
@@ -1457,3 +1458,11 @@ h3 { font-size: clamp(1.5rem, 2.5vw, 2rem) !important; line-height: 1.2 !importa
 
 /* A form inside a centred hero, one field above its button. */
 .search-form.search-form--stack { grid-template-columns: 1fr; width: 100%; }
+
+/* Off screen until a keyboard reaches it. */
+.skip-link { position: absolute; left: var(--space-16); top: var(--space-16); z-index: 100; padding: var(--space-8) var(--space-16); background: var(--color-white); color: var(--color-ink); font: var(--type-utility); }
+.skip-link:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Part-time: the roles start on the first screen. */
+.hero-screen--short { min-height: 0; padding-bottom: 0; }
+.hero-screen--short + .chapter { padding-top: var(--space-32); }

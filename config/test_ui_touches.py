@@ -103,3 +103,12 @@ class ProposedPageTests(TestCase):
         self.assertIn("we cannot confirm a licence", html)
         self.assertNotIn("sponsor a Skilled Worker visa.", html)
 
+
+
+class PartTimeFeedbackTests(TestCase):
+    def test_skip_link_radius_and_order(self):
+        html = self.client.get(reverse("jobs:part_time"), {"town": "Leeds"}).content.decode()
+        self.assertIn('href="#main"', html)
+        self.assertIn('<main id="main"', html)
+        self.assertIn("within 20 miles of Leeds", html)
+        self.assertLess(html.index('class="results-list"'), html.index('class="street container"'))

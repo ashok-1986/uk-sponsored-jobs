@@ -87,7 +87,7 @@ class SketchStateTests(TestCase):
         response = self.client.get("/no-such-page/")
         html = response.content.decode()
         self.assertEqual(response.status_code, 404)
-        self.assert_one_sketch(html[html.index("<main>") :], lazy=False)
+        self.assert_one_sketch(html[html.index("<main ") :], lazy=False)
 
 
 class ServerErrorPageTests(SimpleTestCase):  # SimpleTestCase fails on any database query
