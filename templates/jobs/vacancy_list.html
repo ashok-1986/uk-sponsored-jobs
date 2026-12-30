@@ -125,7 +125,7 @@
 <section class="chapter chapter--closing">
   <div class="container">
     {% url 'jobs:search' as search_url %}
-    {% include "includes/empty.html" with line="No open roles found for this employer. Not every employer is listed here." href=search_url button="Search sponsors" %}
+    {% include "includes/empty.html" with line="No open roles found. Not every employer is listed here." href=search_url button="Search sponsors" %}
   </div>
 </section>
 {% endif %}

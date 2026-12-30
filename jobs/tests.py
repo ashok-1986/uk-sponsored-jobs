@@ -472,7 +472,7 @@ def make_vacancy(n, **fields):
 
 
 class VacancyListTests(TestCase):
-    EMPTY = "No open roles found for this employer. Not every employer is listed here."
+    EMPTY = "No open roles found. Not every employer is listed here."
 
     def test_no_rows_shows_the_empty_state_and_no_links_in(self):
         self.assertContains(self.client.get(reverse("jobs:vacancy_list")), self.EMPTY)
