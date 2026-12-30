@@ -227,6 +227,11 @@ class StylesheetRuleTests(SimpleTestCase):
         self.assertNotRegex(self.code, r"transform:\s*scale")
         self.assertNotRegex(self.code, r"translateY\(\s*-\d")
 
+    def test_hover_rules_apply_only_to_a_mouse_or_trackpad(self):
+        for line in self.code.splitlines():
+            if ":hover" in line and "@media" not in line:
+                self.fail(f"unguarded hover rule: {line.strip()}")
+
     def test_motion_is_only_a_change_of_fill_or_ink(self):
         declarations = re.findall(r"transition:\s*([^;}]+)", self.code)
         self.assertTrue(declarations, "the stylesheets should declare their transitions")

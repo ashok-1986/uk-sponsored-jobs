@@ -89,7 +89,7 @@
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Results</p>
-      <h2 class="t-heading section-head__title">{{ total }} sponsor{{ total|pluralize }} found</h2>
+      <h2 class="t-heading section-head__title">{{ total|floatformat:"g" }} sponsor{{ total|pluralize }} found</h2>
       {% if query %}<p class="section-head__support">Search: &ldquo;{{ query }}&rdquo;{% endif %}
       {% if selected_route %}{% if query %} · {% endif %}Route: {{ selected_route }}{% endif %}
       {% if selected_band %}{% if query or selected_route %} · {% endif %}Band: {{ selected_band|title }}{% endif %}
@@ -140,7 +140,7 @@
     </ul>
 
     {% if total > 50 %}
-    <p class="t-list-copy results-note">Showing first 50 results. Pagination coming in next iteration.</p>
+    <p class="t-list-copy results-note">Showing first 50 of {{ total|floatformat:"g" }} results. Pagination coming in next iteration.</p>
     {% endif %}
   </div>
 </section>

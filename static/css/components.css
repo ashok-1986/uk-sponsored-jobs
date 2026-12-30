@@ -139,7 +139,7 @@ main { display: block; }
   text-decoration: none;
   white-space: nowrap;
 }
-a.wordmark:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { a.wordmark:hover { color: var(--color-wine); } }
 
 /* Plain mono links. The current page is marked by an underline as well as colour. */
 .masthead-link {
@@ -151,7 +151,7 @@ a.wordmark:hover { color: var(--color-wine); }
   text-decoration: none;
   transition: color 0.2s ease;
 }
-.masthead-link:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .masthead-link:hover { color: var(--color-wine); } }
 .masthead-link[aria-current="page"] {
   color: var(--color-wine);
   text-decoration: underline;
@@ -178,9 +178,11 @@ a.wordmark:hover { color: var(--color-wine); }
 }
 /* Pale capsules: the primary one is told apart by its ink edge. */
 .pill--primary { background-color: var(--color-panel); border-color: var(--color-ink); color: var(--color-ink); }
-.pill--primary:hover, .pill--primary:active { background-color: var(--color-white); }
+.pill--primary:active { background-color: var(--color-white); }
+@media (hover: hover) and (pointer: fine) { .pill--primary:hover { background-color: var(--color-white); } }
 .pill--secondary { background-color: var(--color-canvas); border-color: var(--color-rule); color: var(--color-ink); }
-.pill--secondary:hover, .pill--secondary:active { background-color: var(--color-panel); }
+.pill--secondary:active { background-color: var(--color-panel); }
+@media (hover: hover) and (pointer: fine) { .pill--secondary:hover { background-color: var(--color-panel); } }
 
 /* Phones get a Menu button and a bottom sheet; wider screens keep the links in the masthead.
    Browsers without native popovers keep the links everywhere. */
@@ -356,7 +358,7 @@ a.wordmark:hover { color: var(--color-wine); }
   background-color: var(--color-mist);
   transition: background-color 0.2s ease;
 }
-.editorial-card:hover { background-color: var(--color-rule); }
+@media (hover: hover) and (pointer: fine) { .editorial-card:hover { background-color: var(--color-rule); } }
 .editorial-card__thumb {
   border-radius: var(--radius-thumb);
   overflow: clip;
@@ -386,7 +388,7 @@ a.wordmark:hover { color: var(--color-wine); }
   text-underline-offset: 0.25em;
   transition: color 0.2s ease;
 }
-.editorial-card__link:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .editorial-card__link:hover { color: var(--color-wine); } }
 
 /* Diagonal arrow notch: the white wedge that merges with the page.
    It is decoration only, so it is never a tab stop. */
@@ -421,7 +423,7 @@ a.wordmark:hover { color: var(--color-wine); }
   text-decoration: none;
   transition: background-color 0.2s ease;
 }
-.index-card:hover { background-color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .index-card:hover { background-color: var(--color-wine); } }
 .index-card__eyebrow {
   margin: 0;
   color: var(--color-marker);
@@ -459,7 +461,7 @@ a.wordmark:hover { color: var(--color-wine); }
   border-left: 1px solid var(--color-rule);
   transition: background-color 0.2s ease;
 }
-.proof-cell:hover { background-color: var(--color-hover); }
+@media (hover: hover) and (pointer: fine) { .proof-cell:hover { background-color: var(--color-hover); } }
 /* The yellow square straddles the top of each divider. */
 .proof-cell::before {
   content: "";
@@ -492,7 +494,7 @@ a.wordmark:hover { color: var(--color-wine); }
   text-decoration: none;
   transition: color 0.2s ease;
 }
-.proof-cell__link:hover { color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .proof-cell__link:hover { color: var(--color-ink); } }
 
 /* The tighter editorial intro used by an index or collection page. */
 .editorial-intro { display: flex; flex-direction: column; gap: var(--space-16); max-width: 760px; }
@@ -670,7 +672,7 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   text-transform: none;
   cursor: pointer;
 }
-.form fieldset div div label:hover { background: var(--color-rule); }
+@media (hover: hover) and (pointer: fine) { .form fieldset div div label:hover { background: var(--color-rule); } }
 .form fieldset div div label:has(input:checked) {
   background: var(--color-canvas);
   outline: 2px solid var(--color-ink);
@@ -709,7 +711,7 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   text-transform: uppercase;
 }
 .form-links a { display: inline-flex; align-items: center; min-height: 44px; } /* 44px tap target */
-.form-links a:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .form-links a:hover { color: var(--color-wine); } }
 
 /* Utility footer: hairline top, wordmark left, links centre, copyright right. */
 .footer { border-top: 1px solid var(--color-rule); }
@@ -743,7 +745,7 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   text-decoration: none;
   transition: color 0.2s ease;
 }
-.footer-link:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .footer-link:hover { color: var(--color-wine); } }
 button.footer-link { border: 0; background: none; cursor: pointer; }
 .footer-copyright { margin: 0; color: var(--color-ink); }
 .footer-note { max-width: 640px; margin: var(--space-24) 0 0; color: var(--color-copy); }
@@ -1024,7 +1026,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   color: inherit;
   transition: background-color 0.2s ease;
 }
-.occupation-item__link:hover { background: var(--color-mist); }
+@media (hover: hover) and (pointer: fine) { .occupation-item__link:hover { background: var(--color-mist); } }
 .occupation-item__code { display: block; margin-bottom: var(--space-4); }
 .occupation-item__title { color: var(--color-copy); }
 
@@ -1304,7 +1306,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .hero.hero--orbit h1 { width: 100%; max-width: none; }
 .orbit-line { display: block; }
 .orbit-line--end { text-align: right; }
-.hero--orbit .orbit-line + .orbit-line { margin-top: clamp(24px, 9vh, 112px); }
+.hero--orbit .orbit-line + .orbit-line { margin-top: clamp(24px, 9vh, 112px); margin-top: clamp(24px, 9svh, 112px); }
 .hero--orbit .hero-actions { justify-content: flex-start; }
 .hero--orbit .hero-note { margin-top: var(--space-16); }
 @media (prefers-reduced-motion: no-preference) {
@@ -1430,7 +1432,8 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 
 /* The main action has to stick out of the scene: solid ink with light text (the marker yellow stays a small mark, per the style rules). */
 .pathway .pill--primary { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-white); }
-.pathway .pill--primary:hover, .pathway .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
+.pathway .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .pathway .pill--primary:hover { background-color: var(--color-white); color: var(--color-ink); } }
 /* Phones: the scene gets a clear band of its own between the headline and the small text.
    The band shrinks on short screens so "Create account" stays on the first screen. */
 .pathway__band { display: none; }
