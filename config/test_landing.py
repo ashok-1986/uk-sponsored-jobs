@@ -127,7 +127,7 @@ class LandingPageTestCase(TestCase):
         for part in ("How the names were matched", f"scores {CLEAN_MIN} or more", f"from {QUESTIONABLE_MIN} to {CLEAN_MIN - 1}",
                      "How the match works", "dated-table", "proof-ledger", "Find your roles", "Search sponsors"):
             self.assertIn(part, html)
-        self.assertEqual(html.split("<main>")[1].count("pill--primary"), 1)
+        self.assertEqual(html.split("<main ")[1].count("pill--primary"), 1)
         for tag in ("p", "h2", "h3", "div", "li"):
             self.assertEqual(len(re.findall(rf"<{tag}[ >]", html)), html.count(f"</{tag}>"), tag)
 

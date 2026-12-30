@@ -97,6 +97,7 @@
     .street__front { animation: street-front linear both; animation-timeline: --street; }
   }
 }
-@keyframes street-back { from { translate: 0 -6%; } to { translate: 0 6%; } }
+/* Each layer travels 40px at most. */
+@keyframes street-back { from { translate: 0 max(-6%, -20px); } to { translate: 0 min(6%, 20px); } }
 /* Never above the shopfronts' ground line. */
-@keyframes street-front { from { translate: 0 10%; } to { translate: 0 0; } }
+@keyframes street-front { from { translate: 0 min(10%, 40px); } to { translate: 0 0; } }
