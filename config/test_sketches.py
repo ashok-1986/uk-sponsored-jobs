@@ -46,7 +46,7 @@ class SketchIncludeTests(SimpleTestCase):
 
 class SketchStateTests(TestCase):
     def assert_one_sketch(self, html, lazy):
-        images = re.findall(r"<img [^>]*>", html)
+        images = [tag for tag in re.findall(r"<img [^>]*>", html) if "/sketches/" in tag]  # not the header logo
         self.assertEqual(len(images), 1)
         for part in (' alt="', " width=", " height="):
             self.assertIn(part, images[0])
