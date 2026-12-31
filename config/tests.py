@@ -98,8 +98,8 @@ class PlatformTests(TestCase):
 
     def test_nav_labels_say_what_each_page_is(self):
         response = self.client.get("/")
-        self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:role_discover")}">Your roles</a>')
-        self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:search")}">Sponsors</a>')
+        self.assertContains(response, f'<a class="masthead-link" data-icon="roles" href="{reverse("jobs:role_discover")}">Your roles</a>')
+        self.assertContains(response, f'<a class="masthead-link" data-icon="building" href="{reverse("jobs:search")}">Sponsors</a>')
         self.assertNotContains(response, ">Guides</a>")
         self.assertNotContains(response, ">Jobs</a>")  # the register lists licences, not jobs
 
