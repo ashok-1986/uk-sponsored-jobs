@@ -259,6 +259,11 @@ class CvPackGateTests(TestCase):
         self.assertContains(self.client.get(reverse("jobs:cv_pack")), 'name="cv_file"')
 
 
+def software_role():
+    SocOccupation.objects.create(code="9991", title="Fake software role")
+    SocSicMap.objects.create(soc_id="9991", sic_code="62090", reason="Fake reason for tests")
+
+
 class ShortlistPageTests(TestCase):
     def test_shortlist_with_results_renders(self):
         # It used to 500: each row posted to a save_role route that was never added.
@@ -267,8 +272,9 @@ class ShortlistPageTests(TestCase):
             ingest=ingest, organisation_name="Example Analytics Ltd", normalised_name="EXAMPLE ANALYTICS",
             town="London", route="Skilled Worker", type_rating="Worker (A rating)",
         )
-        CompaniesHouseMatch.objects.create(sponsor=sponsor, match_score=0, match_method="none", band="unmatched")
-        self.assertContains(self.client.get(reverse("jobs:shortlist")), "Example Analytics Ltd")
+        CompaniesHouseMatch.objects.create(sponsor=sponsor, match_score=0, match_method="none", band="unmatched", sic_codes=["62090"])
+        software_role()
+        self.assertContains(self.client.get(reverse("jobs:shortlist"), {"role_code": "9991"}), "Example Analytics Ltd")
 
     def test_old_dashboard_address_is_gone(self):
         self.client.force_login(make_user())
@@ -280,12 +286,16 @@ class ShortlistCapTests(TestCase):
 
     def setUp(self):
         ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
+        software_role()
         for letter in "ABCDE":
-            # Two register rows each (one per route) and no Companies House match row, as before the matching job.
+            # Two register rows each (one per route).
             for route in ("Skilled Worker", "Creative Worker"):
-                Sponsor.objects.create(
+                sponsor = Sponsor.objects.create(
                     ingest=ingest, organisation_name=f"Fake {letter} Ltd", normalised_name=f"FAKE {letter}",
                     town="London", route=route, type_rating="Worker (A rating)",
+                )
+                CompaniesHouseMatch.objects.create(
+                    sponsor=sponsor, match_score=0, match_method="none", band="unmatched", sic_codes=["62090"],
                 )
 
     def page(self, tier=None):
@@ -294,7 +304,7 @@ class ShortlistCapTests(TestCase):
             if tier != Tier.FREE:
                 Entitlement.objects.create(user=user, tier=tier)
             self.client.force_login(user)
-        return self.client.get(reverse("jobs:shortlist"))
+        return self.client.get(reverse("jobs:shortlist"), {"role_code": "9991"})
 
     def names(self, response):
         return [item.organisation_name for item in response.context["shortlist_items"]]
@@ -352,9 +362,6 @@ class ShortlistRoleLinkTests(TestCase):
 
     def test_a_role_with_no_linked_industry_returns_nobody(self):
         self.assertEqual(self.names("9992"), [])  # it must not fall back to every sponsor
-
-    def test_no_role_selected_keeps_every_sponsor(self):
-        self.assertEqual(len(self.names()), 3)
 
     def test_page_says_how_employers_are_linked_to_the_role(self):
         response = self.client.get(reverse("jobs:shortlist"), {"role_code": "9991"})
@@ -540,3 +547,53 @@ class IngestVacanciesTests(TestCase):
             ("Analyst", "Example Ltd", "01234567", "part_time", "One\nTwo"),
         )
 
+
+
+class ShortlistUnmappedRoleTests(TestCase):
+    """A role we have not linked to industry codes must never list the register."""
+
+    NOT_CHECKED = "We have not checked this role yet, so we cannot show employers for it."
+
+    def setUp(self):
+        ShortlistRoleLinkTests.setUp(self)
+
+    def page(self, *codes):
+        return self.client.get(reverse("jobs:shortlist"), {"role_code": list(codes)})
+
+    def check_nothing_is_listed(self, response):
+        self.assertEqual(response.context["total"], 0)
+        self.assertEqual(list(response.context["shortlist_items"]), [])
+        for name in ("Fake Software Ltd", "Fake Vets Ltd", "Fake Silent Ltd"):
+            self.assertNotContains(response, name)
+
+    def test_unknown_and_unlinked_codes_show_the_message_and_nobody(self):
+        for code in ("2425", "9999", "9992", "nonsense"):
+            with self.subTest(code=code):
+                response = self.page(code)
+                self.check_nothing_is_listed(response)
+                self.assertContains(response, self.NOT_CHECKED)
+
+    def test_the_location_filter_does_not_open_the_register_either(self):
+        response = self.client.get(reverse("jobs:shortlist"), {"role_code": "9999", "location": "a"})
+        self.check_nothing_is_listed(response)
+
+    def test_no_role_asks_for_one(self):
+        response = self.client.get(reverse("jobs:shortlist"))
+        self.check_nothing_is_listed(response)
+        self.assertContains(response, "Pick a role first.")
+        self.assertContains(response, f'href="{reverse("jobs:role_discover")}">Your roles</a>')
+        from jobs.services import ShortlistService
+        self.assertEqual(ShortlistService().build_shortlist([]), [])
+        self.assertEqual(ShortlistService().count_employers([]), 0)
+
+    def test_a_checked_role_beside_an_unchecked_one_says_so(self):
+        response = self.page("9991", "9992")
+        self.assertContains(response, "Fake Software Ltd")
+        self.assertNotContains(response, "Fake Vets Ltd")
+        self.assertContains(response, "We have not checked Fake role with no industry link yet")
+
+    def test_unknown_codes_are_saved_nowhere(self):
+        self.page("9991", "9999")
+        self.assertEqual(self.client.session["selected_roles"], ["9991"])
+        self.page("9999")
+        self.assertEqual(self.client.session["selected_roles"], ["9991"])
