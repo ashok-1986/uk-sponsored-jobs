@@ -131,6 +131,19 @@ class LandingPageTestCase(TestCase):
         for tag in ("p", "h2", "h3", "div", "li"):
             self.assertEqual(len(re.findall(rf"<{tag}[ >]", html)), html.count(f"</{tag}>"), tag)
 
+    def test_the_owners_wording_is_on_the_home_page_word_for_word(self):
+        html = " ".join(self.get_landing().content.decode().split())
+        for line in (
+            "From degree to roles that fit.",
+            "Bridgenauts helps international students in the UK work out which jobs fit them and which employers to approach.",
+            "Tell us your degree, your strengths, your city and the kind of work you want.<br>",
+            "Looking for full-time work with sponsorship? We show you roles that fit and licensed sponsors near you. "
+            "Want part-time work while you study? We point you to roles that don't need a sponsor.<br>",
+            "We don't promise a job or a visa. We help you stop guessing and focus on the right places.",
+        ):
+            with self.subTest(line=line[:40]):
+                self.assertIn(line, html)
+
     def test_old_urls_redirect_for_good(self):
         for url in ("/tools/register/", "/stories/", "/stories/how-the-names-were-matched/"):
             with self.subTest(url=url):
