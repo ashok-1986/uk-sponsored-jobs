@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Pricing · Bridgenauts{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Pricing</p>
+      <h1 class="t-display">Free, or one payment of {{ entry_price }}.</h1>
+      <p class="t-lead hero-lead">One payment, no subscription.</p>
+      <div class="hero-actions">
+        {% if user.is_authenticated %}
+        <a class="pill pill--primary" href="{% url 'jobs:shortlist' %}">Go to your shortlist</a>
+        {% else %}
+        <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <ul class="pillars pillars--two">
+      <li class="pillar">
+        <h2 class="t-heading">Free</h2>
+        <p>Your role list, and {{ free_employers }} employers on each shortlist.</p>
+      </li>
+      <li class="pillar">
+        <h2 class="t-heading">Entry, {{ entry_price }}</h2>
+        <p>Up to {{ paid_employers }} employers on each shortlist. One payment, no subscription.</p>
+      </li>
+    </ul>
+    <p class="t-list-copy results-note">{{ legal.refund_draft }} <a href="mailto:legal@alchemetryx.com">legal@alchemetryx.com</a></p>
+  </div>
+</section>
+
+{% endblock %}

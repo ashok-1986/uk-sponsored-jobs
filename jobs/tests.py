@@ -339,6 +339,14 @@ class ShortlistCapTests(TestCase):
     def test_free_account_is_capped_too(self):
         self.assertEqual(len(self.names(self.page(Tier.FREE))), 3)
 
+    def test_a_capped_free_student_is_offered_entry(self):
+        response = self.page(Tier.FREE)
+        self.assertContains(response, f'action="{reverse("billing:checkout_start", args=[Tier.ENTRY])}"')
+        self.assertContains(response, "Unlock up to 50 employers, £9.99")
+
+    def test_an_entry_holder_sees_no_buy_button(self):
+        self.assertNotContains(self.page(Tier.ENTRY), "Unlock up to")
+
     def test_entry_sees_every_match(self):
         response = self.page(Tier.ENTRY)
         self.assertEqual(len(self.names(response)), 5)

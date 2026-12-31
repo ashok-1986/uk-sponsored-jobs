@@ -1444,6 +1444,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 .pillar p { margin: var(--space-8) 0 0; }
 @media (min-width: 768px) {
   .pillars { grid-template-columns: repeat(3, 1fr); }
+  .pillars--two { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* Waiting for role discovery: the label always, an indeterminate ink bar only when motion is allowed. */

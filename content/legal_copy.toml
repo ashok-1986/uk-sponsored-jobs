@@ -9,6 +9,8 @@ profile_data = "If you are signed in you can add your degree subject, key skills
 
 staff_data = "For our own staff accounts we also keep a staff flag, a log of what was done on the staff page, and the email address of the person who reviewed each role."
 
+refund_draft = "Draft, needs solicitor review. If something is wrong with your purchase, email us within 14 days and we will look at it."
+
 not_advice = "Independent career-direction tool. Not affiliated with the UK government and does not provide immigration advice."
 
 independent = "Independent. Not linked to the UK government. Does not provide immigration advice."
