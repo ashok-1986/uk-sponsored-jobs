@@ -1333,6 +1333,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   flex-wrap: wrap;
   margin-top: var(--space-16);
 }
+.form-actions--start { justify-content: flex-start; align-items: center; }
 
 /* Part-time role rows: name above the NHS Jobs button on a phone, side by side from 768px */
 .result-item--search { grid-template-columns: 1fr; gap: var(--space-12); }
