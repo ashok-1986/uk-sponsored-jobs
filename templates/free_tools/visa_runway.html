@@ -10,6 +10,7 @@
       <h1 class="t-display">Visa Runway Calculator</h1>
       <p class="t-lead hero-lead">Calculate how long you can stay and work in the UK, from your visa expiry date or the date you apply for a Graduate visa.</p>
       <form method="get" action="{% url 'free_tools:visa_runway' %}" class="search-form">
+        {% if result.filled %}<input type="hidden" name="filled" value="{{ result.filled }}">{% endif %}
         <div class="search-form__row">
           <label class="search-form__label" for="id_visa_type">Visa type</label>
           <select class="search-form__select" id="id_visa_type" name="visa_type" aria-label="Visa type">

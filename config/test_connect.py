@@ -96,10 +96,13 @@ class VisaPrefillTests(TestCase):
         self.assertContains(self.client.get(self.url, {"visa_expiry": "2030-01-02"}), 'value="2030-01-02"')
         applied = self.client.get(self.url, {"application_date": "2027-02-01"})
         self.assertNotContains(applied, 'value="2031-05-01"')
-        both = self.client.get(self.url, {"visa_expiry": "2031-05-01", "application_date": "2027-02-01"})
-        self.assertEqual(both.context["result"]["days_left"], applied.context["result"]["days_left"])
-        compact = self.client.get(self.url, {"visa_expiry": "20310501", "application_date": "2027-02-01"})
-        self.assertEqual(compact.context["result"]["days_left"], applied.context["result"]["days_left"])
+        self.assertContains(response, 'name="filled" value="2031-05-01"')
+        # The form sends its own filled date back: ignored. The same date given by the student: kept.
+        resent = self.client.get(self.url, {"visa_expiry": "2031-05-01", "filled": "2031-05-01",
+                                            "application_date": "2027-02-01"})
+        self.assertEqual(resent.context["result"]["days_left"], applied.context["result"]["days_left"])
+        given = self.client.get(self.url, {"visa_expiry": "2031-05-01", "application_date": "2027-02-01"})
+        self.assertContains(given, "Days left are counted to your expiry date, 2031-05-01.")
         typed = self.client.get(self.url, {"visa_expiry": "2030-01-02", "application_date": "2027-02-01"})
         self.assertContains(typed, "Days left are counted to your expiry date, 2030-01-02.")
         self.assertContains(typed, "Graduate visa ends:")

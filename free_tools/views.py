@@ -47,20 +47,15 @@ def visa_runway_planner(request):
     result = {"visa_type": visa_type, "today": today.isoformat()}
 
     # A signed-in student's saved date fills the form. Anything in the URL wins.
+    filled = request.GET.get("filled")  # the date the form filled in itself, sent back with it
     if request.user.is_authenticated and "visa_expiry" not in request.GET and not application_date:
         saved = Profile.objects.filter(user=request.user).values_list("visa_end_date", flat=True).first()
-        visa_expiry = saved.isoformat() if saved else None
-    elif request.user.is_authenticated and visa_type == "graduate" and application_date and visa_expiry:
-        # The form sends the prefilled date back beside an application date. It is the old visa's, so the
-        # Graduate calculation must not count down to it. A different, typed date still wins.
-        saved = Profile.objects.filter(user=request.user).values_list("visa_end_date", flat=True).first()
-        try:
-            # Compare dates, not text: 20310501 is the same day as 2031-05-01.
-            if saved == date.fromisoformat(visa_expiry):
-                visa_expiry = None
-        except ValueError:
-            pass  # reported below
+        visa_expiry = filled = saved.isoformat() if saved else None
+    elif visa_type == "graduate" and application_date and visa_expiry == filled:
+        # An untouched filled date is the old visa's, so the Graduate calculation must not count down to it.
+        visa_expiry = None
     result["visa_expiry"] = visa_expiry
+    result["filled"] = filled
 
     if visa_expiry:
         try:
