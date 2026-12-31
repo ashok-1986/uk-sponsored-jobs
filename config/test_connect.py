@@ -101,6 +101,8 @@ class VisaPrefillTests(TestCase):
         resent = self.client.get(self.url, {"visa_expiry": "2031-05-01", "filled": "2031-05-01",
                                             "application_date": "2027-02-01"})
         self.assertEqual(resent.context["result"]["days_left"], applied.context["result"]["days_left"])
+        # No marker on that page, so typing the same date into it next is kept (the "given" request below).
+        self.assertNotContains(resent, 'name="filled"')
         given = self.client.get(self.url, {"visa_expiry": "2031-05-01", "application_date": "2027-02-01"})
         self.assertContains(given, "Days left are counted to your expiry date, 2031-05-01.")
         typed = self.client.get(self.url, {"visa_expiry": "2030-01-02", "application_date": "2027-02-01"})

@@ -53,7 +53,7 @@ def visa_runway_planner(request):
         visa_expiry = filled = saved.isoformat() if saved else None
     elif visa_type == "graduate" and application_date and visa_expiry == filled:
         # An untouched filled date is the old visa's, so the Graduate calculation must not count down to it.
-        visa_expiry = None
+        visa_expiry = filled = None  # drop the marker too, so typing that date again keeps it
     result["visa_expiry"] = visa_expiry
     result["filled"] = filled
 
