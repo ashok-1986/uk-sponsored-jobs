@@ -9,8 +9,9 @@ from unittest import mock
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.template.loader import get_template
-from django.test import SimpleTestCase, TestCase
+from django.test import Client, SimpleTestCase, TestCase
 from django.urls import get_resolver, reverse
+from config.member_client import MemberClient
 
 
 def routes(patterns, prefix=""):
@@ -27,13 +28,8 @@ class DenyByDefaultTests(SimpleTestCase):
         "home", "health",
         "register", "login", "check_email", "verify_email",
         "password_reset", "password_reset_done", "password_reset_confirm", "password_reset_complete",
-        "jobs:search", "jobs:employer_check", "jobs:role_discover", "jobs:part_time", "jobs:shortlist", "jobs:company_index", "jobs:company_detail",
-        "jobs:vacancy_list", "jobs:vacancy_detail",
-        "disciplines:index", "disciplines:degree_detail", "disciplines:skill_detail", "disciplines:occupation_detail",
-        "free_tools:visa_runway", "free_tools:how_it_works", "free_tools:occupation_index",
-        "free_tools:occupation_detail",
-        "free_tools:old_register", "free_tools:old_guides", "free_tools:old_names_guide", "legal:privacy", "legal:terms",
-        "billing:sumup_webhook",
+        "free_tools:how_it_works", "legal:privacy", "legal:terms",
+        "billing:sumup_webhook",  # SumUp calls it with no session
     }
 
     def test_login_is_required_unless_a_view_opts_out(self):
@@ -43,6 +39,8 @@ class DenyByDefaultTests(SimpleTestCase):
 
 
 class PlatformTests(TestCase):
+    client_class = MemberClient
+
     def test_health_is_public_and_ok(self):
         response = self.client.get("/api/health/")
         self.assertEqual(response.status_code, 200)
@@ -104,6 +102,7 @@ class PlatformTests(TestCase):
         self.assertNotContains(response, ">Jobs</a>")  # the register lists licences, not jobs
 
     def test_log_in_sits_beside_create_account(self):
+        self.client.logout()
         header = self.client.get("/").content.decode().split("</header>")[0]
         action = header.split('class="masthead-action"')[1]
         self.assertIn(f'href="{reverse("login")}"', action)
@@ -148,6 +147,8 @@ class PlatformTests(TestCase):
 
 
 class PageBasicsTests(TestCase):
+    client_class = MemberClient
+
     PAGES = [
         "/", "/jobs/", "/jobs/discover/", "/jobs/shortlist/", "/jobs/companies/", "/disciplines/",
         "/how-it-works/", "/legal/privacy/", "/legal/terms/", "/tools/visa-runway/",
@@ -157,7 +158,8 @@ class PageBasicsTests(TestCase):
     def test_every_public_page_has_its_own_title_and_one_h1(self):
         titles = {}
         for url in self.PAGES:
-            html = self.client.get(url, follow=True).content.decode()
+            client = Client() if url in ("/login/", "/register/") else self.client
+            html = client.get(url, follow=True).content.decode()
             title = re.search(r"<title>(.*?)</title>", html, re.S).group(1).strip()
             titles.setdefault(title, []).append(url)
             self.assertEqual(len(re.findall(r"<h1[\s>]", html)), 1, url)
@@ -301,6 +303,8 @@ class FontDisclosureTests(TestCase):
 
 
 class SketchTests(TestCase):
+    client_class = MemberClient
+
     def test_each_page_shows_its_own_sketch_with_alt_text(self):
         html = self.client.get(reverse("jobs:part_time")).content.decode()
         for part, alt in (("back", ""), ("middle", "Sketch of [^\"]+"), ("front", "")):

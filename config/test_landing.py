@@ -18,6 +18,7 @@ from sponsors.companies_house import CLEAN_MIN, QUESTIONABLE_MIN
 from sponsors.models import IndexRun, SponsorIngest
 
 import datetime
+from config.member_client import MemberClient
 
 # Copy that would turn a licence into a promise. None of it may appear.
 BANNED_PHRASES = (
@@ -35,6 +36,8 @@ BANNED_PHRASES = (
 
 class LandingPageTestCase(TestCase):
     """The landing page, with and without a recorded run behind it."""
+    client_class = MemberClient
+
 
     def make_run(self):
         """Record a match run with the same shape as the real one."""

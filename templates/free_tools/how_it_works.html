@@ -10,7 +10,7 @@
       <h1 class="t-display">How the sponsor list works</h1>
       <p class="t-lead hero-lead">What the gov.uk register says, and how far you can rely on it.</p>
       <div class="hero-actions">
-        <a class="pill pill--primary" href="{% url 'jobs:search' %}">Search sponsors</a>
+        {% if user.is_authenticated %}<a class="pill pill--primary" href="{% url 'jobs:search' %}">Search sponsors</a>{% else %}<a class="pill pill--primary" href="{% url 'register' %}">Create account</a>{% endif %}
       </div>
     </div>
   </div>
@@ -177,8 +177,12 @@
     </ul>
 
     <div class="form-actions mt-32">
+      {% if user.is_authenticated %}
       <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Find your roles</a>
       <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+      {% else %}
+      <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
+      {% endif %}
     </div>
   </div>
 </section>

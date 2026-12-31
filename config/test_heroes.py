@@ -1,11 +1,14 @@
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
+from config.member_client import MemberClient
 
 BLANK = "Type an employer's legal name"
 
 
 class HeroLabelTests(TestCase):
     """Every public hero opens with its own label directly above its heading."""
+    client_class = MemberClient
+
 
     def test_public_pages_have_their_label_above_the_heading(self):
         labels = {
@@ -17,13 +20,15 @@ class HeroLabelTests(TestCase):
         for name, label in labels.items():
             with self.subTest(name=name):
                 self.assertRegex(
-                    self.client.get(reverse(name)).content.decode(),
+                    (Client() if name == "login" else self.client).get(reverse(name)).content.decode(),  # a signed-in account is redirected
                     rf'class="(?:hero|panel)">\s*<p class="eyebrow">{label}</p>\s*<h1',
                 )
 
 
 class EmptyCheckTests(TestCase):
     """The check form jumps to the results, so an empty submission must say something there."""
+    client_class = MemberClient
+
 
     def test_blank_submission_shows_a_message(self):
         url = reverse("jobs:employer_check")

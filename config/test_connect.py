@@ -6,6 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import Profile, User
+from config.member_client import MemberClient
 
 
 def student(mode="full_time", **fields):
@@ -15,6 +16,8 @@ def student(mode="full_time", **fields):
 
 
 class MenuTests(TestCase):
+    client_class = MemberClient
+
     def menu(self):
         html = self.client.get(reverse("home")).content.decode()
         nav = html.split('<nav class="masthead-nav"')[1].split("</nav>")[0]
@@ -86,6 +89,8 @@ class PrefillTests(TestCase):
 
 
 class VisaPrefillTests(TestCase):
+    client_class = MemberClient
+
     url = reverse("free_tools:visa_runway")
 
     def test_the_saved_date_fills_the_field_and_the_url_wins(self):
@@ -114,6 +119,8 @@ class VisaPrefillTests(TestCase):
 
 
 class HiddenPageTests(TestCase):
+    client_class = MemberClient
+
     def test_cv_help_is_not_offered_but_still_answers(self):
         self.client.force_login(student())
         for name in ("account", "jobs:part_time"):

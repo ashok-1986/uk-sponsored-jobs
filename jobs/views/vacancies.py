@@ -1,5 +1,4 @@
 """Vacancy pages."""
-from django.contrib.auth.decorators import login_not_required
 from django.core.paginator import Paginator
 from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, render
@@ -28,7 +27,6 @@ def add_licence_verdicts(vacancies):
         vacancy.verdict = by_name[vacancy.company_name]
 
 
-@login_not_required
 @require_GET
 def vacancy_list(request):
     """Vacancy list page with filters."""
@@ -82,7 +80,6 @@ def vacancy_list(request):
     return render(request, "jobs/vacancy_list.html", context)
 
 
-@login_not_required
 @require_GET
 def vacancy_detail(request, pk: int):
     """Vacancy detail page."""
