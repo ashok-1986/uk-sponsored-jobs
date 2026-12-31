@@ -14,3 +14,4 @@ not_advice = "Independent career-direction tool. Not affiliated with the UK gove
 independent = "Independent. Not linked to the UK government. Does not provide immigration advice."
 
 not_complete = "Our index is built from public records and is not complete. Each list shows when its sources were last updated."
+quiz_data = "If you take the work-style quiz, we keep six scores, one for each kind of work (interest_scores), and the date you took it (interest_taken_at). We do not save your answers to your account. While you take the quiz they are held in your sign-in session on our server. If you stop partway, they stay there until you log out, which deletes them, or the session expires after 30 minutes without activity; an expired record can remain on our server until it is cleared. To delete your result, use the delete button on the result page or your account page."

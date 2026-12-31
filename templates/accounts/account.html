@@ -18,6 +18,12 @@
     <a class="pill pill--secondary" href="{% url 'jobs:shortlist' %}">Open your shortlist</a>
     {% endif %}
     <p class="t-list-copy"><a class="text-link" href="{% url 'free_tools:visa_runway' %}">Visa runway calculator</a></p>
+    {% if profile.interest_scores %}
+    <form method="post" action="{% url 'quiz:delete' %}">
+      {% csrf_token %}
+      <button type="submit" class="pill pill--secondary">Delete my quiz result</button>
+    </form>
+    {% endif %}
     {% include "partials/door_links.html" %}
   </section>
   <section class="panel">
