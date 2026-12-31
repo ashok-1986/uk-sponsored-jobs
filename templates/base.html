@@ -23,6 +23,7 @@
   <script type="module" src="{% static 'js/motion.js' %}"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="masthead-bar">
     <div class="masthead container">
       <a class="wordmark" href="{% url 'home' %}">UK Sponsorship Portal</a>
@@ -45,7 +46,7 @@
     <nav class="sheet-nav" aria-label="Primary">{% include "partials/account_links.html" with variant="sections" %}{% include "partials/account_links.html" with variant="sheet" %}</nav>
   </div>
   <div class="sheet-scrim" hidden></div>
-  <main>
+  <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
   <footer class="footer">
