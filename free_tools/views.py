@@ -12,6 +12,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_POST
 from django.urls import reverse
 
+from accounts.models import Profile
 from sponsors.models import Sponsor
 from sponsors.stats import index_facts, organisation_bands, proof_items
 
@@ -44,6 +45,12 @@ def visa_runway_planner(request):
 
     today = date.today()
     result = {"visa_type": visa_type, "today": today.isoformat()}
+
+    # A signed-in student's saved date fills the form. Anything in the URL wins.
+    if request.user.is_authenticated and "visa_expiry" not in request.GET and not application_date:
+        saved = Profile.objects.filter(user=request.user).values_list("visa_end_date", flat=True).first()
+        visa_expiry = saved.isoformat() if saved else None
+    result["visa_expiry"] = visa_expiry
 
     if visa_expiry:
         try:

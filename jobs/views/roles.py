@@ -1,7 +1,12 @@
 """Role discovery and the shortlist."""
+from urllib.parse import urlencode
+
+from django import forms
 from django.contrib.auth.decorators import login_not_required
-from django.shortcuts import render
-from django.views.decorators.http import require_GET
+from django.http import HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET, require_POST
 from accounts.models import Profile
 from jobs.models import Vacancy
 from reference.models import SocOccupation
@@ -22,16 +27,44 @@ def role_discover(request):
     skills = request.GET.get("skills", "").strip()
     mode = request.GET.get("mode", "full_time")  # full_time or part_time
 
-    service = RoleDiscoveryService()
-    role_families = service.discover(degree=degree, skills=skills, mode=mode)
+    profile = Profile.objects.filter(user=request.user).first() if request.user.is_authenticated else None
+    prefilled = False
+    # A value in the URL always wins, even an empty one: that is how "Clear" gets an empty form.
+    if profile and "degree" not in request.GET and "skills" not in request.GET:
+        degree, skills = profile.degree, profile.skills
+        prefilled = bool(degree or skills)
+
+    # Saved skills alone only fill the form. A saved degree is enough to search.
+    searched = bool(degree) or (bool(skills) and not prefilled)
+    role_families = RoleDiscoveryService().discover(degree=degree, skills=skills, mode=mode) if searched else []
 
     context = {
+        "searched": searched,
+        "prefilled": prefilled,
+        "offer_save": bool(profile and degree and degree != profile.degree and len(degree) <= 200),
         "degree": degree,
         "skills": skills,
         "mode": mode,
         "role_families": role_families,
     }
     return render(request, "jobs/role_discover.html", context)
+
+
+class DegreeForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["degree"]
+
+
+@require_POST
+def save_degree(request):
+    """Keep the degree just searched on the signed-in student's profile."""
+    form = DegreeForm(request.POST, instance=get_object_or_404(Profile, user=request.user))
+    if not form.is_valid() or not form.cleaned_data["degree"]:
+        return HttpResponseBadRequest()
+    form.save()
+    again = {"degree": form.cleaned_data["degree"], "skills": request.POST.get("skills", "")[:500]}
+    return redirect(f"{reverse('jobs:role_discover')}?{urlencode(again)}")
 
 
 @login_not_required

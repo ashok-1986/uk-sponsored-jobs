@@ -31,7 +31,7 @@
         <div class="search-form__actions">
           <button type="submit" class="pill pill--primary">Discover roles</button>
           {% if degree or skills %}
-          <a href="{% url 'jobs:role_discover' %}" class="pill pill--secondary">Clear</a>
+          <a href="{% url 'jobs:role_discover' %}?degree=&amp;skills=" class="pill pill--secondary">Clear</a>
           {% endif %}
           <a href="{% url 'disciplines:index' %}" class="text-link t-list-copy">Browse degrees and skills</a>
         </div>
@@ -40,6 +40,17 @@
           <div class="finding__track" aria-hidden="true"></div>
         </div>
       </form>
+      {% if prefilled %}
+      <p class="t-list-copy hero-note">Filled from your profile</p>
+      {% endif %}
+      {% if offer_save %}
+      <form method="post" action="{% url 'jobs:save_degree' %}" class="form-actions">
+        {% csrf_token %}
+        <input type="hidden" name="degree" value="{{ degree }}">
+        <input type="hidden" name="skills" value="{{ skills }}">
+        <button type="submit" class="pill pill--secondary">Save this degree to your profile</button>
+      </form>
+      {% endif %}
     </div>
   </div>
 </section>
@@ -101,12 +112,12 @@
     {% endif %}
   </div>
 </section>
-{% elif degree or skills %}
+{% elif searched %}
 <section class="chapter chapter--closing">
   <div class="container">
     <p class="eyebrow">No matches</p>
     {% url 'jobs:role_discover' as start_url %}
-    {% include "includes/empty.html" with line="No role families found. Try a broader degree." href=start_url button="Start again" %}
+    {% include "includes/empty.html" with line="No role families found. Try a broader degree." href=start_url|add:"?degree=&skills=" button="Start again" %}
   </div>
 </section>
 {% else %}

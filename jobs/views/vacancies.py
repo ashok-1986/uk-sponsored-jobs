@@ -69,6 +69,7 @@ def vacancy_list(request):
 
     context = {
         "page_obj": page_obj,
+        "any_live": Vacancy.objects.live().exists(),
         "query": query,
         "selected_location": location,
         "selected_employment_type": employment_type,
