@@ -37,6 +37,8 @@ ORDER BY o.id DESC;
 
 Expect `status` = `paid`, `amount_pence` = `999`, `tier` = `entry`, `expires_at` empty (it never expires).
 
+If pressing the button does nothing, SumUp's payment page is probably not on `checkout.sumup.com`, so the browser is blocking it. That address comes from SumUp's documentation; only a real checkout confirms it. The browser console names the blocked page.
+
 ## Test 2: the webhook, with the site asleep
 
 SumUp does not send the student back by itself: they have to press the button. If they close the tab, only the webhook can unlock them.
@@ -61,12 +63,13 @@ Use `4012 0010 3746 1114` (simulated failure). No entitlement should appear, and
 SELECT o.id, u.email, o.status, o.created_at FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.id DESC;
 
 DELETE FROM entitlements WHERE order_id IN (1, 2);  -- replace with the test order ids
+UPDATE orders SET status = 'failed' WHERE id IN (1, 2);  -- no money was taken, so do not leave them as paid
 ```
 
 ## What can fail on the free Render plan
 
 - **Sleep.** After 15 idle minutes the first request takes about a minute. A student returning from SumUp may think the page is broken.
-- **A missed webhook.** It may time out while the site wakes. Retries stop after about 2 and a half hours, and nothing else re-checks pending orders.
+- **A missed webhook.** It may time out while the site wakes. Retries stop after about 2 and a half hours, and nothing else re-checks pending orders. A student who paid but was not unlocked still sees the buy button, and could pay twice.
 - **Deploys and restarts.** The site migrates and loads data before it serves, so a payment made during a deploy waits.
 - **Signed out on return.** Sessions end after 30 idle minutes. The student is asked to log in, then lands back on the success page.
 - **SumUp outage.** The student sees that nothing was charged.
