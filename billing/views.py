@@ -17,7 +17,7 @@ from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from sumup import Sumup
 
 from billing.models import Order, Tier, Entitlement
@@ -48,9 +48,12 @@ def pricing(request):
 
 
 @login_required
-@require_POST
+@require_http_methods(["GET", "POST"])
 def checkout_start(request, tier: str):
-    """Create a SumUp checkout session for the given tier."""
+    """Create a SumUp checkout session for the given tier. Only a POST does."""
+    # A GET is what login sends after a session timed out under the button: back to the button, nothing created.
+    if request.method == "GET":
+        return redirect("jobs:shortlist")
     if tier not in dict(Tier.choices):
         return JsonResponse({"error": "Invalid tier"}, status=400)
 

@@ -62,7 +62,8 @@ class CheckoutStartTests(TestCase):
         self.url = reverse("billing:checkout_start", args=[Tier.ENTRY])
 
     def test_a_get_creates_nothing(self):
-        self.assertEqual(self.client.get(self.url).status_code, 405)
+        # Login sends a timed-out click back here as a GET.
+        self.assertRedirects(self.client.get(self.url), reverse("jobs:shortlist"), fetch_redirect_response=False)
         self.assertFalse(Order.objects.exists())
 
     def test_tiers_that_are_not_built_yet_cannot_be_bought(self):
