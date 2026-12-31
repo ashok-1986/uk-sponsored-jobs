@@ -31,6 +31,7 @@ class DenyByDefaultTests(SimpleTestCase):
         "password_reset", "password_reset_done", "password_reset_confirm", "password_reset_complete",
         "free_tools:how_it_works", "legal:privacy", "legal:terms",
         "billing:sumup_webhook",  # SumUp calls it with no session
+        "admin:login",  # never reached: config.urls answers that address first (reference.test_role_status)
     }
 
     def test_login_is_required_unless_a_view_opts_out(self):
@@ -227,7 +228,7 @@ class DatabaseUrlTests(SimpleTestCase):
         self.assertTrue(db["DISABLE_SERVER_SIDE_CURSORS"])
 
     def test_workers_use_the_direct_url(self):
-        for command in ("migrate", "ingest_register", "match_companies_house", "load_soc"):
+        for command in ("migrate", "ingest_register", "match_companies_house", "load_soc", "load_roles"):
             self.assertEqual(self.database_for(["manage.py", command])["HOST"], "ep-x.example.neon.tech", command)
 
 

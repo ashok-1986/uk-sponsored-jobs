@@ -1534,3 +1534,12 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 
 /* Part-time: the roles start on the first screen. */
 .hero-screen--short { min-height: 0; padding-bottom: 0; }
+
+/* Sponsorship badge: the words carry the meaning, the border only groups them. */
+.sponsor-badge {
+  display: inline-block;
+  padding: var(--space-6) var(--space-10);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  font: var(--type-eyebrow);
+}

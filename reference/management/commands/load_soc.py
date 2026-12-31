@@ -24,14 +24,14 @@ ALIAS_TARGETS = {
 }
 
 
-def read_csv(path, header):
+def read_csv(path, header, optional=frozenset()):
     with path.open(newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames != header:
             raise CommandError(f"{path.name}: header must be {','.join(header)}")
         rows = [{key: (value or "").strip() for key, value in row.items()} for row in reader]
     for line, row in enumerate(rows, start=2):
-        empty = [key for key, value in row.items() if not value]
+        empty = [key for key, value in row.items() if not value and key not in optional]
         if empty:
             raise CommandError(f"{path.name} line {line}: empty {', '.join(empty)}")
     return rows

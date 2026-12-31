@@ -38,9 +38,11 @@ if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
     ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
 
 INSTALLED_APPS = [
+    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
+    "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.postgres",
     "accounts",
@@ -70,6 +72,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     # Deny by default: a page is public only if its view says @login_not_required.
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -85,6 +88,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
                 "reference.legal.context",
             ],
         },
@@ -96,7 +100,7 @@ TEMPLATES = [
 # Without DATABASE_URL the DB_* variables below point at a local Postgres.
 _WORKER_COMMANDS = {
     "migrate", "makemigrations", "test", "createsuperuser",
-    "ingest_register", "match_companies_house", "load_soc",
+    "ingest_register", "match_companies_house", "load_soc", "load_roles",
 }
 _db_url = os.environ.get("DATABASE_URL")
 if sys.argv[1:2] and sys.argv[1] in _WORKER_COMMANDS and os.environ.get("DIRECT_DATABASE_URL"):
