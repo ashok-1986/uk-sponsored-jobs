@@ -1,7 +1,7 @@
 from django import forms
 from django.conf import settings
 from django.contrib.auth import password_validation
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, SetPasswordForm
 from django.core.exceptions import ValidationError
 from django.utils.crypto import constant_time_compare
 
@@ -10,7 +10,15 @@ from accounts.models import Profile, User
 from accounts.security import audit
 
 
-class RegisterForm(forms.Form):
+class NoColon:
+    """Labels read as written, without Django's trailing colon."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("label_suffix", "")
+        super().__init__(*args, **kwargs)
+
+
+class RegisterForm(NoColon, forms.Form):
     mode = forms.ChoiceField(
         label="What are you looking for?", choices=Profile.Mode.choices, widget=forms.RadioSelect
     )
@@ -47,7 +55,14 @@ class RegisterForm(forms.Form):
         return cleaned
 
 
-class LoginForm(AuthenticationForm):
+class ProfileForm(NoColon, forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["degree", "skills", "city", "visa_end_date"]
+        widgets = {"visa_end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+
+class LoginForm(NoColon, AuthenticationForm):
     # One message for an unknown email and a wrong password, so neither reveals which accounts exist.
     error_messages = {
         **AuthenticationForm.error_messages,
@@ -70,3 +85,11 @@ class LoginForm(AuthenticationForm):
                 + ("We have just sent you a new link." if sent else "We could not send a new link just now. Try again in a few minutes."),
                 code="unverified",
             )
+
+
+class ResetForm(NoColon, PasswordResetForm):
+    pass
+
+
+class NewPasswordForm(NoColon, SetPasswordForm):
+    pass

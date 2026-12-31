@@ -48,7 +48,18 @@
   /* Type recipes: weight size/line-height family, plus tracking.
      Sizes are rem (DESIGN.md px / 16) so the reader's browser text-size setting scales them.
      The three display tiers also scale down on small screens (PLAN.md A13). */
-  --type-display: 400 clamp(2rem, 7.15vw, 6.43rem)/1 var(--font-sans);
+  /* Type roles, used by the homepage below the hero so far. Instrument Serif ships weight 400 only. */
+  --role-section-heading: 400 clamp(2rem, 4.2vw, 3.375rem)/1.06 var(--font-sans);
+  --role-section-heading-track: -0.03em;
+  --role-lead: 400 clamp(1.125rem, 1.6vw, 1.25rem)/1.5 var(--font-sans);
+  --role-lead-track: 0.008em;
+  --role-tile-heading: 400 clamp(1.25rem, 1.8vw, 1.5rem)/1.2 var(--font-sans);
+  --role-tile-heading-track: -0.005em;
+  --role-tile-copy: 400 1rem/1.5 var(--font-sans);
+  --role-tile-copy-track: 0.01em;
+  --role-eyebrow: 400 0.75rem/1.4 var(--font-mono);
+  --role-eyebrow-track: 0.06em;
+  --type-display: 400 clamp(2rem, 7.15vw, 4rem)/1 var(--font-sans);
   --track-display: normal;
   --type-statement: 400 clamp(2rem, 5.3vw, 4.76rem)/1 var(--font-sans);
   --track-statement: normal;

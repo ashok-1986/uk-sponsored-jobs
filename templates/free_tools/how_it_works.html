@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}How the sponsor list works · Bridgenauts{% endblock %}
+{% block description %}What the gov.uk sponsor register tells you, what it does not, and how we match its names to Companies House records.{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Our method</p>
+      <h1 class="t-display">How the sponsor list works</h1>
+      <p class="t-lead hero-lead">What the gov.uk register says, and how far you can rely on it.</p>
+      <div class="hero-actions">
+        {% if user.is_authenticated %}<a class="pill pill--primary" href="{% url 'jobs:search' %}">Search sponsors</a>{% else %}<a class="pill pill--primary" href="{% url 'register' %}">Create account</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">What it is</p>
+      <h2 class="t-heading section-head__title">A list of organisations licensed to sponsor workers</h2>
+      <p class="section-head__support">The Home Office publishes this list. If a name is not on it, we cannot confirm a licence. Check the employer's legal name.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">What the register tells you</p>
+      <h2 class="t-heading section-head__title">Four things you can learn</h2>
+    </div>
+
+    <ul class="numbered-cards">
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">01</p>
+          <h3 class="numbered-card__title t-card-heading">Who holds a licence</h3>
+          <p class="numbered-card__copy t-card-copy">Every organisation with a valid sponsor licence. Includes company name, town, and the routes they're licensed for (Skilled Worker, Creative Worker, etc.).</p>
+        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">02</p>
+          <h3 class="numbered-card__title t-card-heading">Which routes they're licensed for</h3>
+          <p class="numbered-card__copy t-card-copy">Not every licence covers every route. An employer might be licensed for Skilled Worker but not Creative Worker, or vice versa.</p>
+        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">03</p>
+          <h3 class="numbered-card__title t-card-heading">The licence rating</h3>
+          <p class="numbered-card__copy t-card-copy">Each sponsor has a rating (A or B). An 'A' rating means they can issue certificates of sponsorship. A 'B' rating means they're working towards full compliance.</p>
+        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">04</p>
+          <h3 class="numbered-card__title t-card-heading">Location</h3>
+          <p class="numbered-card__copy t-card-copy">The registered address town and county. Note: this is the licence holder's address, not necessarily where the job is located.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">What it does NOT tell you</p>
+      <h2 class="t-heading section-head__title">Three common misconceptions</h2>
+    </div>
+
+    <ul class="numbered-cards">
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">01</p>
+          <h3 class="numbered-card__title t-card-heading">A licence ≠ a job offer</h3>
+          <p class="numbered-card__copy t-card-copy">Holding a licence means the employer is allowed to sponsor. It doesn't mean they have vacancies, or that they'll sponsor you.</p>
+        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">02</p>
+          <h3 class="numbered-card__title t-card-heading">Not a complete employer directory</h3>
+          <p class="numbered-card__copy t-card-copy">Some employers use third parties to sponsor. The register shows the licence holder, not necessarily the company you'd work for day-to-day.</p>
+        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">03</p>
+          <h3 class="numbered-card__title t-card-heading">Not real-time</h3>
+          <p class="numbered-card__copy t-card-copy">The register is updated roughly monthly. An employer's licence status can change between updates. Always verify on <a href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers" target="_blank" rel="noopener">gov.uk</a> before applying.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="chapter" id="matching">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="t-heading section-head__title">How the names were matched</h2>
+      <p class="t-body section-head__support">The register gives names, not company numbers. We look up each name at Companies House and score the match out of 100.</p>
+    </div>
+
+    <table class="dated-table dated-table--words">
+      <thead><tr><th scope="col">Match</th><th scope="col">Score</th><th scope="col">What it means for you</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Clean</th><td>90 or more</td><td>We are confident the company exists.</td></tr>
+        <tr><th scope="row">Questionable</th><td>70 to 89</td><td>Check the company yourself.</td></tr>
+        <tr><th scope="row">Unmatched</th><td>Below 70</td><td>We found no company for this name.</td></tr>
+      </tbody>
+    </table>
+    <p class="t-list-copy results-note">If two companies tie at 90 or more, the town on the register can decide. If it cannot, the match is questionable.</p>
+  </div>
+</section>
+
+<section class="chapter" id="method">
+  <div class="container">
+    <h2 class="t-heading">How the match works</h2>
+    <ol class="t-body">
+      <li>Download the list</li>
+      <li>Clean the names</li>
+      <li>Match to companies</li>
+      <li>Date every run</li>
+    </ol>
+    {% if bands %}
+    <table class="dated-table">
+      <caption class="t-list-copy">{{ facts.unique_entries_label }} organisations, matched against {{ facts.live_companies_label }} live companies on {{ facts.ran_on_label }}</caption>
+      <thead><tr><th scope="col">Name match</th><th scope="col">Organisations</th><th scope="col">Share</th></tr></thead>
+      <tbody>
+        {% for band in bands %}
+        <tr><th scope="row">{{ band.label }}</th><td>{{ band.count_label }}</td><td>{{ band.share_label }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</section>
+
+<section class="chapter" id="proof">
+  <div class="container">
+    {% include "partials/section_head.html" with eyebrow="Dated evidence" title="What we can show today" support=legal.not_complete %}
+    {% if proof_items %}
+    <div class="proof-ledger-wrap">
+      {% include "partials/proof_ledger.html" with items=proof_items %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">How to use it</p>
+      <h2 class="t-heading section-head__title">Three ways to search</h2>
+    </div>
+
+    <ul class="numbered-cards">
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">01</p>
+          <h3 class="numbered-card__title t-card-heading">By employer name</h3>
+          <p class="numbered-card__copy t-card-copy">Know the company? Search directly to see if they're licensed and for which routes.</p>
+        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">02</p>
+          <h3 class="numbered-card__title t-card-heading">By location</h3>
+          <p class="numbered-card__copy t-card-copy">Find sponsors near you — filter by town, city, or county.</p>
+        </div>
+      </li>
+      <li class="numbered-card">
+        <div class="numbered-card__body">
+          <p class="numbered-card__index t-eyebrow">03</p>
+          <h3 class="numbered-card__title t-card-heading">By occupation</h3>
+          <p class="numbered-card__copy t-card-copy">Find which roles map to your degree/skills, then see which employers hire for those roles.</p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="form-actions mt-32">
+      {% if user.is_authenticated %}
+      <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Find your roles</a>
+      <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+      {% else %}
+      <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

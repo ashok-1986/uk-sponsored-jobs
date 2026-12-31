@@ -1,8 +1,11 @@
 from django.test import TestCase
 from django.urls import reverse
+from config.member_client import MemberClient
 
 
 class GraduateVisaLengthTests(TestCase):
+    client_class = MemberClient
+
     """https://www.gov.uk/graduate-visa (read 10 December 2026): 2 years if you apply on or before
     31 December 2026, 18 months if you apply on or after 1 January 2027, 3 years with a doctorate."""
 

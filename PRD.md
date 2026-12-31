@@ -26,7 +26,7 @@
 - **Full-time** — graduate roles requiring Skilled Worker sponsorship  
 - **Part-time** — hourly/casual work during study (no sponsor licence needed)  
 
-> Tiers are Free / Direction / Conversion. The one tier the code sells today is still called Entry; its final name is open. All prices are placeholders owned by the founders. Hard cap £19.99. The one place to change a price is `EntitlementService.TIER_PRICES` in `jobs/services.py`.
+> Tiers are Free / Direction / Conversion. The one tier the code sells today is still called Entry; its final name is open. All prices are placeholders owned by the founders. Hard cap £19.99. The one place to change a price is `TIERS` in `billing/tiers.py` *(moved 30 Dec 2026)*.
 
 **Pricing (one-off, no subscription).** *Status on 11 Dec 2026: only Single Scan (£9.99) can be bought, in code. Scan + CV Pack and 90-Day Access are switched off in `billing/views.py`, and no page has a buy button yet. The £16.99 tier students said yes to is the blocked one.*  
 | Tier | Price | Includes |
@@ -157,7 +157,7 @@ International students in the UK don't know which roles their degree/strengths q
 
 | Section | Recipe | Key Details |
 |---------|--------|-------------|
-| **Promise** (first screen) | Centered promise + film reveal | Masthead: wordmark left, mono anchors centered (Your roles, Sponsors, Guides), Log in right for anonymous visitors. 3-line display headline with highlighter strip on final payoff. 700px lead. Primary "Create account" + Secondary "See how it works", then the licence-only note. The 1184×600 documentary still is dropped (owner decision, 6 Dec 2026): the TechText wordmark below carries the reveal. **TechText wordmark uses BPCO-style loading counter/anticipation:** counter counts up 0→100 over real data fetch, then wordmark draws letter-by-letter with spring physics (per BPCO's 3D anticipation). Skeleton layout matches final layout exactly; no artificial delay. **Data attributes:** `data-text="UK Sponsorship Portal" data-font-size="180" data-font-weight="500" data-color="#121212" data-accent-color="#861d2c" data-reveal="letter" data-intro="type" data-intro-duration="2.5" data-specks="18" data-click-kick="true" data-guides="false" data-sweep="true" data-speed="0.8"` |
+| **Promise** (first screen) | Centered promise + film reveal | Masthead: wordmark left, mono anchors centered (Your roles, Sponsors, Guides), Log in right for anonymous visitors. 3-line display headline with highlighter strip on final payoff. 700px lead. Primary "Create account" + Secondary "See how it works", then the licence-only note. The 1184×600 documentary still is dropped (owner decision, 6 Dec 2026): the TechText wordmark below carries the reveal. **TechText wordmark uses BPCO-style loading counter/anticipation:** counter counts up 0→100 over real data fetch, then wordmark draws letter-by-letter with spring physics (per BPCO's 3D anticipation). Skeleton layout matches final layout exactly; no artificial delay. **Data attributes:** `data-text="UK Sponsorship Portal" data-font-size="180" data-font-weight="500" data-color="#121212" data-accent-color="#861d2c" data-reveal="letter" data-intro="type" data-intro-duration="2.5" data-specks="18" data-click-kick="true" data-guides="false" data-sweep="true" data-speed="0.8"` *(wordmark removed 30 Dec 2026)* |
 | **Stakes** | Contrast band (#ececec) | Left: Square eyebrow "01-N HOW IT WORKS" + 54px heading. Right: 28px counterpoint with marked conclusion. Below: 3 Numbered cards (every licensed sponsor, the organisations behind them, how many were checked against Companies House; figures come from the latest dated run) — 16px apart, 32px inset, zero-padded burgundy indices. |
 | **Capability split** | Two columns, 64px gap | Left: Square eyebrow, heading, Capability rows (yellow square, 20px lead, 15px list-copy). Right: the match-band figure (clean, questionable and unmatched counts). Rows: "Check the route", "Check the rating", "Check the match". |
 | **Thesis pause** | Ruled statement band | 112px padding, hairline top/bottom, 68px sentence with highlighter strip on final clause. "A licence proves a licence. It is not a job offer." |
@@ -203,7 +203,7 @@ International students in the UK don't know which roles their degree/strengths q
 - Thumbnails: 240px tall, 14px radius, burgundy date eyebrow, 26px headline, diagonal notch
 
 ### 4.8 Legal Pages (`/legal/privacy/`, `/legal/terms/`) — Public
-- Same hero + TechText pattern (no documentary frame)
+- Same hero + TechText pattern (no documentary frame) *(wordmark removed 30 Dec 2026)*
 - Content from BRD legal requirements (BR-22 to BR-25); the copy is a draft until a solicitor has reviewed it
 
 ### 4.9 Role Discovery and Shortlist (`/jobs/discover/`, `/jobs/shortlist/`) — Public in the current build (§8A.1)
@@ -308,7 +308,7 @@ Landing → Role discovery → Shortlist (match count + 3 named employers with c
 
 ### 7.3 Frontend
 - **Zero JS on functional pages** — server-rendered HTML
-- **Only JS:** TechText canvas (hero wordmark), motion springs (bottom sheet on mobile)
+- **Only JS:** TechText canvas (hero wordmark), motion springs (bottom sheet on mobile) *(wordmark removed 30 Dec 2026)*
 - **Fonts:** Inter + Geist Mono (self-hosted woff2, OFL) — no third-party CDN
 - **CSS:** DESIGN.md tokens + components, mobile-first from 360px, breakpoints at 991/768/767/479
 
@@ -326,7 +326,7 @@ Landing → Role discovery → Shortlist (match count + 3 named employers with c
 
 Nothing is priced above £19.99. Old tiers (Single Scan, Scan + CV Pack, 90-Day Access) are not sold any more; their history stays readable.
 
-> Tiers are Free / Direction / Conversion. The one tier the code sells today is still called Entry; its final name is open. All prices are placeholders owned by the founders. Hard cap £19.99. The one place to change a price is `EntitlementService.TIER_PRICES` in `jobs/services.py`.
+> Tiers are Free / Direction / Conversion. The one tier the code sells today is still called Entry; its final name is open. All prices are placeholders owned by the founders. Hard cap £19.99. The one place to change a price is `TIERS` in `billing/tiers.py` *(moved 30 Dec 2026)*.
 
 ### 8.2 Entitlement Model
 | Tier | `entitlements.tier` | `features` JSON |
@@ -427,7 +427,7 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 
 | Component | Motion Behavior | Spring Params |
 |-----------|-----------------|---------------|
-| **TechText wordmark (hero)** | 1. Skeleton renders immediately (matches final layout)<br>2. Counter 0→100 over real data fetch<br>3. Letter-by-letter spring draw (stiffness 260, damping 22)<br>5. Speck particles on each letter (18 specks, gravity 0.8)<br>6. Click/tap → "kick" spring-bounce with velocity carry | Stiffness 260, Damping 22 |
+| **TechText wordmark (hero)** | 1. Skeleton renders immediately (matches final layout)<br>2. Counter 0→100 over real data fetch<br>3. Letter-by-letter spring draw (stiffness 260, damping 22)<br>5. Speck particles on each letter (18 specks, gravity 0.8)<br>6. Click/tap → "kick" spring-bounce with velocity carry | Stiffness 260, Damping 22 *(wordmark removed 30 Dec 2026)* |
 | **Pills (Primary/Secondary)** | Hover: background-color + color transition 0.2s<br>Active: scale(0.98) via spring (no transform scale in DESIGN.md — use background shift only)<br>Focus-visible: outline ring | Stiffness 260, Damping 22 |
 | **Cards (Editorial, Index, Numbered, Company)** | Hover: background-color 0.2s (#f5f5f5)<br>No transform, no shadow lift<br>Arrow notch: static (no rotation) | Stiffness 260, Damping 22 |
 | **Links (Utility, Proof, Action)** | Hover: color 0.2s (ink → burgundy)<br>No underline animation | Stiffness 260, Damping 22 |
@@ -447,7 +447,7 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 **BPCO Patterns Translated:**
 | BPCO Pattern | System Translation |
 |--------------|-------------------|
-| Loading counter + 3D anticipation | TechText counter + spring letter-draw (no 3D) |
+| Loading counter + 3D anticipation | TechText counter + spring letter-draw (no 3D) *(wordmark removed 30 Dec 2026)* |
 | Three-line text wordmark | Compact dark wordmark in masthead (106×22px) |
 | Numbered manifesto | Numbered cards on contrast band + numbered apply flow |
 | Discipline tag wall | Mono uppercase link grid under Square eyebrow (no chip outlines) |
@@ -569,9 +569,7 @@ uk-sponsorship-portal/
 │   ├── css/
 │   │   ├── tokens.css                      # Design tokens (colors, type, spacing, radii)
 │   │   ├── components.css                  # All component recipes
-│   │   └── TechText.css                    # Hero wordmark styles
 │   ├── js/
-│   │   ├── TechText.js                     # Hero wordmark canvas — BPCO-style loading counter + spring letter-draw + speck particles + click kick
 │   │   └── motion.js                       # Springs + bottom sheet
 │   ├── fonts/
 │   │   ├── inter-latin-wght.woff2

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Your account · Bridgenauts{% endblock %}
+{% block content %}
+<div class="container">
+  <section class="panel">
+    <p class="eyebrow">{{ profile.get_mode_display }}</p>
+    <h1 class="t-heading">Your account</h1>
+    <p class="t-body">Signed in as {{ user.email }}.</p>
+    <a class="pill pill--primary" href="{{ next_step.0 }}">{{ next_step.1 }}</a>
+    {% if days_left is not None %}
+    <p class="t-body">{% if days_left < 0 %}The visa end date you saved has passed.{% else %}{{ days_left }} day{{ days_left|pluralize }} left on your visa.{% if visa_soon %} That is less than 6 months.{% endif %}{% endif %}</p>
+    {% endif %}
+    {% if saved_roles %}
+    <h2 class="t-body">Your saved roles</h2>
+    <ul class="pillars">
+      {% for role in saved_roles %}<li class="pillar">{{ role.title }}</li>{% endfor %}
+    </ul>
+    <a class="pill pill--secondary" href="{% url 'jobs:shortlist' %}">Open your shortlist</a>
+    {% endif %}
+    <p class="t-list-copy"><a class="text-link" href="{% url 'free_tools:visa_runway' %}">Visa runway calculator</a></p>
+    {% include "partials/door_links.html" %}
+  </section>
+  <section class="panel">
+    <h2 class="t-heading">Your details</h2>
+    <p class="t-body">All optional. <a href="{% url 'legal:privacy' %}">What we keep and why</a></p>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {{ form }}
+      <button class="pill pill--primary" type="submit">Save details</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -20,7 +20,7 @@ from django.views.decorators.http import require_GET, require_POST
 from sumup import Sumup
 
 from billing.models import Order, Tier, Entitlement
-from jobs.services import EntitlementService
+from billing.tiers import TIERS, EntitlementService
 
 logger = logging.getLogger(__name__)
 
@@ -40,8 +40,7 @@ def checkout_start(request, tier: str):
     if tier == Tier.FREE:
         return redirect("jobs:shortlist")
 
-    # Only Entry is delivered. Direction and Conversion wait for the AI features; old keys are not sold.
-    if tier != Tier.ENTRY:
+    if not TIERS[tier].buyable:
         return JsonResponse({"error": "Not yet available"}, status=400)
 
     amount_pence = EntitlementService.get_price(tier)
@@ -67,7 +66,7 @@ def checkout_start(request, tier: str):
             amount=amount_pence / 100.0,  # SumUp expects amount in major currency units
             currency="GBP",  # sumup.types.Currency is a Literal type, not an enum
             merchant_code=settings.SUMUP_MERCHANT_CODE,
-            description=f"UK Sponsorship Portal - {Tier(tier).label}",
+            description=f"Bridgenauts - {Tier(tier).label}",
             # return_url is SumUp's server-to-server callback; redirect_url is where the payer's browser lands.
             return_url=request.build_absolute_uri(reverse("billing:sumup_webhook")),
             redirect_url=request.build_absolute_uri(f"{reverse('billing:checkout_success')}?order={order.id}"),

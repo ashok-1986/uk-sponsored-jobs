@@ -1,4 +1,4 @@
-{% autoescape off %}Welcome to the UK Sponsorship Portal.
+{% autoescape off %}Welcome to Bridgenauts.
 
 Activate my account:
 

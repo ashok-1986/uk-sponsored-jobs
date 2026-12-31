@@ -1,5 +1,7 @@
 import json
 import re
+from datetime import date, timedelta
+
 from pathlib import Path
 from smtplib import SMTPRecipientsRefused
 from unittest import mock
@@ -111,6 +113,16 @@ class RegisterTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context["form"].errors["password"])
         self.assertFalse(User.objects.exists())
+
+
+class AccountWithoutProfileTests(TestCase):
+    """createsuperuser and the admin make accounts that never went through registration."""
+
+    def test_the_account_page_opens_and_gives_the_account_a_profile(self):
+        user = User.objects.create_user("admin@example.test", PASSWORD)
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(reverse("account")).status_code, 200)
+        self.assertEqual(Profile.objects.get(user=user).mode, Profile.Mode.FULL_TIME)
 
 
 class VerifyEmailTests(TestCase):
@@ -247,16 +259,18 @@ class AccessTests(TestCase):
         self.assertContains(response, f'<a class="pill pill--primary" href="{reverse("jobs:role_discover")}">Find your roles</a>')
         self.assertNotContains(response, "being built")
 
-    def test_part_time_account_goes_to_the_part_time_page(self):
+    def test_part_time_account_shows_the_same_home_with_part_time_first(self):
         make_user(mode=Profile.Mode.PART_TIME)
         self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
-        self.assertRedirects(self.client.get(reverse("account")), reverse("jobs:part_time"))
+        response = self.client.get(reverse("account"))
+        self.assertContains(response, f'<a class="pill pill--primary" href="{reverse("jobs:part_time")}">See part-time roles</a>')
+        self.assertContains(response, "Your details")
 
     def test_both_doors_link_to_cv_help(self):
         for mode, page in ((Profile.Mode.FULL_TIME, "account"), (Profile.Mode.PART_TIME, "jobs:part_time")):
             with self.subTest(mode=mode):
                 self.client.force_login(make_user(f"{mode}@example.test", mode=mode))
-                self.assertContains(self.client.get(reverse(page)), f'href="{reverse("jobs:cv_pack")}"')
+                self.assertNotContains(self.client.get(reverse(page)), f'href="{reverse("jobs:cv_pack")}"')
                 self.assertEqual(self.client.get(reverse("jobs:cv_pack")).status_code, 200)
 
     def test_part_time_user_on_the_cv_page_is_not_sent_to_the_shortlist(self):
@@ -296,11 +310,8 @@ class DoorCardTests(TestCase):
             self.assertIn(f'name="{name}"', html)
         for line in ("Full-time job with sponsorship", "Part-time work now"):
             self.assertIn(line, html)
-        images = re.findall(r"<img [^>]*sketches/door-[^>]*>", html)
-        self.assertEqual(len(images), 2)
-        for image in images:
-            for part in (' alt=""', " width=", " height="):
-                self.assertIn(part, image)
+        doors = re.search(r'<fieldset class="doors">.*?</fieldset>', html, re.S).group(0)
+        self.assertNotIn("<img", doors)
 
 
 class AuditTests(TestCase):
@@ -437,3 +448,73 @@ class InviteCodeTests(TestCase):
     def test_with_no_code_configured_sign_up_works(self):
         self.assertRedirects(self.register(), reverse("check_email"))
         self.assertEqual(User.objects.count(), 1)
+
+
+class ProfileTests(TestCase):
+    def setUp(self):
+        self.user = make_user()
+        self.client.force_login(self.user)
+
+    def save(self, **data):
+        return self.client.post(reverse("account"), data)
+
+    def test_details_save_and_past_visa_dates_are_allowed(self):
+        response = self.save(degree="Business", skills="Excel, SQL", city="Leeds", visa_end_date="2020-01-31")
+        self.assertRedirects(response, reverse("account"))
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual((profile.degree, profile.city, str(profile.visa_end_date)), ("Business", "Leeds", "2020-01-31"))
+        self.assertContains(self.client.get(reverse("account")), "has passed")
+
+    def test_long_city_and_bad_date_are_refused(self):
+        response = self.save(city="x" * 61, visa_end_date="31/31/2027")
+        self.assertEqual(set(response.context["form"].errors), {"city", "visa_end_date"})
+        self.assertEqual(Profile.objects.get(user=self.user).city, "")
+
+    def test_days_left_and_the_six_month_warning_are_in_words(self):
+        Profile.objects.filter(user=self.user).update(visa_end_date=date.today() + timedelta(days=10))
+        self.assertContains(self.client.get(reverse("account")), "10 days left on your visa. That is less than 6 months.")
+
+    def test_another_students_details_never_show(self):
+        other = make_user("student2@example.test")
+        Profile.objects.filter(user=other).update(degree="Archaeology", city="Truro")
+        response = self.client.get(reverse("account"))
+        self.assertNotContains(response, "Archaeology")
+        self.assertNotContains(response, "Truro")
+
+    def test_privacy_page_names_each_field(self):
+        response = self.client.get(reverse("legal:privacy"))
+        for words in ("degree subject", "key skills", "city", "visa end date", "role families"):
+            self.assertContains(response, words)
+
+
+@override_settings(INVITE_CODE="open-sesame-42")
+class InviteLinkTests(TestCase):
+    url = reverse("register")
+
+    def field(self, response):
+        return response.context["form"]["invite_code"].value()
+
+    def post(self, code):
+        return self.client.post(self.url + "?invite=" + code, {
+            "invite_code": code, "mode": "full_time", "email": "new@example.test", "password": "plum-orbit-ladder-42",
+        })
+
+    def test_the_link_fills_the_visible_field(self):
+        response = self.client.get(self.url, {"invite": "open-sesame-42"})
+        self.assertEqual(self.field(response), "open-sesame-42")
+        self.assertContains(response, 'type="text" name="invite_code"')
+        self.assertContains(response, f'action="{self.url}"')  # the post drops the code from the address
+        self.assertEqual(response.headers["Referrer-Policy"], "same-origin")
+
+    def test_no_code_leaves_the_field_empty(self):
+        self.assertFalse(self.field(self.client.get(self.url)))
+
+    def test_a_wrong_code_still_fails_and_a_right_one_redirects_without_it(self):
+        self.assertContains(self.post("wrong"), "That invite code is not right.")
+        self.assertFalse(User.objects.filter(email="new@example.test").exists())
+        response = self.post("open-sesame-42")
+        self.assertEqual(response.headers["Location"], reverse("check_email"))
+
+    @override_settings(INVITE_CODE="")
+    def test_open_sign_up_ignores_the_link(self):
+        self.assertNotContains(self.client.get(self.url, {"invite": "anything"}), "invite_code")

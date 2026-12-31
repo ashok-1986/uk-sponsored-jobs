@@ -1,10 +1,6 @@
 {% extends "base.html" %}
-{% block title %}CV pack · UK Sponsorship Portal{% endblock %}
+{% block title %}CV pack · Bridgenauts{% endblock %}
 {% load static %}
-{% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
-{% endblock %}
 {% block content %}
 
 <section class="hero-screen" id="top">
@@ -12,6 +8,7 @@
     <div class="hero">
       <p class="eyebrow">CV Pack</p>
       <h1 class="t-display">Upload your CV and a job description.</h1>
+      <p class="t-lead hero-lead">Compare your CV with a job description and see which skills are missing.</p>
       <div class="sketch-aside">
         {% include "includes/sketch.html" with name="cv-sheet" eager=True alt="" %}
         <ul class="sketch-aside__lines t-body">
@@ -53,24 +50,5 @@
     </div>
   </div>
 </section>
-
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="CV Pack"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
 
 {% endblock %}

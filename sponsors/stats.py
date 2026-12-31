@@ -93,3 +93,43 @@ def organisation_bands(facts):
             }
         )
     return bands
+
+
+def proof_items(facts):
+    """The dated evidence ledger for one recorded run; empty when there is none."""
+    if not facts:
+        return []
+    return [
+        {
+            "date": facts["register_published_on_label"],
+            "title": "Register published",
+            "copy": (
+                f"{facts['register_rows_label']} rows loaded from the gov.uk "
+                "Register of Licensed Sponsors."
+            ),
+            "url": facts["register_source_url"],
+            "link_label": "gov.uk",
+        },
+        {
+            "date": facts["snapshot_date_label"],
+            "title": "Companies House snapshot",
+            "copy": f"{facts['live_companies_label']} live companies staged for the name match.",
+        },
+        {
+            "date": facts["ran_on_label"],
+            "title": "Names matched",
+            "copy": (
+                f"{facts['exact_rows_label']} rows matched exactly, "
+                f"{facts['fuzzy_rows_label']} by fuzzy match, "
+                f"{facts['unmatched_rows']:,} left unmatched."
+            ),
+        },
+        {
+            "date": facts["ran_on_label"],
+            "title": "Index published",
+            "copy": (
+                "The figures on this page are read from this run, not recounted "
+                "on each request."
+            ),
+        },
+    ]

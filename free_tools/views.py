@@ -1,7 +1,7 @@
 """
 Free tools for traffic and lead generation:
 - Visa Runway Planner
-- Plain-word Register Pages (SEO)
+- How the sponsor list works
 """
 import calendar
 import json
@@ -12,12 +12,19 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_POST
 from django.urls import reverse
 
+from accounts.models import Profile
 from sponsors.models import Sponsor
-from sponsors.stats import index_facts
+from sponsors.stats import index_facts, organisation_bands, proof_items
 
 # https://www.gov.uk/graduate-visa, read 10 December 2026. The length depends on the application date.
 # A doctorate gets 3 years, which this tool does not count.
 GRADUATE_18_MONTHS_FROM = date(2027, 1, 1)
+SOON_DAYS = 180  # under this, the visa counts as ending soon
+
+
+def days_until(day):
+    """Days from today to a visa date; negative once it has passed."""
+    return (day - date.today()).days
 
 
 def add_months(day, months):
@@ -27,7 +34,6 @@ def add_months(day, months):
     return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
 
 
-@login_not_required
 @require_GET
 def visa_runway_planner(request):
     """Visa Runway Planner: calculate how long a visa holder can stay/work."""
@@ -39,10 +45,21 @@ def visa_runway_planner(request):
     today = date.today()
     result = {"visa_type": visa_type, "today": today.isoformat()}
 
+    # A signed-in student's saved date fills the form. Anything in the URL wins.
+    filled = request.GET.get("filled")  # the date the form filled in itself, sent back with it
+    if request.user.is_authenticated and "visa_expiry" not in request.GET and not application_date:
+        saved = Profile.objects.filter(user=request.user).values_list("visa_end_date", flat=True).first()
+        visa_expiry = filled = saved.isoformat() if saved else None
+    elif visa_type == "graduate" and application_date and visa_expiry == filled:
+        # An untouched filled date is the old visa's, so the Graduate calculation must not count down to it.
+        visa_expiry = filled = None  # drop the marker too, so typing that date again keeps it
+    result["visa_expiry"] = visa_expiry
+    result["filled"] = filled
+
     if visa_expiry:
         try:
             expiry = date.fromisoformat(visa_expiry)
-            days_left = (expiry - today).days
+            days_left = days_until(expiry)
             months_left = days_left / 30.44
             result["days_left"] = max(0, days_left)
             result["months_left"] = round(max(0, months_left), 1)
@@ -85,7 +102,7 @@ def visa_runway_planner(request):
             result["error"] = "Invalid application_date format. Use YYYY-MM-DD."
 
     # Add contextual advice
-    if result.get("days_left", 0) < 180 and not result.get("expired", False):
+    if result.get("days_left", 0) < SOON_DAYS and not result.get("expired", False):
         result["advice"] = "Your visa expires in less than 6 months. Start job hunting now or prepare visa extension."
     elif result.get("expired"):
         result["advice"] = "Your visa has expired. You must leave the UK or have a valid application pending."
@@ -99,7 +116,6 @@ def visa_runway_planner(request):
     })
 
 
-@login_not_required
 @require_GET
 def occupation_redirect(request, soc_code=None):
     """These pages duplicated /disciplines/ and claimed sponsor counts nobody has; old links land on the same occupation."""
@@ -110,13 +126,8 @@ def occupation_redirect(request, soc_code=None):
 
 @login_not_required
 @require_GET
-def sponsor_register_plain(request):
-    """Plain-word register page for SEO - explains the register in plain English."""
+def how_it_works(request):
+    """One page on the register and our name matching. Every figure comes from a recorded run."""
     facts = index_facts()
-
-    context = {
-        "facts": facts,
-        "page_title": "UK Register of Licensed Sponsors - Plain English Guide",
-        "meta_description": "Understand the UK Register of Licensed Sponsors in plain English. What it is, what it tells you, and how to use it for job hunting.",
-    }
-    return render(request, "free_tools/register_plain.html", context)
+    context = {"facts": facts, "bands": organisation_bands(facts), "proof_items": proof_items(facts)}
+    return render(request, "free_tools/how_it_works.html", context)

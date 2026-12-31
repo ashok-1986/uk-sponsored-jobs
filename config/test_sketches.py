@@ -9,30 +9,36 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Profile, User
-from reference.models import SocOccupation
+from reference.models import SocOccupation, SocSicMap
 
 SKETCHES = settings.BASE_DIR / "static" / "images" / "sketches"
 
 
 class SketchFileTests(SimpleTestCase):
     def test_every_master_is_built_within_its_size_limit(self):
-        masters = list((SKETCHES / "src").iterdir())
-        self.assertEqual(len(masters), 12)
-        for master in masters:
+        self.assertEqual(sorted(m.stem for m in (SKETCHES / "src").iterdir()),
+                         ["cv-sheet", "empty-street", "licence-not-job", "role-desk", "runway",
+                          "street-back", "street-front", "street-middle", "town"])
+        for name in ("cv-sheet", "empty-street", "role-desk",
+                     "licence-not-job-wide", "role-desk-wide", "runway-wide", "town-wide"):
             for width, limit in ((480, 25_000), (960, 60_000)):
-                with self.subTest(master=master.stem, width=width):
-                    self.assertLessEqual((SKETCHES / f"{master.stem}-{width}.webp").stat().st_size, limit)
+                with self.subTest(name=name, width=width):
+                    self.assertLessEqual((SKETCHES / f"{name}-{width}.webp").stat().st_size, limit)
+        for part in ("back", "middle", "front"):
+            for width, limit in ((800, 60_000), (1600, 180_000)):
+                with self.subTest(name=part, width=width):
+                    self.assertLessEqual((SKETCHES / f"street-{part}-{width}.webp").stat().st_size, limit)
 
 
 class SketchIncludeTests(SimpleTestCase):
     def test_it_carries_alt_size_and_both_widths_and_loads_lazily(self):
-        html = render_to_string("includes/sketch.html", {"name": "town", "alt": "A street", "caption": "Find a town"})
+        html = render_to_string("includes/sketch.html", {"name": "role-desk", "alt": "A street", "caption": "Find a town"})
         for part in ('alt="A street"', 'width="480"', 'height="480"', 'loading="lazy"', 'decoding="async"', 'sizes="240px"',
-                     "town-480.webp 480w", "town-960.webp 960w", "Find a town</figcaption>"):
+                     "role-desk-480.webp 480w", "role-desk-960.webp 960w", "Find a town</figcaption>"):
             self.assertIn(part, html)
 
     def test_an_eager_one_is_not_lazy_and_needs_no_caption(self):
-        html = render_to_string("includes/sketch.html", {"name": "town", "alt": "", "eager": True})
+        html = render_to_string("includes/sketch.html", {"name": "role-desk", "alt": "", "eager": True})
         self.assertIn('alt=""', html)
         self.assertNotIn("loading=", html)
         self.assertNotIn("figcaption", html)
@@ -40,7 +46,7 @@ class SketchIncludeTests(SimpleTestCase):
 
 class SketchStateTests(TestCase):
     def assert_one_sketch(self, html, lazy):
-        images = re.findall(r"<img [^>]*>", html)
+        images = [tag for tag in re.findall(r"<img [^>]*>", html) if "/sketches/" in tag]  # not the header logo
         self.assertEqual(len(images), 1)
         for part in (' alt="', " width=", " height="):
             self.assertIn(part, images[0])
@@ -56,6 +62,7 @@ class SketchStateTests(TestCase):
     def test_empty_results_show_one_line_and_one_button(self):
         self.signed_in()
         SocOccupation.objects.create(code="2134", title="Programmers")
+        SocSicMap.objects.create(soc_id="2134", sic_code="62090", reason="Fake reason for tests")
         for url, line in (
             (reverse("jobs:shortlist") + "?role_code=2134", "No results. A missing name is not a no."),
             (reverse("jobs:search") + "?q=zzzzzzzz", "No results. A missing name is not a no."),
@@ -89,7 +96,7 @@ class SketchStateTests(TestCase):
         response = self.client.get("/no-such-page/")
         html = response.content.decode()
         self.assertEqual(response.status_code, 404)
-        self.assert_one_sketch(html[html.index("<main>") :], lazy=False)
+        self.assert_one_sketch(html[html.index("<main ") :], lazy=False)
 
 
 class ServerErrorPageTests(SimpleTestCase):  # SimpleTestCase fails on any database query

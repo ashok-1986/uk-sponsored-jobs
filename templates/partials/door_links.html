@@ -1,6 +1,6 @@
-{# CV help for both doors, and the way back for a student who picked the wrong one. #}
+{# The way back for a student who picked the wrong door. #}
+{# No "CV help" link: it needs the Direction tier, which cannot be bought, so everyone got "coming soon". Put it back when that tier sells. #}
 <div class="form-actions">
-  <a class="pill pill--secondary" href="{% url 'jobs:cv_pack' %}">CV help</a>
   {% if switch_to %}
   <form method="post" action="{% url 'switch_door' %}">
     {% csrf_token %}

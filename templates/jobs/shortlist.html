@@ -1,10 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Your employer shortlist · UK Sponsorship Portal{% endblock %}
+{% block title %}Your employer shortlist · Bridgenauts{% endblock %}
 {% load static %}
-{% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
-{% endblock %}
 {% block content %}
 
 <section class="hero-screen" id="top">
@@ -25,31 +21,25 @@
         </form>
         {% endif %}
         <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Change role families</a>
+        {% if has_vacancies %}<a class="pill pill--secondary" href="{% url 'jobs:vacancy_list' %}">Open roles</a>{% endif %}
       </div>
       <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
 
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="Shortlist"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
-
+{% if no_role or not_checked %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    {% url 'jobs:role_discover' as roles_url %}
+    {% if no_role %}
+    {% include "includes/empty.html" with line="Pick a role first." href=roles_url button="Your roles" %}
+    {% else %}
+    {% include "includes/empty.html" with line="We have not checked this role yet, so we cannot show employers for it." href=roles_url button="Your roles" %}
+    {% endif %}
+  </div>
+</section>
+{% else %}
 <section class="chapter">
   <div class="container">
     <form class="search-form" method="get" action="{% url 'jobs:shortlist' %}">
@@ -98,18 +88,23 @@
 </section>
 {% endif %}
 
-{% if shortlist_items or selected_roles %}
 <section class="chapter">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Results</p>
-      <h2 class="t-heading section-head__title">{{ total }} matching employer{{ total|pluralize }}</h2>
+      <h2 class="t-heading section-head__title">{{ total|floatformat:"g" }} matching employer{{ total|pluralize }}</h2>
       {% if selected_roles or selected_location or selected_band %}
       <p class="section-head__support">
         {% if selected_roles %}Role families: {% for role in selected_roles %}{{ role.title }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
         {% if selected_location %}{% if selected_roles %} · {% endif %}Location: {{ selected_location }}{% endif %}
         {% if selected_band %}{% if selected_roles or selected_location %} · {% endif %}Band: {{ selected_band|title }}{% endif %}
       </p>
+      {% endif %}
+      {% if unknown_role %}
+      <p class="t-list-copy">Your link has a role code we do not know, so no employers are shown for it.</p>
+      {% endif %}
+      {% if unchecked_roles %}
+      <p class="t-list-copy">We have not checked {{ unchecked_roles|join:", " }} yet, so no employers are shown for {{ unchecked_roles|length|pluralize:"it,them" }}.</p>
       {% endif %}
       {% if selected_roles %}
       <p class="t-list-copy">Employers are linked to roles by the industry codes on their Companies House record. That link is our own draft and has not been reviewed. Employers with no Companies House match, or no industry code, are not shown.</p>
@@ -151,20 +146,8 @@
     </ul>
 
     {% if total > shortlist_items|length %}
-    <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}The free view names {{ shortlist_items|length }} of them. Paid access to the rest is not open yet.{% endif %}</p>
+    <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}The free view is showing {{ shortlist_items|length }} of {{ total|floatformat:"g" }}. You can <a href="{% url 'jobs:employer_check' %}">check any employer by name</a> to see whether it holds a sponsor licence.{% endif %}</p>
     {% endif %}
-  </div>
-</section>
-{% else %}
-<section class="chapter chapter--closing">
-  <div class="container">
-    <div class="section-head section-head--center">
-      <p class="eyebrow">Start your discovery</p>
-      <h2 class="t-heading section-head__title">Select role families to build your shortlist</h2>
-    </div>
-    <div class="form-actions">
-      <a class="pill pill--primary" href="{% url 'jobs:role_discover' %}">Discover your role families</a>
-    </div>
   </div>
 </section>
 {% endif %}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% capture page_title %}{% block title %}UK Sponsorship Portal{% endblock %}{% endcapture %}
+  {% capture page_title %}{% block title %}Bridgenauts{% endblock %}{% endcapture %}
   {% capture page_description %}{% block description %}For international students in the UK: find realistic roles, check licensed sponsors and search part-time work.{% endblock %}{% endcapture %}
   <title>{{ page_title }}</title>
   <meta name="description" content="{{ page_description }}">
@@ -23,9 +23,10 @@
   <script type="module" src="{% static 'js/motion.js' %}"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="masthead-bar">
     <div class="masthead container">
-      <a class="wordmark" href="{% url 'home' %}">UK Sponsorship Portal</a>
+      <a class="wordmark" href="{% url 'home' %}"><img src="{% static 'images/logo.webp' %}" alt="Bridgenauts" width="178" height="40"></a>
       <nav class="masthead-nav" aria-label="Primary">{% include "partials/account_links.html" with variant="masthead" %}</nav>
       <div class="masthead-action">
         {% if user.is_authenticated %}
@@ -45,13 +46,13 @@
     <nav class="sheet-nav" aria-label="Primary">{% include "partials/account_links.html" with variant="sections" %}{% include "partials/account_links.html" with variant="sheet" %}</nav>
   </div>
   <div class="sheet-scrim" hidden></div>
-  <main>
+  <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
   <footer class="footer">
     <div class="container footer-container">
       <div class="footer-row">
-        <p class="wordmark">UK Sponsorship Portal</p>
+        <p class="wordmark"><img src="{% static 'images/logo.webp' %}" alt="Bridgenauts" width="178" height="40"></p>
         <nav class="footer-links" aria-label="Footer">{% include "partials/account_links.html" with variant="footer" %}</nav>
         <p class="t-utility footer-copyright">© {% now "Y" %} Alchemetryx Consulting</p>
       </div>
