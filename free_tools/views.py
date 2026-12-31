@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.urls import reverse
 
 from accounts.models import Profile
+from jobs.views.roles import FREE_EMPLOYERS
 from sponsors.models import Sponsor
 from sponsors.stats import index_facts, organisation_bands, proof_items
 
@@ -129,5 +130,6 @@ def occupation_redirect(request, soc_code=None):
 def how_it_works(request):
     """One page on the register and our name matching. Every figure comes from a recorded run."""
     facts = index_facts()
-    context = {"facts": facts, "bands": organisation_bands(facts), "proof_items": proof_items(facts)}
+    context = {"facts": facts, "bands": organisation_bands(facts), "proof_items": proof_items(facts),
+               "free_employers": FREE_EMPLOYERS}
     return render(request, "free_tools/how_it_works.html", context)
