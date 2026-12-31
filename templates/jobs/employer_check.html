@@ -24,6 +24,11 @@
 
 <section class="chapter" id="results">
   <div class="container">
+    {% if not verdicts and not blank and not too_short %}
+    <div class="sketch-single">
+      {% include "includes/sketch.html" with name="employer-check" alt="A street of terraced buildings with a magnifying glass over one front door marked in yellow: look up one employer at a time" %}
+    </div>
+    {% endif %}
     {% if blank %}<p class="t-list-copy error-text" role="alert">Type an employer's legal name, then check the register.</p>{% endif %}
     {% for name in too_short %}
     <p class="t-list-copy">Too short to search: {{ name }}. Type the full legal name of the employer.</p>

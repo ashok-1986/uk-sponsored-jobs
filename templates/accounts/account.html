@@ -6,6 +6,7 @@
     <p class="eyebrow">{{ profile.get_mode_display }}</p>
     <h1 class="t-heading">Your account</h1>
     <p class="t-body">Signed in as {{ user.email }}.</p>
+    {% include "includes/sketch.html" with name="account-desk" alt="A desk by a window with a notebook, a pencil and a folder with one line marked in yellow: your details and saved roles live here" %}
     <a class="pill pill--primary" href="{{ next_step.0 }}">{{ next_step.1 }}</a>
     {% if days_left is not None %}
     <p class="t-body">{% if days_left < 0 %}The visa end date you saved has passed.{% else %}{{ days_left }} day{{ days_left|pluralize }} left on your visa.{% if visa_soon %} That is less than 6 months.{% endif %}{% endif %}</p>
