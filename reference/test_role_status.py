@@ -96,6 +96,14 @@ class LoaderTests(Loaded):
 
 
 class PublicStatusTests(Loaded):
+    def test_every_code_that_can_show_employers_has_an_industry_link(self):
+        codes = {
+            code
+            for role in LaunchRole.objects.filter(sponsor_status__in=("sponsorable", "shortage_list_only"))
+            for code in (role.main_soc_id, *role.other_socs)
+        }
+        self.assertEqual(codes - set(SocSicMap.objects.values_list("soc_id", flat=True)), set())
+
     def test_drafts_and_unknown_codes_are_not_checked(self):
         for code in ("2431", "2121", "9999", ""):
             with self.subTest(code):
@@ -138,6 +146,7 @@ class PageTests(Loaded):
 
     def test_a_reviewed_role_with_no_industry_link_does_not_say_not_checked(self):
         review("data-analyst")
+        SocSicMap.objects.filter(soc_id="3544").delete()
         response = self.shortlist("3544")
         self.assertContains(response, "We have no list of industries for this role yet")
         self.assertNotContains(response, "We have not checked")

@@ -88,10 +88,10 @@ class LoadSocTests(TestCase):
         call_command("load_soc", stdout=io.StringIO())
         reachable = set(SocDegreeMap.objects.values_list("soc_id", flat=True)) | set(SocSkillMap.objects.values_list("soc_id", flat=True))
         linked = set(SocSicMap.objects.values_list("soc_id", flat=True))
-        # These four were added to discovery without industry links on purpose: nobody has checked them, so
+        # These two were added to discovery without industry links on purpose: nobody has checked them, so
         # their shortlist says "not checked" and names no employers. Any other unlinked code is a mistake.
-        self.assertEqual(reachable - linked, {"3544", "3554", "4122", "7211"})
-        self.assertEqual(SocSicMap.objects.count(), 1137)
+        self.assertEqual(reachable - linked, {"3554", "7211"})
+        self.assertEqual(SocSicMap.objects.count(), 1161)
 
     def test_shipped_csvs_load(self):
         call_command("load_soc", stdout=io.StringIO())
