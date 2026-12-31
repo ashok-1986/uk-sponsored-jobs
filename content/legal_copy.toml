@@ -14,3 +14,4 @@ not_advice = "Independent career-direction tool. Not affiliated with the UK gove
 independent = "Independent. Not linked to the UK government. Does not provide immigration advice."
 
 not_complete = "Our index is built from public records and is not complete. Each list shows when its sources were last updated."
+quiz_data = "If you take the work-style quiz, we keep six scores, one for each kind of work (interest_scores), and the date you took it (interest_taken_at). We do not keep your answers: they stay in your session only while you take the quiz. To delete your result, use Delete my result on the result page."

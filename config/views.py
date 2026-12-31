@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.db import connection
 from django.http import JsonResponse
@@ -11,7 +12,7 @@ from sponsors.stats import index_facts
 @require_GET
 def home(request):
     """The landing page. Its one figure, the register date, is read from a recorded match run."""
-    return render(request, "home.html", {"facts": index_facts()})
+    return render(request, "home.html", {"facts": index_facts(), "quiz_enabled": settings.QUIZ_ENABLED})
 
 
 @login_not_required

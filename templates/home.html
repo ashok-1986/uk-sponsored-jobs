@@ -65,6 +65,13 @@
       {% if user.is_authenticated %}{% url 'free_tools:visa_runway' as runway_url %}{% else %}{% url 'register' as runway_url %}{% endif %}
       {% include "includes/tile.html" with name="runway" url=runway_url heading="See your visa time left" line="See how much time your Graduate visa gives you." alt="A long path with marker stones, its first stretch marked, and a gate at the far end" %}
     </ul>
+    {% if quiz_enabled and user.is_authenticated %}
+    <div class="pillar quiz-invite">
+      <h3 class="t-role-tile-heading t-hero">Roles to explore</h3>
+      <p class="t-role-tile-copy">A short quiz about the kind of work you enjoy.</p>
+      <a class="text-link" href="{% url 'quiz:start' %}">Not sure which role? Take the 4 minute quiz.</a>
+    </div>
+    {% endif %}
     <div class="licence-tile" data-reveal>
       <img src="{% static 'images/sketches/licence-not-job-wide-480.webp' %}"
            srcset="{% static 'images/sketches/licence-not-job-wide-480.webp' %} 480w, {% static 'images/sketches/licence-not-job-wide-960.webp' %} 960w"

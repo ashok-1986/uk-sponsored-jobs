@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Roles to explore · Bridgenauts{% endblock %}
+{% block content %}
+<div class="container">
+  <section class="panel quiz-result">
+    {% if no_result %}
+    <h1 class="t-heading">No result this time</h1>
+    <p class="t-body">We cannot suggest roles from these answers. Answer at least 12 questions, and not all the same way.</p>
+    <div class="form-actions"><a class="pill pill--primary" href="{% url 'quiz:question' 1 %}">Try again</a></div>
+    {% else %}
+    <p class="eyebrow">Taken {{ taken_at|date:"j F Y" }}</p>
+    <h1 class="t-heading">Roles to explore</h1>
+    <p class="t-list-copy">This shows what kind of work you may enjoy. It does not test your ability and it does not decide what you can apply for.</p>
+    <ul class="pillars">
+      {% for card in cards %}
+      <li class="pillar">
+        <h2 class="t-heading">{{ card.role.title }}</h2>
+        <p class="t-body">{{ card.fit }}</p>
+        <p>{% include "partials/sponsor_badge.html" with status=card.status %}</p>
+        <p class="t-body">{{ card.why }}</p>
+        {% if card.role.part_time_titles %}<p class="t-list-copy">Part-time work to look for while you study: {{ card.role.part_time_titles|join:", " }}. {{ card.role.part_time_note }}</p>{% endif %}
+        <div class="form-actions">
+          {% if full_time and card.shows %}
+          <a class="pill pill--primary" href="{% url 'jobs:shortlist' %}?role_code={{ card.role.main_soc_id }}">See employers for this role</a>
+          {% else %}
+          <a class="pill pill--secondary" href="{% url 'jobs:part_time' %}?role={{ card.role.slug }}">See part-time work for this role</a>
+          {% if full_time %}<a class="pill pill--secondary" href="{% url 'jobs:employer_check' %}">Check an employer</a>{% endif %}
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if closest %}
+    <h2 class="t-heading">Closest sponsorable roles to what you like</h2>
+    <ul class="pillars">
+      {% for card in closest %}
+      <li class="pillar">
+        <h3 class="t-body">{{ card.role.title }}</h3>
+        <p>{% include "partials/sponsor_badge.html" with status=card.status %}</p>
+        <a class="pill pill--secondary" href="{% url 'jobs:shortlist' %}?role_code={{ card.role.main_soc_id }}">See employers for this role</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <div class="form-actions">
+      <a class="pill pill--secondary" href="{% url 'quiz:question' 1 %}">Retake</a>
+      <form method="post" action="{% url 'quiz:delete' %}">
+        {% csrf_token %}
+        <button type="submit" class="pill pill--secondary">Delete my result</button>
+      </form>
+    </div>
+    {% endif %}
+    <p class="t-list-copy"><a class="text-link" href="{% url 'jobs:role_discover' %}">Skip, I know my role</a></p>
+  </section>
+</div>
+{% endblock %}

@@ -48,6 +48,9 @@ class Profile(models.Model):
     city = models.CharField(max_length=60, blank=True)
     visa_end_date = models.DateField(null=True, blank=True)
     role_codes = models.JSONField(default=list, blank=True)  # SOC 2020 codes the student chose
+    # The work-style quiz: six scores and when it was taken. The answers themselves are never stored.
+    interest_scores = models.JSONField(null=True, blank=True)
+    interest_taken_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

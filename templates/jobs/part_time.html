@@ -10,6 +10,7 @@
       <h1 class="t-display">Find part-time roles that fit your degree.</h1>
       <p class="t-lead hero-lead">Pick a role, and your town if you like, to open a part-time search on NHS Jobs; these are NHS roles only, so also check your university's jobs board. The employer does not need a sponsor licence for part-time work within your visa hours.</p>
       <form class="search-form search-form--single" method="get" action="{% url 'jobs:part_time' %}">
+        {% if role %}<input type="hidden" name="role" value="{{ role.slug }}">{% endif %}
         <div class="search-form__row">
           <label class="search-form__label" for="id_town">Town or city (optional)</label>
           <input type="text" class="search-form__input" id="id_town" name="town" value="{{ town }}" maxlength="60" placeholder="e.g. Milton Keynes" autocomplete="off">
@@ -35,7 +36,7 @@
 <section class="chapter">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Roles students ask for</p>
+      <p class="eyebrow">{% if role %}Linked to {{ role.title }}{% else %}Roles students ask for{% endif %}</p>
       <h2 class="t-heading section-head__title">{{ searches|length }} roles, one search each.</h2>
       <p class="section-head__support">Each link opens a part-time search{% if town %} within 20 miles of {{ town }}{% endif %} in a new tab. We do not run the search, list the jobs or check the employer.</p>
     </div>
