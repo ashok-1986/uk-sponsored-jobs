@@ -15,6 +15,8 @@ FAKE_CSVS = {
     "skill_map.csv": "skill,soc_code,reason\nTest skill,9992,Fake reason for tests\n",
     "sic_codes.csv": "code,description\n11111,Fake industry one\n11112,Fake industry two\n22222,Fake industry three\n",
     "sic_map.csv": "soc_code,sic_prefix,reason\n9991,111,Fake reason for tests\n",
+    "degree_aliases.csv": "alias,canonical\nTesting,Test Studies\n",
+    "skill_aliases.csv": "alias,canonical\nTskill,test SKILL\n",
 }
 
 
@@ -39,6 +41,7 @@ class LoadSocTests(TestCase):
         self.load(**{
             "occupations.csv": "code,title\n9991,Renamed\n",
             "skill_map.csv": "skill,soc_code,reason\n",
+            "skill_aliases.csv": "alias,canonical\n",
         })
         self.assertEqual(list(SocOccupation.objects.values_list("title", flat=True)), ["Renamed"])
         self.assertEqual(SocSkillMap.objects.count(), 0)
@@ -47,6 +50,13 @@ class LoadSocTests(TestCase):
         self.load()
         with self.assertRaisesMessage(CommandError, "unknown SOC code '0000'"):
             self.load(**{"degree_map.csv": "degree_subject,soc_code,reason\nX,0000,Y\n"})
+        self.assertEqual(SocOccupation.objects.count(), 2)
+
+    def test_alias_pointing_at_nothing_is_rejected_and_tables_untouched(self):
+        self.load()
+        for name in ("degree_aliases.csv", "skill_aliases.csv"):
+            with self.subTest(name), self.assertRaisesMessage(CommandError, f"{name} line 2: 'Nowhere' is not in"):
+                self.load(**{name: "alias,canonical\nX,Nowhere\n"})
         self.assertEqual(SocOccupation.objects.count(), 2)
 
     def test_bad_header_and_empty_reason_are_rejected(self):
@@ -78,15 +88,17 @@ class LoadSocTests(TestCase):
         call_command("load_soc", stdout=io.StringIO())
         reachable = set(SocDegreeMap.objects.values_list("soc_id", flat=True)) | set(SocSkillMap.objects.values_list("soc_id", flat=True))
         linked = set(SocSicMap.objects.values_list("soc_id", flat=True))
-        self.assertEqual(reachable - linked, set())  # an unlinked occupation would give an empty shortlist
+        # These four were added to discovery without industry links on purpose: nobody has checked them, so
+        # their shortlist says "not checked" and names no employers. Any other unlinked code is a mistake.
+        self.assertEqual(reachable - linked, {"3544", "3554", "4122", "7211"})
         self.assertEqual(SocSicMap.objects.count(), 1137)
 
     def test_shipped_csvs_load(self):
         call_command("load_soc", stdout=io.StringIO())
         # Every SOC 2020 unit group from GOV.UK, plus the re-coded editorial maps (see data/soc/README.md)
         self.assertEqual(SocOccupation.objects.count(), 412)
-        self.assertEqual(SocDegreeMap.objects.count(), 66)
-        self.assertEqual(SocSkillMap.objects.count(), 218)
+        self.assertEqual(SocDegreeMap.objects.count(), 73)
+        self.assertEqual(SocSkillMap.objects.count(), 227)
         # Titles as GOV.UK's Skilled Worker eligible-occupations table gives them
         self.assertEqual(SocOccupation.objects.get(code="2133").title, "IT business analysts, architects and systems designers")
         self.assertEqual(SocOccupation.objects.get(code="2134").title, "Programmers and software development professionals")

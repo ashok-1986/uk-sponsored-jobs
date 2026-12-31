@@ -5,6 +5,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from reference.matching import normalise
 from reference.models import SocDegreeMap, SocOccupation, SocSicMap, SocSkillMap
 
 FILES = {
@@ -13,6 +14,13 @@ FILES = {
     "skill_map.csv": ["skill", "soc_code", "reason"],
     "sic_codes.csv": ["code", "description"],
     "sic_map.csv": ["soc_code", "sic_prefix", "reason"],
+    "degree_aliases.csv": ["alias", "canonical"],
+    "skill_aliases.csv": ["alias", "canonical"],
+}
+# alias file -> (map file, column its "canonical" values must come from)
+ALIAS_TARGETS = {
+    "degree_aliases.csv": ("degree_map.csv", "degree_subject"),
+    "skill_aliases.csv": ("skill_map.csv", "skill"),
 }
 
 
@@ -42,6 +50,12 @@ class Command(BaseCommand):
             for line, row in enumerate(rows[name], start=2):
                 if row["soc_code"] not in codes:
                     raise CommandError(f"{name} line {line}: unknown SOC code {row['soc_code']!r}")
+
+        for name, (target, column) in ALIAS_TARGETS.items():
+            known = {normalise(row[column]) for row in rows[target]}
+            for line, row in enumerate(rows[name], start=2):
+                if normalise(row["canonical"]) not in known:
+                    raise CommandError(f"{name} line {line}: {row['canonical']!r} is not in {target}")
 
         # A prefix (2 to 5 digits) stands for every official SIC class that starts with it.
         sic_codes = [row["code"] for row in rows["sic_codes.csv"]]

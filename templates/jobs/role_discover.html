@@ -62,6 +62,9 @@
       <p class="eyebrow">Your role families</p>
       <h2 class="t-heading section-head__title">{{ role_families|length }} role famil{{ role_families|pluralize:"y,ies" }} matched</h2>
       <p class="section-head__support">Each role family shows the SOC code, title, and the reasoning from your degree and skills.</p>
+      {% if mode != "part_time" and role_families|length < 3 %}
+      <p class="section-head__support">We found {{ role_families|length }} role{{ role_families|length|pluralize }} for this. Try a wider degree name, or add skills. <a href="{% url 'disciplines:index' %}" class="text-link">Browse degrees and skills</a></p>
+      {% endif %}
     </div>
 
     <ul class="occupation-mapped-list">

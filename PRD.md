@@ -277,8 +277,8 @@ Landing → Role discovery → Shortlist (match count + 3 named employers with c
 | File | Records | Source |
 |------|---------|--------|
 | `occupations.csv` | 412 | SOC 2020 unit groups, as GOV.UK publishes them for the Skilled Worker visa |
-| `degree_map.csv` | 66 | Degree subject → SOC + reason (editorial, unreviewed) |
-| `skill_map.csv` | 218 | Skill → SOC + reason (editorial, unreviewed) |
+| `degree_map.csv` | 73 | Degree subject → SOC + reason (editorial, unreviewed) |
+| `skill_map.csv` | 227 | Skill → SOC + reason (editorial, unreviewed) |
 | `sic_codes.csv` | 731 | SIC 2007 classes from the Companies House condensed list. Checks `sic_map.csv`; not stored in a table |
 | `sic_map.csv` | 170 | Occupation → SIC prefix + reason (editorial, unreviewed). Expands to 1,137 rows in `soc_sic_map` |
 
@@ -516,7 +516,7 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 ### Phase 1 (Index + Role Mapping)
 - [ ] `ingest_register` runs green on real CSV
 - [ ] `match_companies_house` report: clean/questionable/unmatched % + 50 samples
-- [ ] `load_soc` loads the 412 official SOC 2020 occupations, the degree and skill maps (66 and 218 rows today) and the industry map (170 rows)
+- [ ] `load_soc` loads the 412 official SOC 2020 occupations, the degree and skill maps (73 and 227 rows today) and the industry map (170 rows)
 - [ ] The adviser has reviewed the degree, skill and industry maps
 - [ ] Degree→role mapping matches/beats the adviser's hand-made shortlists
 
@@ -561,8 +561,8 @@ uk-sponsorship-portal/
 ├── data/
 │   └── soc/
 │       ├── occupations.csv                 # 412 SOC 2020 codes
-│       ├── degree_map.csv                  # 66 degree→SOC maps
-│       ├── skill_map.csv                   # 218 skill→SOC maps
+│       ├── degree_map.csv                  # 73 degree→SOC maps
+│       ├── skill_map.csv                   # 227 skill→SOC maps
 │       ├── sic_codes.csv                   # 731 SIC 2007 classes (Companies House list)
 │       └── sic_map.csv                     # 170 occupation→SIC prefix rows
 ├── static/
