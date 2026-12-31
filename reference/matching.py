@@ -39,6 +39,12 @@ def match_degree(typed, rows):
     wanted = {wanted, aliases("degree_aliases.csv").get(wanted, wanted)}
     keyed = [(row, normalise(row.degree_subject)) for row in rows]
     found = [row for row, key in keyed if any(_within(w, key) or _within(key, w) for w in wanted)]
+    # A broad row ("Management") inside a longer subject counts only beside a narrower match that is not
+    # the subject itself: "Business Management" keeps it, "Project Management" and "Hotel Management" do not.
+    broad = {key for _, key in keyed if key not in wanted and set(key.split()) <= GENERIC}
+    narrower = [row for row, key in keyed if row in found and key not in broad]
+    if not narrower or any(key in wanted for _, key in keyed):
+        found = narrower
     if found:
         return found
     words = set().union(*(_main_words(w) for w in wanted))

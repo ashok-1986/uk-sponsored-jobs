@@ -63,6 +63,14 @@ class RoleMatchingTests(TestCase):
         self.assertTrue(codes(degree="Software Development"))  # "software"
         self.assertEqual(codes(degree="Food Science"), [])  # "science" alone says nothing
 
+    def test_a_broad_row_alone_does_not_link_a_longer_subject(self):
+        for degree in ("Construction Management", "Hotel Management", "Waste Management"):
+            with self.subTest(degree):
+                self.assertEqual(codes(degree=degree), [])
+        self.assertEqual(sorted(codes(degree="Project Management")), ["2125", "2133", "2431"])
+        self.assertEqual(sorted(codes(degree="Human Resource Management")), ["1136", "3571"])
+        self.assertIn("1136", codes(degree="Management"))
+
     def test_filler_only_input_finds_nothing(self):
         for typed in ("MSc", "MBA", "BSc (Hons)", "!!!"):
             with self.subTest(typed):
