@@ -4,6 +4,7 @@ from importlib import import_module
 from io import StringIO
 from types import SimpleNamespace
 from unittest import mock
+from urllib.parse import urlencode
 
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
@@ -62,7 +63,8 @@ class CheckoutStartTests(TestCase):
         self.url = reverse("billing:checkout_start", args=[Tier.ENTRY])
 
     def test_a_get_creates_nothing(self):
-        self.assertEqual(self.client.get(self.url).status_code, 405)
+        # Login sends a timed-out click back here as a GET.
+        self.assertRedirects(self.client.get(self.url), reverse("jobs:shortlist"), fetch_redirect_response=False)
         self.assertFalse(Order.objects.exists())
 
     def test_tiers_that_are_not_built_yet_cannot_be_bought(self):
@@ -240,6 +242,15 @@ class PricingPageTests(TestCase):
         self.assertContains(self.client.get("/"), f'href="{reverse("pricing")}"')
         self.assertContains(self.client.get(reverse("legal:terms")), "email us within 14 days")
 
+    def test_shortlist_filters_survive_the_trip_to_sumup_and_back(self):
+        user = make_user()
+        self.client.force_login(user)
+        with sumup_reporting("PAID") as get_client:
+            self.client.post(reverse("billing:checkout_start", args=[Tier.ENTRY]), {"location": "Leeds & York", "band": "clean"})
+            back = get_client.return_value.checkouts.create.call_args.kwargs["redirect_url"]
+            response = self.client.get(back.removeprefix("http://testserver"))
+        self.assertContains(response, f'href="{reverse("jobs:shortlist")}?location=Leeds+%26+York&amp;band=clean"')
+
     def test_only_a_signed_in_student_can_start_a_checkout(self):
         url = reverse("billing:checkout_start", args=[Tier.ENTRY])
         with sumup_reporting() as get_client:
@@ -261,3 +272,26 @@ class PricingPageTests(TestCase):
             response = self.client.get(f"{reverse('billing:checkout_success')}?order={order.id}")
         self.assertContains(response, "shortlist is unlocked")
         self.assertContains(self.client.get(reverse("billing:checkout_cancel")), "Nothing was charged")
+
+
+class MissedWebhookTests(TestCase):
+    """The webhook never arrives (the free host was asleep): the student's return must settle the order."""
+
+    def test_landing_on_success_settles_the_order_and_unlocks_entry(self):
+        user = make_user()
+        order = pending_order(user, Tier.ENTRY)
+        self.client.force_login(user)
+        url = f"{reverse('billing:checkout_success')}?order={order.id}"
+        with sumup_reporting("PAID"):
+            self.client.get(url)
+            self.client.get(url)  # a refresh must not grant it twice
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PAID)
+        self.assertEqual(list(Entitlement.objects.filter(user=user).values_list("tier", "order")), [(Tier.ENTRY, order.id)])
+        self.assertTrue(EntitlementService.can_access(EntitlementService.tier_for(user), "shortlist"))
+
+    def test_a_signed_out_return_asks_for_login_and_keeps_the_order(self):
+        url = f"{reverse('billing:checkout_success')}?order=1"
+        self.assertRedirects(
+            self.client.get(url), f"{reverse('login')}?{urlencode({'next': url}, safe='/')}", fetch_redirect_response=False
+        )

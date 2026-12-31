@@ -172,6 +172,8 @@
     {% if not paid %}
     <form method="post" action="{% url 'billing:checkout_start' 'entry' %}" class="form-actions">
       {% csrf_token %}
+      <input type="hidden" name="location" value="{{ selected_location }}">
+      <input type="hidden" name="band" value="{{ selected_band }}">
       <button type="submit" class="pill pill--primary">Unlock up to {{ paid_employers }} employers, {{ entry_price }}</button>
     </form>
     <p class="t-list-copy">One payment, no subscription. <a class="text-link" href="{% url 'pricing' %}">What you get</a></p>
