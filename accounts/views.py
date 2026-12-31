@@ -26,7 +26,10 @@ def message(request, heading, *paragraphs, eyebrow="One more step", action=None,
 @login_not_required
 @require_http_methods(["GET", "POST"])
 def register(request):
-    form = RegisterForm(request.POST if request.method == "POST" else None)
+    # An invite link fills the field in. The code is only checked on submit, under the rate limit, so opening
+    # links cannot be used to guess it. The form posts to the bare path, keeping the code out of later addresses.
+    invite = request.GET.get("invite", "")[:64]
+    form = RegisterForm(request.POST if request.method == "POST" else None, initial={"invite_code": invite})
     if request.method == "POST":
         if over_limit(("register:ip", client_ip(request), 5, HOUR)):
             return rate_limited(request)
@@ -67,6 +70,7 @@ def register(request):
         "eyebrow": "Get started",
         "heading": "Create your account",
         "submit": "Create account",
+        "post_to": request.path,
         "links": [(reverse("login"), "Already have an account? Log in")],
     })
 
