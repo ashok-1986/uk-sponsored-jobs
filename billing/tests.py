@@ -4,6 +4,7 @@ from importlib import import_module
 from io import StringIO
 from types import SimpleNamespace
 from unittest import mock
+from urllib.parse import urlencode
 
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
@@ -261,3 +262,26 @@ class PricingPageTests(TestCase):
             response = self.client.get(f"{reverse('billing:checkout_success')}?order={order.id}")
         self.assertContains(response, "shortlist is unlocked")
         self.assertContains(self.client.get(reverse("billing:checkout_cancel")), "Nothing was charged")
+
+
+class MissedWebhookTests(TestCase):
+    """The webhook never arrives (the free host was asleep): the student's return must settle the order."""
+
+    def test_landing_on_success_settles_the_order_and_unlocks_entry(self):
+        user = make_user()
+        order = pending_order(user, Tier.ENTRY)
+        self.client.force_login(user)
+        url = f"{reverse('billing:checkout_success')}?order={order.id}"
+        with sumup_reporting("PAID"):
+            self.client.get(url)
+            self.client.get(url)  # a refresh must not grant it twice
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PAID)
+        self.assertEqual(list(Entitlement.objects.filter(user=user).values_list("tier", "order")), [(Tier.ENTRY, order.id)])
+        self.assertTrue(EntitlementService.can_access(EntitlementService.tier_for(user), "shortlist"))
+
+    def test_a_signed_out_return_asks_for_login_and_keeps_the_order(self):
+        url = f"{reverse('billing:checkout_success')}?order=1"
+        self.assertRedirects(
+            self.client.get(url), f"{reverse('login')}?{urlencode({'next': url}, safe='/')}", fetch_redirect_response=False
+        )
