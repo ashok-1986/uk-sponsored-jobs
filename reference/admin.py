@@ -26,6 +26,9 @@ class LaunchRoleAdmin(admin.ModelAdmin):
     def mark_reviewed(self, request, queryset):
         ready = queryset.exclude(source_url="").exclude(checked_on=None)
         refused = list(queryset.exclude(pk__in=ready).values_list("slug", flat=True))
+        roles = list(ready)
+        for role in roles:
+            self.log_change(request, role, "Marked as reviewed.")
         count = ready.update(
             review_status=LaunchRole.Review.REVIEWED, reviewed_by=request.user.email, reviewed_on=timezone.localdate()
         )

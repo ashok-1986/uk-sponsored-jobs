@@ -6,6 +6,7 @@ from datetime import date
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.admin.models import LogEntry
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
@@ -166,6 +167,12 @@ class PageTests(Loaded):
         self.assertNotContains(response, "?role_code=3556")
         self.assertNotContains(response, 'name="role_code" value="3556"')
 
+    def test_a_not_sponsorable_card_says_so_and_never_links_to_employers(self):
+        review("customer-service-executive")
+        response = self.client.get(reverse("jobs:role_discover"), {"skills": "Customer service"})
+        self.assertContains(response, "Not sponsorable")
+        self.assertNotContains(response, "?role_code=7211")
+
     def test_shortage_list_badge_says_the_list_can_change(self):
         review("hr-assistant")
         response = self.discover()
@@ -206,6 +213,13 @@ class AdminTests(Loaded):
             (role.review_status, role.reviewed_by, role.reviewed_on),
             ("reviewed", "staff@example.test", date.today()),
         )
+        self.assertEqual(public_status("3544"), "shortage_list_only")
+        self.assertEqual(LogEntry.objects.get().user, self.staff)
+
+    def test_admin_has_no_password_change_form_either(self):
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse("admin:password_change"))
+        self.assertRedirects(response, reverse("password_reset"), fetch_redirect_response=False)
 
     def test_the_action_refuses_a_role_with_no_source(self):
         LaunchRole.objects.filter(slug="administrator").update(source_url="")

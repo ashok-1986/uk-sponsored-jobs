@@ -18,7 +18,7 @@ class User(AbstractBaseUser):
     is_active = models.BooleanField(default=True)
     date_joined = models.DateTimeField(default=timezone.now)
     email_verified_at = models.DateTimeField(null=True, blank=True)
-    is_staff = models.BooleanField(default=False)  # may use /admin/ to review roles; set by hand
+    is_staff = models.BooleanField(default=False, db_default=False)  # may use /admin/ to review roles; set by hand
 
     objects = UserManager()
     USERNAME_FIELD = "email"
