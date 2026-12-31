@@ -50,6 +50,12 @@ def visa_runway_planner(request):
     if request.user.is_authenticated and "visa_expiry" not in request.GET and not application_date:
         saved = Profile.objects.filter(user=request.user).values_list("visa_end_date", flat=True).first()
         visa_expiry = saved.isoformat() if saved else None
+    elif request.user.is_authenticated and visa_type == "graduate" and application_date and visa_expiry:
+        # The form sends the prefilled date back beside an application date. It is the old visa's, so the
+        # Graduate calculation must not count down to it. A different, typed date still wins.
+        saved = Profile.objects.filter(user=request.user).values_list("visa_end_date", flat=True).first()
+        if saved and visa_expiry == saved.isoformat():
+            visa_expiry = None
     result["visa_expiry"] = visa_expiry
 
     if visa_expiry:

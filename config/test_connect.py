@@ -65,13 +65,16 @@ class PrefillTests(TestCase):
         self.assertNotContains(cleared, "Filled from your profile")
 
     def test_a_different_degree_can_be_saved_and_nothing_else_changes(self):
-        user = student(degree="Law", city="Leeds", visa_end_date=date(2027, 5, 1))
+        user = student(degree="Law", skills="Research", city="Leeds", visa_end_date=date(2027, 5, 1))
         self.client.force_login(user)
         self.assertContains(self.client.get(self.url, {"degree": "Economics"}), "Save this degree to your profile")
         response = self.client.post(reverse("jobs:save_degree"), {"degree": "Economics", "skills": "Excel"})
         self.assertRedirects(response, f"{self.url}?degree=Economics&skills=Excel")
         profile = Profile.objects.get(user=user)
-        self.assertEqual((profile.degree, profile.city, profile.visa_end_date), ("Economics", "Leeds", date(2027, 5, 1)))
+        self.assertEqual(
+            (profile.degree, profile.skills, profile.city, profile.visa_end_date),
+            ("Economics", "Research", "Leeds", date(2027, 5, 1)),
+        )
 
     def test_saving_needs_a_login_a_post_and_a_sensible_value(self):
         self.assertEqual(self.client.post(reverse("jobs:save_degree"), {"degree": "Law"}).status_code, 302)
@@ -93,6 +96,8 @@ class VisaPrefillTests(TestCase):
         self.assertContains(self.client.get(self.url, {"visa_expiry": "2030-01-02"}), 'value="2030-01-02"')
         applied = self.client.get(self.url, {"application_date": "2027-02-01"})
         self.assertNotContains(applied, 'value="2031-05-01"')
+        both = self.client.get(self.url, {"visa_expiry": "2031-05-01", "application_date": "2027-02-01"})
+        self.assertEqual(both.context["result"]["days_left"], applied.context["result"]["days_left"])
 
     def test_a_visitor_gets_an_empty_field(self):
         self.assertNotIn("days_left", self.client.get(self.url).context["result"])
@@ -117,5 +122,6 @@ class HiddenPageTests(TestCase):
     def test_the_empty_vacancy_page_says_why_and_points_to_your_roles(self):
         response = self.client.get(reverse("jobs:vacancy_list"), {"q": "python"})
         self.assertContains(response, "No open roles yet. We are adding employers.")
-        self.assertContains(response, f'href="{reverse("jobs:role_discover")}">Your roles</a>')
+        main = response.content.decode().split('<main id="main"')[1].split("</main>")[0]
+        self.assertIn(f'<a class="pill pill--primary" href="{reverse("jobs:role_discover")}">Your roles</a>', main)
         self.assertNotContains(response, 'name="employment_type"')

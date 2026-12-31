@@ -1389,7 +1389,11 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numeric: slashed-zero; }
 
 /* The menu sheet is only for widths that show the Menu button. */
+/* A visitor's four links keep the Menu button up to 1200px, so the sheet has to open there too. */
 @media (min-width: 992px) {
+  body:not(:has(.masthead-nav > :nth-child(4))) :is(.sheet, .sheet-scrim) { display: none; }
+}
+@media (min-width: 1200px) {
   .sheet, .sheet-scrim { display: none; }
 }
 /* Without popover support the sheet is ordinary markup and would repeat the masthead links. */

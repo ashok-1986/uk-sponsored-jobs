@@ -63,7 +63,7 @@ def save_degree(request):
     if not form.is_valid() or not form.cleaned_data["degree"]:
         return HttpResponseBadRequest()
     form.save()
-    again = {"degree": form.cleaned_data["degree"], "skills": request.POST.get("skills", "")[:500]}
+    again = {"degree": form.cleaned_data["degree"], "skills": request.POST.get("skills", "")}
     return redirect(f"{reverse('jobs:role_discover')}?{urlencode(again)}")
 
 
