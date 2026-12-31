@@ -28,13 +28,32 @@
   </div>
 </section>
 
+{% if unsponsorable_roles or unlinked_roles %}
+<section class="chapter">
+  <div class="container">
+    {% if unsponsorable_roles %}
+    <p class="t-body">{{ unsponsorable_roles|join:", " }} cannot be sponsored as an entry role. <a class="text-link" href="{% url 'jobs:part_time' %}">Find part-time work</a></p>
+    {% for role in nearest_roles %}
+    <p class="t-body"><a class="text-link" href="{% url 'jobs:shortlist' %}?role_code={{ role.code }}">See employers for {{ role.title }}</a></p>
+    {% endfor %}
+    {% endif %}
+    {% if unlinked_roles %}
+    <p class="t-body">We have no list of industries for this role yet, so we cannot show employers for it: {{ unlinked_roles|join:", " }}.</p>
+    {% endif %}
+    {% if not_checked and unchecked_roles %}
+    <p class="t-body">We have not checked {{ unchecked_roles|join:", " }} yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
 {% if no_role or not_checked %}
 <section class="chapter chapter--closing">
   <div class="container">
     {% url 'jobs:role_discover' as roles_url %}
     {% if no_role %}
     {% include "includes/empty.html" with line="Pick a role first." href=roles_url button="Your roles" %}
-    {% else %}
+    {% elif not unsponsorable_roles and not unlinked_roles %}
     {% include "includes/empty.html" with line="We have not checked this role yet, so we cannot show employers for it." href=roles_url button="Your roles" %}
     {% endif %}
   </div>

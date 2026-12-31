@@ -18,6 +18,7 @@ class User(AbstractBaseUser):
     is_active = models.BooleanField(default=True)
     date_joined = models.DateTimeField(default=timezone.now)
     email_verified_at = models.DateTimeField(null=True, blank=True)
+    is_staff = models.BooleanField(default=False)  # may use /admin/ to review roles; set by hand
 
     objects = UserManager()
     USERNAME_FIELD = "email"
@@ -25,6 +26,13 @@ class User(AbstractBaseUser):
 
     class Meta:
         db_table = "users"
+
+    # Django's admin asks these. Staff may do everything it offers; nobody else may do any of it.
+    def has_perm(self, perm, obj=None):
+        return self.is_active and self.is_staff
+
+    def has_module_perms(self, app_label):
+        return self.is_active and self.is_staff
 
 
 class Profile(models.Model):

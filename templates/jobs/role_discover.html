@@ -70,10 +70,15 @@
     <ul class="occupation-mapped-list">
       {% for family in role_families %}
       <li class="occupation-mapped-item">
+        {% if family.shows_employers %}
         <a href="{% url 'jobs:shortlist' %}?role_code={{ family.code }}" class="occupation-mapped-item__link">
+        {% else %}
+        <div class="occupation-mapped-item__link occupation-mapped-item__link--closed">
+        {% endif %}
           <div class="occupation-mapped-item__main">
             <span class="occupation-mapped-item__code t-eyebrow">{{ family.code }}</span>
             <h3 class="occupation-mapped-item__title t-body">{{ family.title }}</h3>
+            {% include "partials/sponsor_badge.html" with status=family.status %}
           </div>
           <div class="occupation-mapped-item__reason t-list-copy">
             {% if family.degree_reasons %}
@@ -93,12 +98,19 @@
             </ul>
             {% endif %}
           </div>
+        {% if family.shows_employers %}
         </a>
+        {% else %}
+          {% if family.status == "not_sponsorable" %}
+          <p class="t-list-copy">This role cannot be sponsored as an entry role. <a class="text-link" href="{% url 'jobs:part_time' %}">Find part-time work</a></p>
+          {% endif %}
+        </div>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>
 
-    {% if role_families %}
+    {% if open_codes %}
     <div class="section-head section-head--center mt-48">
       <p class="eyebrow">Next step</p>
       <h2 class="t-heading section-head__title">Build your shortlist</h2>
@@ -106,8 +118,8 @@
     </div>
     <div class="form-actions">
       <form method="get" action="{% url 'jobs:shortlist' %}">
-        {% for family in role_families %}
-        <input type="hidden" name="role_code" value="{{ family.code }}">
+        {% for code in open_codes %}
+        <input type="hidden" name="role_code" value="{{ code }}">
         {% endfor %}
         <button type="submit" class="pill pill--primary">Build my shortlist</button>
       </form>

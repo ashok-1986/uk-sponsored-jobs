@@ -1,8 +1,24 @@
+from django.contrib import admin
+from django.http import Http404
+from django.shortcuts import redirect
 from django.urls import include, path
 
 from config import views
 
+
+def staff_login(request):
+    """Admin gets no password form of its own: the site's login has the rate limit and the audit log.
+
+    A visitor never reaches this (login is required first), so whoever does is already signed in.
+    """
+    if not request.user.is_staff:
+        raise Http404
+    return redirect("admin:index")
+
+
 urlpatterns = [
+    path("admin/login/", staff_login),
+    path("admin/", admin.site.urls),
     path("", views.home, name="home"),
     path("api/health/", views.health, name="health"),
     path("jobs/", include("jobs.urls")),
