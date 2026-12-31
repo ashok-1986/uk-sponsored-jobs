@@ -344,6 +344,10 @@ class ShortlistCapTests(TestCase):
         self.assertContains(response, f'action="{reverse("billing:checkout_start", args=[Tier.ENTRY])}"')
         self.assertContains(response, "Unlock up to 50 employers, £9.99")
 
+    def test_the_feedback_question_follows_a_shortlist_with_employers(self):
+        self.assertContains(self.page(Tier.FREE), "Was this useful?")
+        self.assertNotContains(self.client.get(reverse("jobs:shortlist"), {"role_code": "0000"}), "Was this useful?")
+
     def test_an_entry_holder_sees_no_buy_button(self):
         self.assertNotContains(self.page(Tier.ENTRY), "Unlock up to")
 
