@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.utils.html import escape
 from docx import Document
 
-from accounts.models import Profile
+from accounts.models import Profile, User
 from accounts.tests import make_user
 from billing.models import Entitlement, Tier
 from config.test_landing import BANNED_PHRASES
@@ -26,6 +26,7 @@ from jobs.vacancy_services import RSSSource, VacancyIngestionService
 from reference.legal import legal_copy
 from reference.models import SocDegreeMap, SocOccupation, SocSicMap, SocSkillMap
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor, SponsorIngest
+from config.member_client import MemberClient
 
 
 def tiny_pdf(text):
@@ -81,6 +82,8 @@ class PartTimeLinkTests(SimpleTestCase):
 
 
 class PartTimePageTests(TestCase):
+    client_class = MemberClient
+
     def get(self, **params):
         return self.client.get(reverse("jobs:part_time"), params)
 
@@ -265,6 +268,8 @@ def software_role():
 
 
 class ShortlistPageTests(TestCase):
+    client_class = MemberClient
+
     def test_shortlist_with_results_renders(self):
         # It used to 500: each row posted to a save_role route that was never added.
         ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
@@ -283,6 +288,8 @@ class ShortlistPageTests(TestCase):
 
 class ShortlistCapTests(TestCase):
     """PRD 8.1: free gets the match count and 3 named employers; Entry and above get more."""
+    client_class = MemberClient
+
 
     def setUp(self):
         ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
@@ -334,6 +341,8 @@ class ShortlistCapTests(TestCase):
 
 class ShortlistRoleLinkTests(TestCase):
     """The register has no occupation data, so a role reaches employers through their industry codes."""
+    client_class = MemberClient
+
 
     def setUp(self):
         ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
@@ -418,6 +427,8 @@ class ShortlistOrderTests(TestCase):
 
 
 class VacancyDetailTests(TestCase):
+    client_class = MemberClient
+
     def test_vacancy_page_is_public_and_renders(self):
         vacancy = Vacancy.objects.create(
             external_id="ex-1", source=Vacancy.Source.MANUAL, title="Graduate Data Analyst",
@@ -431,6 +442,8 @@ class VacancyDetailTests(TestCase):
 
 
 class SearchByTownTests(TestCase):
+    client_class = MemberClient
+
     def test_the_one_search_field_finds_a_sponsor_by_its_town(self):
         ingest = SponsorIngest.objects.create(sha256="t" * 64, published_on=date(2026, 12, 4), row_count=1, status=SponsorIngest.Status.ACTIVE)
         Sponsor.objects.create(ingest=ingest, organisation_name="Acme Ltd", normalised_name="acme", town="Leeds", route="Skilled Worker")
@@ -446,6 +459,8 @@ class SearchByTownTests(TestCase):
 
 
 class ShortlistSavedRolesTests(TestCase):
+    client_class = MemberClient
+
     def setUp(self):
         SocOccupation.objects.create(code="9991", title="Fake software role")
         self.user = make_user("student9@example.test")
@@ -463,12 +478,6 @@ class ShortlistSavedRolesTests(TestCase):
         self.assertEqual([r.code for r in response.context["selected_roles"]], ["9991"])
         self.assertContains(self.client.get(reverse("account")), "Fake software role")
 
-    def test_signed_out_visitors_keep_the_session_behaviour(self):
-        self.client.get(reverse("jobs:shortlist"), {"role_code": "9991"})
-        response = self.client.get(reverse("jobs:shortlist"))
-        self.assertEqual([r.code for r in response.context["selected_roles"]], ["9991"])
-        self.assertEqual(self.saved(), [])
-
 
 def make_vacancy(n, **fields):
     fields = {"company_name": "Example Analytics Ltd", "title": f"Role {n:02d}", **fields}
@@ -479,6 +488,8 @@ def make_vacancy(n, **fields):
 
 
 class VacancyListTests(TestCase):
+    client_class = MemberClient
+
     EMPTY = "No open roles yet. We are adding employers."
 
     def test_no_rows_shows_the_empty_state_and_no_links_in(self):
@@ -553,6 +564,8 @@ class IngestVacanciesTests(TestCase):
 
 class ShortlistUnmappedRoleTests(TestCase):
     """A role we have not linked to industry codes must never list the register."""
+    client_class = MemberClient
+
 
     NOT_CHECKED = "We have not checked this role yet, so we cannot show employers for it."
 
@@ -602,7 +615,10 @@ class ShortlistUnmappedRoleTests(TestCase):
         self.assertNotContains(self.page("9991"), "a role code we do not know")
 
     def test_unknown_codes_are_saved_nowhere(self):
-        self.page("9991", "9999")
-        self.assertEqual(self.client.session["selected_roles"], ["9991"])
-        self.page("9999")
-        self.assertEqual(self.client.session["selected_roles"], ["9991"])
+        student = User.objects.create_user(email="saver@example.test", password="a-long-test-passphrase")
+        profile = Profile.objects.create(user=student)
+        self.client.force_login(student)
+        for codes in (("9991", "9999"), ("9999",)):
+            self.page(*codes)
+            profile.refresh_from_db()
+            self.assertEqual(profile.role_codes, ["9991"])

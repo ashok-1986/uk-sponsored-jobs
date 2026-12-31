@@ -5,6 +5,7 @@ import re
 from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
+from config.member_client import MemberClient
 
 
 class RotatingWordTests(TestCase):
@@ -24,6 +25,8 @@ class RotatingWordTests(TestCase):
 
 
 class HomeTileTests(TestCase):
+    client_class = MemberClient
+
     def below_the_hero(self):
         html = self.client.get(reverse("home")).content.decode()
         return html[html.index('class="task-section"') : html.index("</main>")]
@@ -66,6 +69,8 @@ class HomeTileTests(TestCase):
 
 
 class FindingRolesTests(TestCase):
+    client_class = MemberClient
+
     def test_role_discovery_announces_the_wait_without_faking_progress(self):
         html = self.client.get(reverse("jobs:role_discover")).content.decode()
         self.assertIn("data-finding", html)
@@ -82,6 +87,8 @@ class FindingRolesTests(TestCase):
 
 
 class ProposedPageTests(TestCase):
+    client_class = MemberClient
+
     def test_no_page_loads_the_giant_wordmark(self):
         for template in (settings.BASE_DIR / "templates").rglob("*.html"):
             with self.subTest(template=template.name):
@@ -106,6 +113,8 @@ class ProposedPageTests(TestCase):
 
 
 class PartTimeFeedbackTests(TestCase):
+    client_class = MemberClient
+
     def test_skip_link_radius_and_order(self):
         html = self.client.get(reverse("jobs:part_time"), {"town": "Leeds"}).content.decode()
         self.assertIn('href="#main"', html)

@@ -2,7 +2,6 @@
 from urllib.parse import urlencode
 
 from django import forms
-from django.contrib.auth.decorators import login_not_required
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -19,7 +18,6 @@ FREE_EMPLOYERS = 3   # PRD 8.1: free gets the match count and 3 named employers
 PAID_EMPLOYERS = 50  # shortcut: no paging yet, add it before selling a longer paid list
 
 
-@login_not_required
 @require_GET
 def role_discover(request):
     """Role discovery: degree + skills → 3–5 role families with SOC codes + reasoning."""
@@ -67,7 +65,6 @@ def save_degree(request):
     return redirect(f"{reverse('jobs:role_discover')}?{urlencode(again)}")
 
 
-@login_not_required
 @require_GET
 def shortlist(request):
     """Shortlist: ranked sponsors filtered by selected role families + location + band."""

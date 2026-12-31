@@ -58,11 +58,11 @@
   <div class="container">
     <h2 class="t-role-section-heading" id="tasks-title">What you can do here</h2>
     <ul class="tiles">
-      {% url 'jobs:role_discover' as roles_url %}
+      {% if user.is_authenticated %}{% url 'jobs:role_discover' as roles_url %}{% else %}{% url 'register' as roles_url %}{% endif %}
       {% include "includes/tile.html" with name="role-desk" url=roles_url heading="Pick your role" line="Tell us your degree and see which roles fit it." alt="A desk with a laptop and graduation cap, and three signposts pointing to different buildings" %}
-      {% url 'jobs:search' as search_url %}
+      {% if user.is_authenticated %}{% url 'jobs:search' as search_url %}{% else %}{% url 'register' as search_url %}{% endif %}
       {% include "includes/tile.html" with name="town" url=search_url heading="Find sponsors in your town" line="Search licensed sponsors by town or city." alt="A town of homes, an office, a college and a station, with one office entrance marked" %}
-      {% url 'free_tools:visa_runway' as runway_url %}
+      {% if user.is_authenticated %}{% url 'free_tools:visa_runway' as runway_url %}{% else %}{% url 'register' as runway_url %}{% endif %}
       {% include "includes/tile.html" with name="runway" url=runway_url heading="See your visa time left" line="See how much time your Graduate visa gives you." alt="A long path with marker stones, its first stretch marked, and a gate at the far end" %}
     </ul>
     <div class="licence-tile" data-reveal>

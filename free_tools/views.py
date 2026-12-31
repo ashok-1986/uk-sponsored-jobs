@@ -34,7 +34,6 @@ def add_months(day, months):
     return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
 
 
-@login_not_required
 @require_GET
 def visa_runway_planner(request):
     """Visa Runway Planner: calculate how long a visa holder can stay/work."""
@@ -117,7 +116,6 @@ def visa_runway_planner(request):
     })
 
 
-@login_not_required
 @require_GET
 def occupation_redirect(request, soc_code=None):
     """These pages duplicated /disciplines/ and claimed sponsor counts nobody has; old links land on the same occupation."""
