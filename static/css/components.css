@@ -551,27 +551,32 @@ main { display: block; }
 .hero {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-24);
+  align-items: flex-start;
+  gap: var(--space-16);
   width: 100%;
-  text-align: center;
+  text-align: left;
 }
 .hero > * { margin: 0; }
 .hero h1 { max-width: 15ch; }
+.hero-screen .hero h1 { max-width: 32ch; }
 .hero-lead { max-width: 46ch; color: var(--color-copy); }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--space-12);
   margin-top: var(--space-8);
 }
 .hero-note { max-width: 56ch; margin-top: var(--space-32); color: var(--color-copy); }
 
-/* The first screen: 104px of breathing room under the masthead, then the
-   centred promise. The media reveal follows the actions, not the other way round. */
-.hero-screen { padding-block: var(--space-104) var(--space-56); }
+/* Inner page head: eyebrow, heading, one line, then the main control, left aligned and close to the top.
+   The home page has its own composition (.pathway). */
+.hero-screen { padding-block: var(--space-32) var(--space-24); }
 .hero-screen .container { padding-block: 0; }
+.hero-screen .hero-actions { column-gap: var(--space-24); }
+.hero-screen .hero-lead { max-width: 70ch; }
+.hero-screen .hero-note { max-width: 70ch; margin-top: 0; }
+.hero-screen + .chapter { padding-top: var(--space-24); }
 
 /* Mask reveal: the headline wipes up into view, then the line under it. */
 @media (prefers-reduced-motion: no-preference) {
@@ -679,7 +684,7 @@ section[id] { scroll-margin-top: var(--masthead-offset); }
 /* Main content: a container on any page that is not a full-bleed composition.
    Only a direct child of main gets this padding; a container inside a section
    inherits the rhythm from that section, so the two never stack. */
-main > .container { padding-block: var(--space-48) var(--space-56); }
+main > .container { padding-block: var(--space-32) var(--space-56); }
 
 /* The first white block under a full-bleed media hero. */
 .section--lead .container { padding-block: var(--space-48) var(--space-56); }
@@ -692,6 +697,12 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   max-width: 560px;
 }
 .panel > * { margin: 0; }
+/* The licence note sits close under the results it qualifies. */
+main > .licence-note { padding-top: 0; }
+.panel + .panel { margin-top: var(--space-32); }
+/* Sign in, sign up and reset sit in the middle; field labels stay left aligned. */
+.panel--centred { margin-inline: auto; align-items: center; text-align: center; }
+.panel--centred .form { text-align: left; }
 
 /* Forms (Django's default div rendering) */
 .form { display: flex; flex-direction: column; gap: var(--space-24); align-self: stretch; }
@@ -811,7 +822,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   .masthead { padding-block: var(--space-28); }
   .chapter { padding-block: var(--space-120); }
   .contrast-band, .statement-band { padding-block: var(--space-112); }
-  main > .container { padding-block: var(--space-48) var(--space-112); }
+  main > .container { padding-block: var(--space-32) var(--space-112); }
   .section--lead .container { padding-block: var(--space-56) var(--space-120); }
   /* Two equal tracks with 40px between. */
   .contrast-band__tracks { grid-template-columns: repeat(2, 1fr); gap: var(--space-40); }
@@ -822,7 +833,8 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 @media (max-width: 479px) {
   .masthead { gap: var(--space-8) var(--space-12); }
   .footer-row { gap: var(--space-8) var(--space-16); }
-  .hero-screen { padding-block: var(--space-56) var(--space-40); }
+  .hero-screen { padding-block: var(--space-24); }
+  main > .container { padding-top: var(--space-24); }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .pill { width: 100%; }
   .numbered-card { gap: var(--space-24); padding: var(--space-24); }
@@ -864,6 +876,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .search-form__row {
   display: grid;
   grid-template-columns: 1fr;
+  align-content: start; /* a taller neighbour does not push this field down */
   gap: var(--space-8);
 }
 .search-form__row--wide {
@@ -871,6 +884,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   align-items: end;
   gap: var(--space-12);
 }
+.search-form__row--wide .search-form__label { grid-column: 1 / -1; } /* label above its field */
 .search-form__label {
   color: var(--color-wine);
   font: var(--type-eyebrow);
@@ -941,7 +955,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .band-badge--questionable { background: var(--color-marker-wash); color: var(--color-wine); }
 .band-badge--unmatched { background: var(--color-mist); color: var(--color-copy); }
 .result-item--empty { grid-column: 1 / -1; text-align: center; padding: var(--space-48); }
-.results-note { text-align: center; margin-top: var(--space-24); }
+.results-note { margin-top: var(--space-24); }
 
 /* Jobs: company list */
 .company-list {
@@ -1021,6 +1035,11 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   color: var(--color-copy);
 }
 .company-route__link { align-self: center; }
+/* Phones: stack, or the name is squeezed to one letter a line. */
+@media (max-width: 599px) {
+  .company-route { grid-template-columns: 1fr; }
+  .company-route__band, .company-route__link { justify-self: start; }
+}
 
 /* Jobs: SIC list */
 .sic-list {
@@ -1168,7 +1187,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 @media (min-width: 768px) {
   .occupation-mapped-item__link,
   .mapping-item__link {
-    grid-template-columns: 80px 1fr;
+    grid-template-columns: minmax(0, 16rem) 1fr; /* room for the occupation title beside its reason */
     align-items: start;
   }
   .occupation-mapped-item__main,
@@ -1358,8 +1377,8 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 }
 @keyframes orb-drift { to { transform: translate(3%, -4%); } }
 
-/* A centred form keeps its buttons centred under both fields. */
-.hero .search-form__actions { grid-column: 1 / -1; justify-content: center; }
+/* Buttons sit on their own line under the fields. */
+.hero .search-form__actions { grid-column: 1 / -1; }
 
 /* Parallax, driven by the scroll position. Browsers without scroll timelines simply stay still. */
 @supports (animation-timeline: view()) {
@@ -1372,7 +1391,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 @keyframes parallax-front { from { translate: 0 48px; } to { translate: 0 -48px; } }
 
 /* One field and its button: centred as a pair, bottoms level. */
-.search-form.search-form--single { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; width: 100%; }
+.search-form.search-form--single { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-end; width: 100%; }
 .search-form--single .search-form__row { flex: 0 1 360px; }
 .search-form--single .search-form__actions { margin-top: 0; }
 
@@ -1497,14 +1516,17 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 .legal-content h2 { margin: var(--space-32) 0 var(--space-8); font: var(--type-card-heading); letter-spacing: var(--track-card-heading); }
 .legal-content h3 { margin: var(--space-20) 0 var(--space-4); font: var(--type-lead); letter-spacing: var(--track-lead); }
 
-/* One size per heading level on every page: 120/56/32px from 1280px wide, 48/32/24px on phones.
-   !important so that no page or component class can set its own heading size. */
-h1 { font-size: clamp(3rem, 9.375vw, 7.5rem) !important; line-height: 1 !important; overflow-wrap: break-word; }
-h2 { font-size: clamp(2rem, 4.375vw, 3.5rem) !important; line-height: 1.1 !important; overflow-wrap: break-word; }
-h3 { font-size: clamp(1.5rem, 2.5vw, 2rem) !important; line-height: 1.2 !important; overflow-wrap: break-word; }
+/* One size per heading level: 48/32/24px on desktop, 32/24/20px on phones. `:root` outranks the
+   type classes, so no page sets its own size. The home page opts in to the large sizes with .t-hero. */
+:root h1 { font-size: clamp(2rem, 3.334vw, 3rem); line-height: 1.05; overflow-wrap: break-word; }
+:root h2 { font-size: clamp(1.5rem, 2.223vw, 2rem); line-height: 1.15; overflow-wrap: break-word; }
+:root h3 { font-size: clamp(1.25rem, 1.667vw, 1.5rem); line-height: 1.2; overflow-wrap: break-word; }
+:root h1.t-hero { font-size: clamp(3rem, 9.375vw, 7.5rem); line-height: 1; }
+:root h2.t-hero { font-size: clamp(2rem, 4.375vw, 3.5rem); line-height: 1.1; }
+:root h3.t-hero { font-size: clamp(1.5rem, 2.5vw, 2rem); }
 
-/* A form inside a centred hero, one field above its button. */
-.search-form.search-form--stack { grid-template-columns: 1fr; width: 100%; }
+/* One field above its button. */
+.search-form.search-form--stack { grid-template-columns: 1fr; width: 100%; max-width: 560px; }
 
 /* Off screen until a keyboard reaches it. */
 .skip-link { position: absolute; left: var(--space-16); top: var(--space-16); z-index: 100; padding: var(--space-8) var(--space-16); background: var(--color-white); color: var(--color-ink); font: var(--type-utility); }
@@ -1512,4 +1534,3 @@ h3 { font-size: clamp(1.5rem, 2.5vw, 2rem) !important; line-height: 1.2 !importa
 
 /* Part-time: the roles start on the first screen. */
 .hero-screen--short { min-height: 0; padding-bottom: 0; }
-.hero-screen--short + .chapter { padding-top: var(--space-32); }

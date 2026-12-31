@@ -12,6 +12,7 @@ from django.template.loader import get_template
 from django.test import Client, SimpleTestCase, TestCase
 from django.urls import get_resolver, reverse
 from config.member_client import MemberClient
+from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor, SponsorIngest
 
 
 def routes(patterns, prefix=""):
@@ -110,6 +111,13 @@ class PlatformTests(TestCase):
         self.assertEqual(header.count(f'href="{reverse("login")}"'), 1)
 
     def test_pages_dropped_from_the_nav_are_still_linked(self):
+        # The companies link shows only once a company page exists.
+        self.assertNotContains(self.client.get(reverse("jobs:search")), f'href="{reverse("jobs:company_index")}"')
+        self.assertContains(self.client.get(reverse("jobs:company_index")), "No company pages yet.")
+        ingest = SponsorIngest.objects.create(source_url="https://example.test/r.csv", sha256="0" * 64, status="active")
+        sponsor = Sponsor.objects.create(ingest=ingest, organisation_name="Example Ltd", normalised_name="EXAMPLE")
+        CompaniesHouseMatch.objects.create(sponsor=sponsor, company_number="00000001", match_score=100, match_method="exact", band="clean")
+        CHCompany.objects.create(company_number="00000001", name="Example Ltd", normalised_name="EXAMPLE", snapshot_date="2026-01-01")
         self.assertContains(self.client.get(reverse("jobs:search")), f'href="{reverse("jobs:company_index")}"')
         self.assertContains(self.client.get(reverse("jobs:role_discover")), f'href="{reverse("disciplines:index")}"')
 

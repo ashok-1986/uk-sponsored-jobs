@@ -53,6 +53,9 @@ def job_search(request):
         "selected_route": route,
         "selected_band": band,
         "selected_town": town,
+        "any_companies": CHCompany.objects.filter(
+            company_number__in=CompaniesHouseMatch.objects.values("company_number")
+        ).exists(),
         "routes": [r for r in routes if r],
         "bands": CompaniesHouseMatch.Band.choices,
         "towns": [t for t in towns if t],

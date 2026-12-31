@@ -25,7 +25,7 @@
   <div class="container pathway__inner">
     <div class="pathway__top">
       <p class="eyebrow">From degree to roles that fit.</p>
-      <h1 class="t-display pathway__title"><span class="orbit-line">Find your</span> <span class="orbit-line">path as</span> <span class="orbit-line"><span class="visually-hidden">a Business analyst, a Data analyst or an Administrator.</span><span aria-hidden="true" data-rotate="a Business analyst.|a Data analyst.|an Administrator.">a Business analyst.</span></span></h1>
+      <h1 class="t-display pathway__title t-hero"><span class="orbit-line">Find your</span> <span class="orbit-line">path as</span> <span class="orbit-line"><span class="visually-hidden">a Business analyst, a Data analyst or an Administrator.</span><span aria-hidden="true" data-rotate="a Business analyst.|a Data analyst.|an Administrator.">a Business analyst.</span></span></h1>
       <button type="button" class="rotate-toggle" data-rotate-toggle hidden>Pause words</button>
     </div>
     <div class="pathway__band" data-pathway-band aria-hidden="true"></div>
@@ -56,7 +56,7 @@
 
 <section class="task-section" aria-labelledby="tasks-title">
   <div class="container">
-    <h2 class="t-role-section-heading" id="tasks-title">What you can do here</h2>
+    <h2 class="t-role-section-heading t-hero" id="tasks-title">What you can do here</h2>
     <ul class="tiles">
       {% if user.is_authenticated %}{% url 'jobs:role_discover' as roles_url %}{% else %}{% url 'register' as roles_url %}{% endif %}
       {% include "includes/tile.html" with name="role-desk" url=roles_url heading="Pick your role" line="Tell us your degree and see which roles fit it." alt="A desk with a laptop and graduation cap, and three signposts pointing to different buildings" %}
@@ -71,7 +71,7 @@
            sizes="(min-width: 900px) 40vw, 90vw" width="480" height="360" loading="lazy" decoding="async"
            alt="An office with a framed certificate on the wall, its door shut and nobody at reception">
       <div>
-        <h3 class="t-role-tile-heading">A licence is not a job offer</h3>
+        <h3 class="t-role-tile-heading t-hero">A licence is not a job offer</h3>
         <p class="t-role-tile-copy">A licence means an employer can sponsor. It does not mean they are hiring.</p>
       </div>
     </div>
