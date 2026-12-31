@@ -130,16 +130,8 @@ main { display: block; }
   gap: var(--space-12);
 }
 
-.wordmark {
-  margin: 0;
-  color: var(--color-ink);
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-}
-@media (hover: hover) and (pointer: fine) { a.wordmark:hover { color: var(--color-wine); } }
+.wordmark { display: inline-flex; align-items: center; min-height: 44px; margin: 0; }
+.wordmark img { width: auto; height: clamp(32px, 10vw, 40px); } /* 32px keeps one row at 320px */
 
 /* Plain mono links. The current page is marked by an underline as well as colour. */
 .masthead-link {
