@@ -113,9 +113,9 @@ def result(request):
     })
 
 
-@flagged
 @require_POST
 def delete(request):
+    """Not behind the flag: turning the quiz off must not strand a student's saved result."""
     request.session.pop(ANSWERS_KEY, None)
     Profile.objects.filter(user=request.user).update(interest_scores=None, interest_taken_at=None)
-    return redirect("quiz:start")
+    return redirect("quiz:start" if settings.QUIZ_ENABLED else "account")

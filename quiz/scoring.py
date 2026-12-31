@@ -31,4 +31,6 @@ def top_roles(scores, roles, count=3):
 def fit(scores, weights):
     """A label, never a number. One scale for every role, so a label never contradicts the order."""
     share = role_score(scores, weights) / MAX_ROLE_SCORE
+    if not share:
+        return "No close match"
     return "Strong fit" if share >= 0.75 else "Good fit" if share >= 0.5 else "Possible fit"

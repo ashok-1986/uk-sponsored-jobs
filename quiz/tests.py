@@ -46,6 +46,7 @@ class ScoringTests(SimpleTestCase):
         self.assertEqual([r["slug"] for r in scoring.top_roles(scores, roles)], ["z", "a", "b"])
 
     def test_the_fit_labels_share_one_scale_so_they_follow_the_order(self):
+        self.assertEqual(scoring.fit({"C": 0}, {"C": 3}), "No close match")
         for total, label in [(48, "Strong fit"), (36, "Strong fit"), (35, "Good fit"), (24, "Good fit"), (23, "Possible fit")]:
             self.assertEqual(scoring.fit({"C": total}, {"C": 1}), label)
 
@@ -108,6 +109,21 @@ class QuizTests(Loaded):
         second = [card["role"].slug for card in self.result("S", "E", "C").context["cards"]]
         self.assertEqual(first, second)
         self.assertEqual(first, ["customer-service-executive", "hr-assistant", "finance-assistant"])  # tied pairs
+
+    def test_a_role_is_never_said_to_use_an_interest_it_does_not(self):
+        response = self.result("A")
+        for card in response.context["cards"]:
+            self.assertEqual(card["fit"], "No close match")
+            self.assertIn("which is not your strongest interest", card["why"])
+        self.assertNotContains(response, "This role uses")
+
+    def test_a_saved_result_can_be_deleted_with_the_flag_off(self):
+        self.take("C")
+        with self.settings(QUIZ_ENABLED=False):
+            self.assertContains(self.client.get(reverse("account")), "Delete my quiz result")
+            self.assertRedirects(self.client.post(reverse("quiz:delete")), reverse("account"))
+            self.assertNotContains(self.client.get(reverse("account")), reverse("quiz:delete"))
+        self.assertIsNone(self.profile().interest_scores)
 
     def test_draft_roles_say_not_checked_and_show_no_employers(self):
         response = self.result("C", "I")
@@ -181,8 +197,7 @@ class QuizTests(Loaded):
 
     @override_settings(QUIZ_ENABLED=False)
     def test_with_the_flag_off_there_is_no_quiz(self):
-        for response in [self.client.get(START), self.client.get(question(1)), self.client.get(RESULT),
-                         self.client.post(reverse("quiz:delete"))]:
+        for response in [self.client.get(START), self.client.get(question(1)), self.client.get(RESULT)]:
             self.assertEqual(response.status_code, 404)
         self.assertNotContains(self.client.get(reverse("home")), START)
 

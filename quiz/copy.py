@@ -22,5 +22,8 @@ ROLE_PHRASES = {
 
 
 def why(top_type, slug, weights):
-    uses = ROLE_PHRASES.get(slug) or TYPE_PHRASES[max(weights, key=weights.get)]
+    main = TYPE_PHRASES[max(weights, key=weights.get)]
+    if top_type not in weights:
+        return f"You liked {TYPE_PHRASES[top_type]}. This role is mainly {main}, which is not your strongest interest."
+    uses = ROLE_PHRASES.get(slug) or main
     return f"You liked {TYPE_PHRASES[top_type]}. This role uses {uses}."
