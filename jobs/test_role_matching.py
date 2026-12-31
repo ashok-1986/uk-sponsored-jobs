@@ -77,6 +77,10 @@ class RoleMatchingTests(TestCase):
         family = RoleDiscoveryService().discover(skills="ms excel")[0]
         self.assertIn("Excel", [skill for skill, _ in family.skill_reasons])
 
+    def test_short_names_that_used_to_match_still_do(self):
+        self.assertEqual(codes(skills="CAD"), ["3421"])
+        self.assertEqual(codes(skills="Node"), ["2134"])
+
     def test_thin_results_say_so_and_full_results_do_not(self):
         url = reverse("jobs:role_discover")
         thin = self.client.get(url, {"skills": "Python"})
