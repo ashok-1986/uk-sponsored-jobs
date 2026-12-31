@@ -52,11 +52,15 @@
   <footer class="footer">
     <div class="container footer-container">
       <div class="footer-row">
-        <p class="wordmark"><img src="{% static 'images/logo.webp' %}" alt="Bridgenauts" width="178" height="40"></p>
         <nav class="footer-links" aria-label="Footer">{% include "partials/account_links.html" with variant="footer" %}</nav>
         <p class="t-utility footer-copyright">© {% now "Y" %} Alchemetryx Consulting</p>
       </div>
       <p class="t-list-copy footer-note">{{ legal.not_advice }}</p>
+      {# The logo again, large, rising off a floor line with its reflection. CSS only. #}
+      <div class="footer-mark">
+        <div class="footer-mark__floor"><img src="{% static 'images/logo.webp' %}" alt="Bridgenauts" width="588" height="132" loading="lazy"></div>
+        <div class="footer-mark__reflection" aria-hidden="true"><img src="{% static 'images/logo.webp' %}" alt="" width="588" height="132" loading="lazy"></div>
+      </div>
     </div>
   </footer>
 </body>

@@ -51,6 +51,7 @@
     </div>
     {% endif %}
     <p class="t-list-copy"><a class="text-link" href="{% url 'jobs:role_discover' %}">Skip, I know my role</a></p>
+    {% if numerology_enabled %}<p class="t-list-copy"><a class="text-link" href="{% url 'numerology' %}">Just for fun: your life path number</a></p>{% endif %}
   </section>
 </div>
 {% endblock %}
