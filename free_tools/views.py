@@ -54,8 +54,12 @@ def visa_runway_planner(request):
         # The form sends the prefilled date back beside an application date. It is the old visa's, so the
         # Graduate calculation must not count down to it. A different, typed date still wins.
         saved = Profile.objects.filter(user=request.user).values_list("visa_end_date", flat=True).first()
-        if saved and visa_expiry == saved.isoformat():
-            visa_expiry = None
+        try:
+            # Compare dates, not text: 20310501 is the same day as 2031-05-01.
+            if saved == date.fromisoformat(visa_expiry):
+                visa_expiry = None
+        except ValueError:
+            pass  # reported below
     result["visa_expiry"] = visa_expiry
 
     if visa_expiry:
