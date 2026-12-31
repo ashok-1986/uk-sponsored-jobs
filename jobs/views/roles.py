@@ -119,6 +119,7 @@ def shortlist(request):
         "no_role": not role_codes,
         "not_checked": bool(role_codes) and not checked,
         "unchecked_roles": [r.title for r in selected_roles if r.code not in checked],
+        "unknown_role": len(set(role_codes)) > len(selected_roles),  # a flag, so URL text is never echoed
         "selected_location": location,
         "selected_band": band,
         "routes": [r for r in Sponsor.objects.filter(ingest__status="active").values_list("route", flat=True).distinct() if r],

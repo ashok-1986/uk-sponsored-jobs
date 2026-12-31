@@ -594,6 +594,13 @@ class ShortlistUnmappedRoleTests(TestCase):
         self.assertNotContains(response, "Fake Vets Ltd")
         self.assertContains(response, "We have not checked Fake role with no industry link yet")
 
+    def test_an_unknown_code_beside_a_checked_one_is_mentioned_without_echoing_it(self):
+        response = self.page("9991", "made-up-text")
+        self.assertContains(response, "Fake Software Ltd")
+        self.assertContains(response, "a role code we do not know")
+        self.assertNotContains(response, "made-up-text")
+        self.assertNotContains(self.page("9991"), "a role code we do not know")
+
     def test_unknown_codes_are_saved_nowhere(self):
         self.page("9991", "9999")
         self.assertEqual(self.client.session["selected_roles"], ["9991"])
