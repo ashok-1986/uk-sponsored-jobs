@@ -167,7 +167,7 @@ class PageBasicsTests(TestCase):
     def test_every_page_has_social_meta_tags_with_absolute_urls(self):
         url = reverse("jobs:part_time")
         html = self.client.get(url).content.decode()
-        title = "Part-time roles while you study · UK Sponsorship Portal"
+        title = "Part-time roles while you study · Bridgenauts"
         self.assertIn(f"<title>{title}</title>", html)
         self.assertIn(f'<meta property="og:title" content="{title}">', html)
         self.assertIn(f'<meta property="og:url" content="http://testserver{url}">', html)
@@ -181,7 +181,7 @@ class PageBasicsTests(TestCase):
         self.assertEqual(struct.unpack(">II", header[16:24]), (1200, 630))
 
     def test_the_500_page_renders_without_a_request(self):
-        self.assertIn("<title>UK Sponsorship Portal</title>", get_template("500.html").render())
+        self.assertIn("<title>Bridgenauts</title>", get_template("500.html").render())
 
     def test_buttons_and_labels_are_15_2px(self):
         tokens = (Path(settings.BASE_DIR) / "static/css/tokens.css").read_text(encoding="utf8")

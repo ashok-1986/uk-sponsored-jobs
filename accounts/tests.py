@@ -475,3 +475,36 @@ class ProfileTests(TestCase):
         response = self.client.get(reverse("legal:privacy"))
         for words in ("degree subject", "key skills", "city", "visa end date", "role families"):
             self.assertContains(response, words)
+
+
+@override_settings(INVITE_CODE="open-sesame-42")
+class InviteLinkTests(TestCase):
+    url = reverse("register")
+
+    def field(self, response):
+        return response.context["form"]["invite_code"].value()
+
+    def post(self, code):
+        return self.client.post(self.url + "?invite=" + code, {
+            "invite_code": code, "mode": "full_time", "email": "new@example.test", "password": "plum-orbit-ladder-42",
+        })
+
+    def test_the_link_fills_the_visible_field(self):
+        response = self.client.get(self.url, {"invite": "open-sesame-42"})
+        self.assertEqual(self.field(response), "open-sesame-42")
+        self.assertContains(response, 'type="text" name="invite_code"')
+        self.assertContains(response, f'action="{self.url}"')  # the post drops the code from the address
+        self.assertEqual(response.headers["Referrer-Policy"], "same-origin")
+
+    def test_no_code_leaves_the_field_empty(self):
+        self.assertFalse(self.field(self.client.get(self.url)))
+
+    def test_a_wrong_code_still_fails_and_a_right_one_redirects_without_it(self):
+        self.assertContains(self.post("wrong"), "That invite code is not right.")
+        self.assertFalse(User.objects.filter(email="new@example.test").exists())
+        response = self.post("open-sesame-42")
+        self.assertEqual(response.headers["Location"], reverse("check_email"))
+
+    @override_settings(INVITE_CODE="")
+    def test_open_sign_up_ignores_the_link(self):
+        self.assertNotContains(self.client.get(self.url, {"invite": "anything"}), "invite_code")

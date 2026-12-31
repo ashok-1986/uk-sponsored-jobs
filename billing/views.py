@@ -66,7 +66,7 @@ def checkout_start(request, tier: str):
             amount=amount_pence / 100.0,  # SumUp expects amount in major currency units
             currency="GBP",  # sumup.types.Currency is a Literal type, not an enum
             merchant_code=settings.SUMUP_MERCHANT_CODE,
-            description=f"UK Sponsorship Portal - {Tier(tier).label}",
+            description=f"Bridgenauts - {Tier(tier).label}",
             # return_url is SumUp's server-to-server callback; redirect_url is where the payer's browser lands.
             return_url=request.build_absolute_uri(reverse("billing:sumup_webhook")),
             redirect_url=request.build_absolute_uri(f"{reverse('billing:checkout_success')}?order={order.id}"),
