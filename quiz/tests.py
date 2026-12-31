@@ -166,6 +166,12 @@ class QuizTests(Loaded):
         self.assertFalse(Profile.objects.filter(interest_scores__isnull=False).exists())
         self.assertRedirects(self.client.get(RESULT), START)
 
+    def test_the_numerology_link_shows_only_when_switched_on(self):
+        self.take("C")
+        self.assertNotContains(self.client.get(RESULT), "life path number")
+        with self.settings(NUMEROLOGY_ENABLED=True):
+            self.assertContains(self.client.get(RESULT), reverse("numerology"))
+
     def test_delete_clears_both_fields(self):
         self.take("C")
         self.assertEqual(self.client.get(reverse("quiz:delete")).status_code, 405)
