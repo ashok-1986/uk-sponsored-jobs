@@ -34,5 +34,6 @@
     <p class="t-list-copy results-note">{{ legal.refund_draft }} <a href="mailto:legal@alchemetryx.com">legal@alchemetryx.com</a></p>
   </div>
 </section>
+{% if card %}{% include "includes/feedback.html" %}{% endif %}
 
 {% endblock %}

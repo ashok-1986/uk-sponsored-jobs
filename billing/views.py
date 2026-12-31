@@ -20,6 +20,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from sumup import Sumup
 
+from accounts import feedback
 from billing.models import Order, Tier, Entitlement
 from billing.tiers import TIERS, EntitlementService, display_price
 from jobs.views.roles import FREE_EMPLOYERS, PAID_EMPLOYERS
@@ -44,6 +45,7 @@ def pricing(request):
         "entry_price": display_price(Tier.ENTRY),
         "free_employers": FREE_EMPLOYERS,
         "paid_employers": PAID_EMPLOYERS,
+        "card": feedback.card(request, "pricing", f"Would you pay {display_price(Tier.ENTRY)} for this?"),
     })
 
 
