@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ heading }} · Bridgenauts{% endblock %}
+{% block head_extra %}{% if form.password %}{% load static %}<script type="module" src="{% static 'js/password-toggle.js' %}"></script>{% endif %}{% endblock %}
 {% block content %}
 <div class="container">
   <section class="panel panel--centred">
