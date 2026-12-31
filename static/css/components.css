@@ -680,7 +680,7 @@ section[id] { scroll-margin-top: var(--masthead-offset); }
 .plate-signal { fill: none; stroke: var(--color-marker); stroke-width: 2; stroke-linecap: round; }
 
 /* The dated proof closes the page: the ledger, then the utility footer. */
-.proof-ledger-wrap { margin-top: var(--space-48); }
+.proof-ledger-wrap { margin-top: var(--space-32); }
 .chapter--closing { padding-bottom: var(--space-120); }
 
 /* Main content: a container on any page that is not a full-bleed composition.
@@ -819,6 +819,11 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   .mechanism { align-items: start; }
 }
 
+/* Below the desktop composition the ledger cells follow their text. */
+@media (max-width: 767.98px) {
+  .proof-cell { min-height: 0; }
+}
+
 /* Breakpoint: 768px — the desktop composition. */
 @media (min-width: 768px) {
   .masthead { padding-block: var(--space-28); }
@@ -840,7 +845,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .pill { width: 100%; }
   .numbered-card { gap: var(--space-24); padding: var(--space-24); }
-  .proof-cell { min-height: 0; padding: var(--space-24) var(--space-16) var(--space-16) var(--space-16); }
+  .proof-cell { padding: var(--space-24) var(--space-16) var(--space-16) var(--space-16); }
   .index-card { min-height: 0; padding: var(--space-24); }
   .band-figure { padding: var(--space-24); }
   .band-row { column-gap: var(--space-12); }
