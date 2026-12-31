@@ -63,7 +63,8 @@ class CheckoutStartTests(TestCase):
         self.url = reverse("billing:checkout_start", args=[Tier.ENTRY])
 
     def test_a_get_creates_nothing(self):
-        self.assertEqual(self.client.get(self.url).status_code, 405)
+        # Login sends a timed-out click back here as a GET.
+        self.assertRedirects(self.client.get(self.url), reverse("jobs:shortlist"), fetch_redirect_response=False)
         self.assertFalse(Order.objects.exists())
 
     def test_tiers_that_are_not_built_yet_cannot_be_bought(self):
@@ -240,6 +241,15 @@ class PricingPageTests(TestCase):
     def test_the_menu_footer_and_terms(self):
         self.assertContains(self.client.get("/"), f'href="{reverse("pricing")}"')
         self.assertContains(self.client.get(reverse("legal:terms")), "email us within 14 days")
+
+    def test_shortlist_filters_survive_the_trip_to_sumup_and_back(self):
+        user = make_user()
+        self.client.force_login(user)
+        with sumup_reporting("PAID") as get_client:
+            self.client.post(reverse("billing:checkout_start", args=[Tier.ENTRY]), {"location": "Leeds & York", "band": "clean"})
+            back = get_client.return_value.checkouts.create.call_args.kwargs["redirect_url"]
+            response = self.client.get(back.removeprefix("http://testserver"))
+        self.assertContains(response, f'href="{reverse("jobs:shortlist")}?location=Leeds+%26+York&amp;band=clean"')
 
     def test_only_a_signed_in_student_can_start_a_checkout(self):
         url = reverse("billing:checkout_start", args=[Tier.ENTRY])
