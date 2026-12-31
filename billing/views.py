@@ -20,7 +20,8 @@ from django.views.decorators.http import require_GET, require_POST
 from sumup import Sumup
 
 from billing.models import Order, Tier, Entitlement
-from billing.tiers import TIERS, EntitlementService
+from billing.tiers import TIERS, EntitlementService, display_price
+from jobs.views.roles import FREE_EMPLOYERS, PAID_EMPLOYERS
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,16 @@ logger = logging.getLogger(__name__)
 def get_sumup_client():
     """Get configured SumUp client."""
     return Sumup(api_key=settings.SUMUP_API_KEY)
+
+
+@login_not_required
+@require_GET
+def pricing(request):
+    return render(request, "billing/pricing.html", {
+        "entry_price": display_price(Tier.ENTRY),
+        "free_employers": FREE_EMPLOYERS,
+        "paid_employers": PAID_EMPLOYERS,
+    })
 
 
 @login_required
@@ -76,7 +87,8 @@ def checkout_start(request, tier: str):
         logger.error(f"SumUp checkout creation failed: {e}")
         order.status = Order.Status.FAILED
         order.save()
-        return JsonResponse({"error": "Payment service unavailable"}, status=503)
+        error = "The payment service is unavailable, so nothing was charged. Try again later."
+        return render(request, "billing/checkout_error.html", {"error": error}, status=503)
 
     # Store checkout ID on order
     order.provider = "sumup"

@@ -223,3 +223,41 @@ class DropGuardTests(SimpleTestCase):
             exists.return_value = False
             import_module(name).refuse_if_rows(apps, mock.Mock())
 
+
+
+class PricingPageTests(TestCase):
+    def test_the_browser_may_follow_the_buy_button_to_sumup(self):
+        self.assertIn("form-action 'self' https://checkout.sumup.com", self.client.get("/")["Content-Security-Policy"])
+
+    def test_a_visitor_sees_two_tiers_and_the_draft_refund_line(self):
+        response = self.client.get(reverse("pricing"))
+        for text in ("£9.99", "3 employers", "Up to 50 employers", "needs solicitor review"):
+            self.assertContains(response, text)
+        for text in ("16.99", "19.99", "Direction", "Conversion"):
+            self.assertNotContains(response, text)
+
+    def test_the_menu_footer_and_terms(self):
+        self.assertContains(self.client.get("/"), f'href="{reverse("pricing")}"')
+        self.assertContains(self.client.get(reverse("legal:terms")), "email us within 14 days")
+
+    def test_only_a_signed_in_student_can_start_a_checkout(self):
+        url = reverse("billing:checkout_start", args=[Tier.ENTRY])
+        with sumup_reporting() as get_client:
+            self.assertRedirects(self.client.post(url), f"{reverse('login')}?next={url}", fetch_redirect_response=False)
+        get_client.assert_not_called()
+
+    def test_an_outage_says_nothing_was_charged(self):
+        self.client.force_login(make_user())
+        with mock.patch("billing.views.get_sumup_client", side_effect=None) as get_client:
+            get_client.return_value.checkouts.create.side_effect = RuntimeError("down")
+            response = self.client.post(reverse("billing:checkout_start", args=[Tier.ENTRY]))
+        self.assertContains(response, "nothing was charged", status_code=503)
+
+    def test_success_and_cancel_say_what_happened(self):
+        user = make_user()
+        self.client.force_login(user)
+        order = pending_order(user, Tier.ENTRY)
+        with sumup_reporting("PAID"):
+            response = self.client.get(f"{reverse('billing:checkout_success')}?order={order.id}")
+        self.assertContains(response, "shortlist is unlocked")
+        self.assertContains(self.client.get(reverse("billing:checkout_cancel")), "Nothing was charged")
