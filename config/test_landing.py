@@ -75,7 +75,7 @@ class LandingPageTestCase(TestCase):
         response = self.get_landing()
         self.assertEqual(response.status_code, 200)
         for html in (response.content.decode(), self.get_guide()):
-            for part in ("142,600", "126,959", "dated-table", "proof-ledger", "Register published"):
+            for part in ("142,600", "126,959", "live companies on", "proof-ledger", "Register published"):  # the counts table
                 self.assertNotIn(part, html)
         self.assertIn("A licence is not a job offer", response.content.decode())
 
@@ -127,7 +127,7 @@ class LandingPageTestCase(TestCase):
     def test_the_guide_holds_the_matching_method_and_the_ledger(self):
         self.make_run()
         html = self.get_guide()
-        for part in ("How the names were matched", f"scores {CLEAN_MIN} or more", f"from {QUESTIONABLE_MIN} to {CLEAN_MIN - 1}",
+        for part in ("How the names were matched", f"<td>{CLEAN_MIN} or more</td>", f"<td>{QUESTIONABLE_MIN} to {CLEAN_MIN - 1}</td>",
                      "How the match works", "dated-table", "proof-ledger", "Find your roles", "Search sponsors"):
             self.assertIn(part, html)
         self.assertEqual(html.split("<main ")[1].count("pill--primary"), 1)
