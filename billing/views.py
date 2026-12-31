@@ -7,6 +7,7 @@ Re-read the checkout from SumUp before changing an order (sync_order).
 import json
 import logging
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required, login_required
@@ -24,6 +25,11 @@ from billing.tiers import TIERS, EntitlementService, display_price
 from jobs.views.roles import FREE_EMPLOYERS, PAID_EMPLOYERS
 
 logger = logging.getLogger(__name__)
+
+
+def shortlist_filters(params) -> dict:
+    """The shortlist's location and match-quality filters, carried through checkout so they survive payment."""
+    return {key: params[key][:100] for key in ("location", "band") if params.get(key)}
 
 
 def get_sumup_client():
@@ -80,7 +86,9 @@ def checkout_start(request, tier: str):
             description=f"Bridgenauts - {Tier(tier).label}",
             # return_url is SumUp's server-to-server callback; redirect_url is where the payer's browser lands.
             return_url=request.build_absolute_uri(reverse("billing:sumup_webhook")),
-            redirect_url=request.build_absolute_uri(f"{reverse('billing:checkout_success')}?order={order.id}"),
+            redirect_url=request.build_absolute_uri(
+                f"{reverse('billing:checkout_success')}?{urlencode({'order': order.id, **shortlist_filters(request.POST)})}"
+            ),
             hosted_checkout={"enabled": True},
         )
     except Exception as e:
@@ -163,6 +171,7 @@ def checkout_success(request):
 
     if order.status == Order.Status.PAID:
         context = {"tier": order.get_tier_display(), "cv_pack": EntitlementService.can_access(order.tier, "cv_pack")}
+        context["filters"] = urlencode(shortlist_filters(request.GET))
         return render(request, "billing/checkout_success.html", context)
     if order.status == Order.Status.PENDING:
         error = "Your payment is still processing. Refresh this page in a minute."

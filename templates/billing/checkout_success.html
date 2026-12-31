@@ -10,7 +10,7 @@
       <h1 class="t-display">Your <span class="marker">{{ tier }}</span> is active.</h1>
       <p class="t-lead hero-lead">You have paid and your shortlist is unlocked.{% if cv_pack %} You also have the CV Pack.{% endif %} Go to your shortlist to see the employers.</p>
       <div class="hero-actions">
-        <a class="pill pill--primary" href="{% url 'jobs:shortlist' %}">Go to your shortlist</a>
+        <a class="pill pill--primary" href="{% url 'jobs:shortlist' %}{% if filters %}?{{ filters }}{% endif %}">Go to your shortlist</a>
         <a class="pill pill--secondary" href="{% url 'account' %}">Your account</a>
       </div>
     </div>
