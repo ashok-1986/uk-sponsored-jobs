@@ -43,10 +43,10 @@ class Loaded(TestCase):
         load("load_soc")
         load("load_roles")
 
-    def load_changed(self, slug=None, **changes):
+    def load_changed(self, which=None, **changes):
         rows = shipped_rows()
         for row in rows:
-            if row["slug"] == slug:
+            if row["slug"] == which:
                 row.update(changes)
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -79,10 +79,16 @@ class LoaderTests(Loaded):
         self.assertEqual(public_status("3544"), "not_checked")
         self.assertEqual(public_status("4122"), "shortage_list_only")
 
+    def test_an_edit_to_a_column_the_table_does_not_keep_is_still_a_change(self):
+        review("data-analyst")
+        self.load_changed("data-analyst", onet_url="https://example.test/")
+        self.assertEqual(public_status("3544"), "not_checked")
+
     def test_bad_rows_are_rejected(self):
         for changes, message in (
             ({"main_soc": "0000"}, "unknown SOC code"),
             ({"nearest_sponsorable": "0000"}, "unknown SOC code"),
+            ({"slug": "business-analyst"}, "used twice"),
             ({"other_socs": "2431"}, "already belongs"),
             ({"interest_weights": "CIZ"}, "interest_weights"),
             ({"interest_weights": "CICE"}, "interest_weights"),
@@ -161,6 +167,15 @@ class PageTests(Loaded):
         review("finance-assistant")
         self.assertContains(self.shortlist("4159"), "?role_code=4122")
 
+    def test_the_shortlist_states_the_shortage_list_condition(self):
+        review("data-analyst")
+        self.assertContains(self.shortlist("3544"), "Sponsorable only via shortage list: Data analysts.")
+
+    def test_alternatives_show_for_a_secondary_code_too(self):
+        LaunchRole.objects.filter(slug="administrator").update(other_socs=["4151"])
+        review("administrator", "finance-assistant")
+        self.assertContains(self.shortlist("4151"), "?role_code=4122")
+
     def test_role_cards_wear_a_badge_and_link_only_when_reviewed(self):
         response = self.discover()
         self.assertContains(response, "Not checked")
@@ -198,7 +213,9 @@ class AdminTests(Loaded):
         self.staff.save()
         self.list_url = reverse("admin:reference_launchrole_changelist")
 
-    def mark(self, *slugs):
+    def mark(self, *slugs, meanwhile=lambda: None):
+        self.client.get(self.list_url)
+        meanwhile()
         ids = list(LaunchRole.objects.filter(slug__in=slugs).values_list("pk", flat=True))
         return self.client.post(self.list_url, {"action": "mark_reviewed", "_selected_action": ids}, follow=True)
 
@@ -236,6 +253,12 @@ class AdminTests(Loaded):
         self.assertContains(self.mark("administrator", "data-analyst"), "no source or check date")
         self.assertEqual(LaunchRole.objects.get(slug="administrator").review_status, "draft")
         self.assertEqual(LaunchRole.objects.get(slug="data-analyst").review_status, "reviewed")
+
+    def test_a_role_that_changed_after_the_list_was_opened_is_not_marked(self):
+        self.client.force_login(self.staff)
+        response = self.mark("data-analyst", meanwhile=lambda: self.load_changed("data-analyst", sponsor_note="New."))
+        self.assertContains(response, "changed since you opened the list")
+        self.assertEqual(LaunchRole.objects.get(slug="data-analyst").review_status, "draft")
 
     def test_nobody_can_add_edit_or_delete_a_role_by_hand(self):
         self.client.force_login(self.staff)

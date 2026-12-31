@@ -2,6 +2,7 @@
 from urllib.parse import urlencode
 
 from django import forms
+from django.db.models import Q
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -110,7 +111,9 @@ def shortlist(request):
     unsponsorable = [code for code, value in status.items() if value == "not_sponsorable"]
     nearest = {
         code
-        for role in LaunchRole.objects.filter(main_soc_id__in=unsponsorable)
+        for role in LaunchRole.objects.filter(
+            Q(main_soc_id__in=unsponsorable) | Q(other_socs__has_any_keys=unsponsorable)
+        )
         for code in role.nearest_sponsorable
         if public_status(code) in SHOWS_EMPLOYERS
     }
@@ -133,6 +136,7 @@ def shortlist(request):
         "no_role": not role_codes,
         "not_checked": bool(role_codes) and not checked,
         "unchecked_roles": [r.title for r in selected_roles if status[r.code] == NOT_CHECKED],
+        "shortage_roles": [r.title for r in selected_roles if status[r.code] == "shortage_list_only"],
         "unsponsorable_roles": [r.title for r in selected_roles if r.code in unsponsorable],
         "unlinked_roles": [r.title for r in selected_roles if r.code in open_codes and r.code not in checked],
         "nearest_roles": SocOccupation.objects.filter(code__in=nearest),

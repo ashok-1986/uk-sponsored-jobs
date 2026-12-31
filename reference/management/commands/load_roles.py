@@ -1,4 +1,6 @@
 """Load data/roles/launch_roles.csv. Never marks a role reviewed."""
+import hashlib
+import json
 from datetime import date
 from pathlib import Path
 
@@ -43,6 +45,8 @@ class Command(BaseCommand):
             for code in [*own, *split(row["nearest_sponsorable"])]:
                 if code not in known:
                     fail(f"unknown SOC code {code!r}")
+            if row["slug"] in roles:
+                fail(f"slug {row['slug']!r} is used twice")
             if taken.intersection(own):
                 fail("a SOC code already belongs to another role")
             taken.update(own)
@@ -61,6 +65,7 @@ class Command(BaseCommand):
                 fail("sponsor_note is over 300 characters")
             try:
                 roles[row["slug"]] = {
+                    "source_hash": hashlib.sha256(json.dumps(row, sort_keys=True).encode()).hexdigest(),
                     "title": row["title"],
                     "main_soc_id": row["main_soc"],
                     "other_socs": own[1:],

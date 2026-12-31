@@ -93,6 +93,7 @@ class LaunchRole(models.Model):
     source_url = models.URLField(max_length=500, blank=True)
     checked_on = models.DateField(null=True, blank=True)
     list_end_date = models.DateField(null=True, blank=True)
+    source_hash = models.CharField(max_length=64, blank=True)  # of the whole CSV row, so any edit shows
 
     class Meta:
         db_table = "launch_role"

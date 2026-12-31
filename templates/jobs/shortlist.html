@@ -28,7 +28,7 @@
   </div>
 </section>
 
-{% if unsponsorable_roles or unlinked_roles %}
+{% if unsponsorable_roles or unlinked_roles or shortage_roles %}
 <section class="chapter">
   <div class="container">
     {% if unsponsorable_roles %}
@@ -36,6 +36,9 @@
     {% for role in nearest_roles %}
     <p class="t-body"><a class="text-link" href="{% url 'jobs:shortlist' %}?role_code={{ role.code }}">See employers for {{ role.title }}</a></p>
     {% endfor %}
+    {% endif %}
+    {% if shortage_roles %}
+    <p class="t-body">Sponsorable only via shortage list: {{ shortage_roles|join:", " }}. This list can change.</p>
     {% endif %}
     {% if unlinked_roles %}
     <p class="t-body">We have no list of industries for this role yet, so we cannot show employers for it: {{ unlinked_roles|join:", " }}.</p>
