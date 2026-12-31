@@ -98,6 +98,9 @@ class VisaPrefillTests(TestCase):
         self.assertNotContains(applied, 'value="2031-05-01"')
         both = self.client.get(self.url, {"visa_expiry": "2031-05-01", "application_date": "2027-02-01"})
         self.assertEqual(both.context["result"]["days_left"], applied.context["result"]["days_left"])
+        typed = self.client.get(self.url, {"visa_expiry": "2030-01-02", "application_date": "2027-02-01"})
+        self.assertContains(typed, "Days left are counted to your expiry date, 2030-01-02.")
+        self.assertContains(typed, "Graduate visa ends:")
 
     def test_a_visitor_gets_an_empty_field(self):
         self.assertNotIn("days_left", self.client.get(self.url).context["result"])
