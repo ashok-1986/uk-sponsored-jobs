@@ -116,7 +116,8 @@ def verify_email(request, token):
 @login_required
 @require_http_methods(["GET", "POST"])
 def account(request):
-    profile = request.user.profile  # always the signed-in user's own record; no ids in URLs
+    # Always the signed-in user's own record; no ids in URLs. Accounts made outside registration have none yet.
+    profile, _ = Profile.objects.get_or_create(user=request.user, defaults={"mode": Profile.Mode.FULL_TIME})
     visa_end = profile.visa_end_date  # the saved date: validation below writes into the instance
     form = ProfileForm(request.POST if request.method == "POST" else None, instance=profile)
     if request.method == "POST" and form.is_valid():

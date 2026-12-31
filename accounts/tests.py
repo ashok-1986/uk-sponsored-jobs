@@ -115,6 +115,16 @@ class RegisterTests(TestCase):
         self.assertFalse(User.objects.exists())
 
 
+class AccountWithoutProfileTests(TestCase):
+    """createsuperuser and the admin make accounts that never went through registration."""
+
+    def test_the_account_page_opens_and_gives_the_account_a_profile(self):
+        user = User.objects.create_user("admin@example.test", PASSWORD)
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(reverse("account")).status_code, 200)
+        self.assertEqual(Profile.objects.get(user=user).mode, Profile.Mode.FULL_TIME)
+
+
 class VerifyEmailTests(TestCase):
     def setUp(self):
         self.user = make_user(verified=False)
