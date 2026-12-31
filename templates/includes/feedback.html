@@ -8,7 +8,7 @@
       <form method="post" action="{% url 'feedback' card.page %}">
         {% csrf_token %}
         <fieldset class="feedback">
-          <legend class="t-heading">{{ card.question }}</legend>
+          <legend class="t-card-heading">{{ card.question }}</legend>
           {% for value, label in card.choices %}
           <label class="feedback__choice"><input type="radio" name="answer" value="{{ value }}" required> {{ label }}</label>
           {% endfor %}
