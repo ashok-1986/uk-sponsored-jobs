@@ -10,10 +10,9 @@
       <h1 class="t-display">{{ skill }} <span class="marker">{{ total }} occupation{{ total|pluralize }}</span></h1>
       <p class="t-lead hero-lead">These sponsor-register occupations are mapped from the skill "{{ skill }}" with the reason shown for each.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'disciplines:index' %}">All disciplines</a>
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+        <a class="text-link t-list-copy" href="{% url 'disciplines:index' %}">All disciplines</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Search sponsors</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
@@ -44,7 +43,7 @@
 {% else %}
 <section class="chapter chapter--closing">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">No mappings</p>
       <h2 class="t-heading section-head__title">This skill has no occupation mappings yet</h2>
     </div>
@@ -52,5 +51,7 @@
   </div>
 </section>
 {% endif %}
+
+{% include "includes/licence_note.html" %}
 
 {% endblock %}

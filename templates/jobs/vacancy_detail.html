@@ -15,9 +15,8 @@
       </p>
       <div class="hero-actions">
         <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener">Apply now</a>
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Back to search</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Back to search</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
@@ -94,7 +93,7 @@
       {% endif %}
 
       <div class="hero-actions mt-24">
-        <a class="pill pill--secondary" href="{% url 'jobs:company_detail' vacancy.company_number %}">View employer profile</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:company_detail' vacancy.company_number %}">View employer profile</a>
       </div>
     </div>
   </div>
@@ -107,10 +106,10 @@
       <p class="eyebrow">Apply</p>
       <h2 class="t-heading section-head__title">Ready to apply?</h2>
     </div>
-    <div class="hero-actions justify-center mt-16">
+    <div class="hero-actions mt-16">
       <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener">Apply on employer's site</a>
     </div>
-    <p class="t-list-copy hero-note text-center mt-16">{{ legal.licence_only }}</p>
+    <p class="t-list-copy results-note mt-16">{{ legal.licence_only }}</p>
   </div>
 </section>
 

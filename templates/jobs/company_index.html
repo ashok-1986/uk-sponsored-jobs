@@ -7,16 +7,23 @@
   <div class="container">
     <div class="hero">
       <p class="eyebrow">Browse companies</p>
-      <h1 class="t-display">Companies with sponsor licences <span class="marker">matched to Companies House</span>.</h1>
+      <h1 class="t-display">Companies with <span class="marker">sponsor licences</span>.</h1>
       <p class="t-lead hero-lead">Each company shows how many sponsor routes it holds and how well the name matched.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Search sponsors</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
 
+{% if not total and not query %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    {% url 'jobs:search' as search_url %}
+    {% include "includes/empty.html" with line="No company pages yet. You can still search the sponsor register." href=search_url button="Search sponsors" %}
+  </div>
+</section>
+{% else %}
 <section class="chapter">
   <div class="container">
     <form class="search-form" method="get" action="{% url 'jobs:company_index' %}">
@@ -25,7 +32,7 @@
         <input type="search" class="search-form__input" id="id_q" name="q" value="{{ query }}" placeholder="e.g. Barclays, NHS" aria-label="Company name">
         <button type="submit" class="pill pill--primary">Search</button>
         {% if query %}
-        <a href="{% url 'jobs:company_index' %}" class="pill pill--secondary">Clear</a>
+        <a href="{% url 'jobs:company_index' %}" class="text-link t-list-copy">Clear</a>
         {% endif %}
       </div>
     </form>
@@ -71,5 +78,8 @@
     {% endif %}
   </div>
 </section>
+{% endif %}
+
+{% include "includes/licence_note.html" %}
 
 {% endblock %}
