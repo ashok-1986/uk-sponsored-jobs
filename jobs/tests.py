@@ -479,7 +479,7 @@ def make_vacancy(n, **fields):
 
 
 class VacancyListTests(TestCase):
-    EMPTY = "No open roles found. Not every employer is listed here."
+    EMPTY = "No open roles yet. We are adding employers."
 
     def test_no_rows_shows_the_empty_state_and_no_links_in(self):
         self.assertContains(self.client.get(reverse("jobs:vacancy_list")), self.EMPTY)
@@ -495,6 +495,8 @@ class VacancyListTests(TestCase):
         filtered = self.client.get(reverse("jobs:vacancy_list"), {"location": "Leeds"})
         self.assertEqual([v.title for v in filtered.context["page_obj"]], ["Role 00"])
         self.assertContains(self.client.get(reverse("jobs:shortlist")), reverse("jobs:vacancy_list"))
+        nothing = self.client.get(reverse("jobs:vacancy_list"), {"q": "zzzz"})
+        self.assertContains(nothing, "No open roles found. Not every employer is listed here.")
 
     def test_stale_and_expired_roles_are_hidden(self):
         make_vacancy(1, expires_at=timezone.now() - timedelta(days=1))

@@ -260,7 +260,7 @@ class AccessTests(TestCase):
         for mode, page in ((Profile.Mode.FULL_TIME, "account"), (Profile.Mode.PART_TIME, "jobs:part_time")):
             with self.subTest(mode=mode):
                 self.client.force_login(make_user(f"{mode}@example.test", mode=mode))
-                self.assertContains(self.client.get(reverse(page)), f'href="{reverse("jobs:cv_pack")}"')
+                self.assertNotContains(self.client.get(reverse(page)), f'href="{reverse("jobs:cv_pack")}"')
                 self.assertEqual(self.client.get(reverse("jobs:cv_pack")).status_code, 200)
 
     def test_part_time_user_on_the_cv_page_is_not_sent_to_the_shortlist(self):
