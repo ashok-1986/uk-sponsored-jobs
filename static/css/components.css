@@ -562,16 +562,18 @@ main { display: block; }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-start;
-  align-items: center;
-  gap: var(--space-12) var(--space-24);
+  justify-content: center;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
 }
-.hero-note { max-width: 70ch; color: var(--color-copy); }
+.hero-note { max-width: 56ch; margin-top: var(--space-32); color: var(--color-copy); }
 
 /* Inner page head: eyebrow, heading, one line, then the main control, left aligned and close to the top.
    The home page has its own composition (.pathway). */
 .hero-screen { padding-block: var(--space-32) var(--space-24); }
 .hero-screen .container { padding-block: 0; }
+.hero-screen .hero-actions { justify-content: flex-start; column-gap: var(--space-24); }
+.hero-screen .hero-note { max-width: 70ch; margin-top: 0; }
 .hero-screen + .chapter { padding-top: var(--space-24); }
 
 /* Mask reveal: the headline wipes up into view, then the line under it. */
