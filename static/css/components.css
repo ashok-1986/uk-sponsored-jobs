@@ -557,12 +557,13 @@ main { display: block; }
   text-align: left;
 }
 .hero > * { margin: 0; }
-.hero h1 { max-width: 32ch; }
-.hero-lead { max-width: 70ch; color: var(--color-copy); }
+.hero h1 { max-width: 15ch; }
+.hero-screen .hero h1 { max-width: 32ch; }
+.hero-lead { max-width: 46ch; color: var(--color-copy); }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--space-12);
   margin-top: var(--space-8);
 }
@@ -572,7 +573,8 @@ main { display: block; }
    The home page has its own composition (.pathway). */
 .hero-screen { padding-block: var(--space-32) var(--space-24); }
 .hero-screen .container { padding-block: 0; }
-.hero-screen .hero-actions { justify-content: flex-start; column-gap: var(--space-24); }
+.hero-screen .hero-actions { column-gap: var(--space-24); }
+.hero-screen .hero-lead { max-width: 70ch; }
 .hero-screen .hero-note { max-width: 70ch; margin-top: 0; }
 .hero-screen + .chapter { padding-top: var(--space-24); }
 
@@ -695,6 +697,8 @@ main > .container { padding-block: var(--space-32) var(--space-56); }
   max-width: 560px;
 }
 .panel > * { margin: 0; }
+/* The licence note sits close under the results it qualifies. */
+main > .licence-note { padding-top: 0; }
 .panel + .panel { margin-top: var(--space-32); }
 /* Sign in, sign up and reset sit in the middle; field labels stay left aligned. */
 .panel--centred { margin-inline: auto; align-items: center; text-align: center; }
@@ -951,7 +955,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .band-badge--questionable { background: var(--color-marker-wash); color: var(--color-wine); }
 .band-badge--unmatched { background: var(--color-mist); color: var(--color-copy); }
 .result-item--empty { grid-column: 1 / -1; text-align: center; padding: var(--space-48); }
-.results-note { text-align: center; margin-top: var(--space-24); }
+.results-note { margin-top: var(--space-24); }
 
 /* Jobs: company list */
 .company-list {

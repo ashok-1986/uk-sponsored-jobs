@@ -93,12 +93,12 @@
         {% if match %}
         <div class="result-item__band">
           <span class="band-badge band-badge--{{ match.band }} t-eyebrow">{{ match.band|title }}</span>
-          {% if match.company_number %}
+          {% if match.company_number and any_companies %}
           <a href="{% url 'jobs:company_detail' match.company_number %}" class="result-item__company t-body">
             {{ match.company_name }}
           </a>
           {% else %}
-          <span class="result-item__company t-body">No Companies House match</span>
+          <span class="result-item__company t-body">{% if match.company_number %}{{ match.company_name }}{% else %}No Companies House match{% endif %}</span>
           {% endif %}
         </div>
         {% else %}
