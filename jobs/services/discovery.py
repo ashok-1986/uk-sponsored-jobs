@@ -2,7 +2,7 @@
 from collections import Counter
 from dataclasses import dataclass
 from typing import List, Tuple
-from django.db.models import Q
+from reference.matching import match_degree, match_skill
 from reference.models import SocDegreeMap, SocOccupation, SocSkillMap
 
 
@@ -75,81 +75,47 @@ class RoleDiscoveryService:
         if not degree and not skills:
             return []
 
+        skill_list = [s.strip() for s in skills.split(",") if s.strip()]
+        degree_rows, skill_rows = [], []  # skill_rows: one list of matched rows per typed skill
         soc_scores = Counter()
 
         if mode == "part_time":
-            # For part-time, use part-time friendly SOCs and weight by skill match only
-            if skills:
-                skill_list = [s.strip() for s in skills.split(",") if s.strip()]
-                for skill in skill_list:
-                    skill_maps = SocSkillMap.objects.filter(
-                        skill__icontains=skill
-                    ).select_related("soc")
-                    for sm in skill_maps:
-                        if sm.soc_id in self.PART_TIME_FRIENDLY_SOCS:
-                            soc_scores[sm.soc_id] += self.SKILL_WEIGHT * 2  # Higher weight for part-time skills
-            # For part-time, degree matching is less relevant
+            # Part-time friendly SOCs only, matched on skills. Degree matching is less relevant.
+            for skill in skill_list:
+                skill_rows.append(list(SocSkillMap.objects.filter(
+                    skill__icontains=skill, soc_id__in=self.PART_TIME_FRIENDLY_SOCS
+                ).order_by("skill", "soc_id")))
+            skill_weight = self.SKILL_WEIGHT * 2  # Higher weight for part-time skills
         else:
-            # Full-time mode: use degree and skills mapping
-            # Score by degree
             if degree:
-                degree_maps = SocDegreeMap.objects.filter(
-                    degree_subject__icontains=degree
-                ).select_related("soc")
-                for dm in degree_maps:
-                    soc_scores[dm.soc_id] += self.DEGREE_WEIGHT
+                degree_rows = match_degree(degree, list(SocDegreeMap.objects.order_by("degree_subject", "soc_id")))
+            all_skills = list(SocSkillMap.objects.order_by("skill", "soc_id")) if skill_list else []
+            skill_rows = [match_skill(skill, all_skills) for skill in skill_list]
+            skill_weight = self.SKILL_WEIGHT
 
-            # Score by skills
-            if skills:
-                skill_list = [s.strip() for s in skills.split(",") if s.strip()]
-                for skill in skill_list:
-                    skill_maps = SocSkillMap.objects.filter(
-                        skill__icontains=skill
-                    ).select_related("soc")
-                    for sm in skill_maps:
-                        soc_scores[sm.soc_id] += self.SKILL_WEIGHT
+        for row in degree_rows:
+            soc_scores[row.soc_id] += self.DEGREE_WEIGHT
+        for rows in skill_rows:
+            for row in rows:
+                soc_scores[row.soc_id] += skill_weight
 
-        # Get top SOC codes
-        top_soc_ids = [soc_id for soc_id, _ in soc_scores.most_common(self.MAX_ROLES)]
+        # Best score first; the code breaks a tie, so the same input always gives the same list.
+        top_soc_ids = sorted(soc_scores, key=lambda code: (-soc_scores[code], code))[: self.MAX_ROLES]
+        titles = dict(SocOccupation.objects.filter(code__in=top_soc_ids).values_list("code", "title"))
+        max_possible = self.DEGREE_WEIGHT * 3 + self.SKILL_WEIGHT * 5  # rough max
 
         role_families = []
         for soc_id in top_soc_ids:
-            try:
-                occ = SocOccupation.objects.get(code=soc_id)
-                
-                # Get degree reasons
-                # Only rows the student's own words matched: the page says "From your degree".
-                degree_reasons = []
-                if degree and mode != "part_time":
-                    degree_reasons = list(SocDegreeMap.objects.filter(
-                        soc_id=soc_id, degree_subject__icontains=degree
-                    ).values_list("degree_subject", "reason")[:3])
-
-                # Get skill reasons
-                typed = Q()
-                for skill in filter(None, (s.strip() for s in skills.split(","))):
-                    typed |= Q(skill__icontains=skill)
-                skill_reasons = []
-                if typed:
-                    skill_reasons = list(SocSkillMap.objects.filter(
-                        typed, soc_id=soc_id
-                    ).values_list("skill", "reason")[:3])
-
-                # Calculate match score (0-100)
-                max_possible = self.DEGREE_WEIGHT * 3 + self.SKILL_WEIGHT * 5  # rough max
-                raw_score = soc_scores[soc_id]
-                match_score = min(100, int((raw_score / max_possible) * 100))
-
-                role_families.append(RoleFamily(
-                    code=occ.code,
-                    title=occ.title,
-                    degree_reasons=degree_reasons,
-                    skill_reasons=skill_reasons,
-                    match_score=match_score,
-                ))
-            except SocOccupation.DoesNotExist:
-                pass
-
-        # Sort by match score descending
-        role_families.sort(key=lambda r: r.match_score, reverse=True)
+            # Only rows the student's own words matched: the page says "From your degree".
+            degree_reasons = [(r.degree_subject, r.reason) for r in degree_rows if r.soc_id == soc_id]
+            skill_reasons = list(dict.fromkeys(
+                (r.skill, r.reason) for rows in skill_rows for r in rows if r.soc_id == soc_id
+            ))
+            role_families.append(RoleFamily(
+                code=soc_id,
+                title=titles[soc_id],
+                degree_reasons=degree_reasons[:3],
+                skill_reasons=skill_reasons[:3],
+                match_score=min(100, int((soc_scores[soc_id] / max_possible) * 100)),  # 0-100
+            ))
         return role_families
