@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Profile, User
-from reference.models import SocOccupation
+from reference.models import SocOccupation, SocSicMap
 
 SKETCHES = settings.BASE_DIR / "static" / "images" / "sketches"
 
@@ -62,6 +62,7 @@ class SketchStateTests(TestCase):
     def test_empty_results_show_one_line_and_one_button(self):
         self.signed_in()
         SocOccupation.objects.create(code="2134", title="Programmers")
+        SocSicMap.objects.create(soc_id="2134", sic_code="62090", reason="Fake reason for tests")
         for url, line in (
             (reverse("jobs:shortlist") + "?role_code=2134", "No results. A missing name is not a no."),
             (reverse("jobs:search") + "?q=zzzzzzzz", "No results. A missing name is not a no."),

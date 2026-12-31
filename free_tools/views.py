@@ -12,6 +12,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_POST
 from django.urls import reverse
 
+from accounts.models import Profile
 from sponsors.models import Sponsor
 from sponsors.stats import index_facts, organisation_bands, proof_items
 
@@ -44,6 +45,17 @@ def visa_runway_planner(request):
 
     today = date.today()
     result = {"visa_type": visa_type, "today": today.isoformat()}
+
+    # A signed-in student's saved date fills the form. Anything in the URL wins.
+    filled = request.GET.get("filled")  # the date the form filled in itself, sent back with it
+    if request.user.is_authenticated and "visa_expiry" not in request.GET and not application_date:
+        saved = Profile.objects.filter(user=request.user).values_list("visa_end_date", flat=True).first()
+        visa_expiry = filled = saved.isoformat() if saved else None
+    elif visa_type == "graduate" and application_date and visa_expiry == filled:
+        # An untouched filled date is the old visa's, so the Graduate calculation must not count down to it.
+        visa_expiry = filled = None  # drop the marker too, so typing that date again keeps it
+    result["visa_expiry"] = visa_expiry
+    result["filled"] = filled
 
     if visa_expiry:
         try:

@@ -28,6 +28,18 @@
   </div>
 </section>
 
+{% if no_role or not_checked %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    {% url 'jobs:role_discover' as roles_url %}
+    {% if no_role %}
+    {% include "includes/empty.html" with line="Pick a role first." href=roles_url button="Your roles" %}
+    {% else %}
+    {% include "includes/empty.html" with line="We have not checked this role yet, so we cannot show employers for it." href=roles_url button="Your roles" %}
+    {% endif %}
+  </div>
+</section>
+{% else %}
 <section class="chapter">
   <div class="container">
     <form class="search-form" method="get" action="{% url 'jobs:shortlist' %}">
@@ -76,7 +88,6 @@
 </section>
 {% endif %}
 
-{% if shortlist_items or selected_roles %}
 <section class="chapter">
   <div class="container">
     <div class="section-head">
@@ -88,6 +99,9 @@
         {% if selected_location %}{% if selected_roles %} · {% endif %}Location: {{ selected_location }}{% endif %}
         {% if selected_band %}{% if selected_roles or selected_location %} · {% endif %}Band: {{ selected_band|title }}{% endif %}
       </p>
+      {% endif %}
+      {% if unchecked_roles %}
+      <p class="t-list-copy">We have not checked {{ unchecked_roles|join:", " }} yet, so no employers are shown for {{ unchecked_roles|length|pluralize:"it,them" }}.</p>
       {% endif %}
       {% if selected_roles %}
       <p class="t-list-copy">Employers are linked to roles by the industry codes on their Companies House record. That link is our own draft and has not been reviewed. Employers with no Companies House match, or no industry code, are not shown.</p>
@@ -131,18 +145,6 @@
     {% if total > shortlist_items|length %}
     <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}The free view is showing {{ shortlist_items|length }} of {{ total|floatformat:"g" }}. You can <a href="{% url 'jobs:employer_check' %}">check any employer by name</a> to see whether it holds a sponsor licence.{% endif %}</p>
     {% endif %}
-  </div>
-</section>
-{% else %}
-<section class="chapter chapter--closing">
-  <div class="container">
-    <div class="section-head section-head--center">
-      <p class="eyebrow">Start your discovery</p>
-      <h2 class="t-heading section-head__title">Select role families to build your shortlist</h2>
-    </div>
-    <div class="form-actions">
-      <a class="pill pill--primary" href="{% url 'jobs:role_discover' %}">Discover your role families</a>
-    </div>
   </div>
 </section>
 {% endif %}

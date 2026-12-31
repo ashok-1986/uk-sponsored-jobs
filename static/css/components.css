@@ -180,6 +180,7 @@ main { display: block; }
 .masthead-link[data-icon="roles"] { --icon: url("../images/icons/roles.svg"); }
 .masthead-link[data-icon="clock"] { --icon: url("../images/icons/clock.svg"); }
 .masthead-link[data-icon="building"] { --icon: url("../images/icons/building.svg"); }
+.masthead-link[data-icon="search"] { --icon: url("../images/icons/search.svg"); }
 .masthead-nav .masthead-link:focus-visible { background-image: linear-gradient(45deg, var(--color-marker), color-mix(in srgb, var(--color-marker) 55%, var(--color-white))); color: var(--color-ink); }
 @media (hover: hover) and (pointer: fine) {
   .masthead-nav .masthead-link:hover { background-image: linear-gradient(45deg, var(--color-marker), color-mix(in srgb, var(--color-marker) 55%, var(--color-white))); color: var(--color-ink); }
@@ -194,6 +195,10 @@ main { display: block; }
   .masthead-nav .masthead-link { padding-inline: var(--space-12); }
   .masthead-nav .masthead-link::before { display: none; }
 }
+/* A visitor gets four links: always the compact pills, or the row wraps. */
+.masthead-nav:has(> :nth-child(4)) { gap: var(--space-8); }
+.masthead-nav:has(> :nth-child(4)) .masthead-link { padding-inline: var(--space-12); }
+.masthead-nav:has(> :nth-child(4)) .masthead-link::before { display: none; }
 @media (forced-colors: active) {
   .masthead-nav .masthead-link { border-color: LinkText; }
   .masthead-nav .masthead-link::before { background-color: LinkText; }
@@ -234,6 +239,11 @@ main { display: block; }
     .masthead-nav { display: none; }
     .masthead-menu { display: inline-flex; }
     .masthead-action .pill--primary, .masthead-login { display: none; } /* the hero carries the primary action on phones */
+  }
+  /* Four links do not fit beside the actions below this width: use the Menu button. */
+  @media (max-width: 1199.98px) {
+    .masthead:has(.masthead-nav > :nth-child(4)) .masthead-nav { display: none; }
+    .masthead:has(.masthead-nav > :nth-child(4)) .masthead-menu { display: inline-flex; }
   }
 }
 
@@ -1379,7 +1389,11 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numeric: slashed-zero; }
 
 /* The menu sheet is only for widths that show the Menu button. */
+/* A visitor's four links keep the Menu button up to 1200px, so the sheet has to open there too. */
 @media (min-width: 992px) {
+  body:not(:has(.masthead-nav > :nth-child(4))) :is(.sheet, .sheet-scrim) { display: none; }
+}
+@media (min-width: 1200px) {
   .sheet, .sheet-scrim { display: none; }
 }
 /* Without popover support the sheet is ordinary markup and would repeat the masthead links. */

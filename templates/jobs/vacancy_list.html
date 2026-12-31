@@ -18,6 +18,7 @@
   </div>
 </section>
 
+{% if any_live %}
 <section class="chapter">
   <div class="container">
     <form class="search-form" method="get" action="{% url 'jobs:vacancy_list' %}">
@@ -65,8 +66,16 @@
     </form>
   </div>
 </section>
+{% endif %}
 
-{% if page_obj %}
+{% if not any_live %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    {% url 'jobs:role_discover' as roles_url %}
+    {% include "includes/empty.html" with line="No open roles yet. We are adding employers." href=roles_url button="Your roles" %}
+  </div>
+</section>
+{% elif page_obj %}
 <section class="chapter">
   <div class="container">
     <div class="section-head">

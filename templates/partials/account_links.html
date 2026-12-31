@@ -1,10 +1,22 @@
 {% with here=request.resolver_match.view_name %}{# view_name keeps the namespace ("jobs:search"); url_name drops it #}
 {% if variant == "masthead" or variant == "sections" %}
-  {# The wordmark links home. "Sponsors" is the register search: a list of licences, not jobs. Keep labels short so the row does not wrap. #}
-  <a class="masthead-link" data-icon="roles" href="{% url 'jobs:role_discover' %}"{% if here == 'jobs:role_discover' %} aria-current="page"{% endif %}>Your roles</a>
-  <a class="masthead-link" data-icon="clock" href="{% url 'jobs:part_time' %}"{% if here == 'jobs:part_time' %} aria-current="page"{% endif %}>Part-time</a>
-  <a class="masthead-link" data-icon="building" href="{% url 'jobs:search' %}"{% if here == 'jobs:search' %} aria-current="page"{% endif %}>Sponsors</a>
-  {# Companies is reached from Sponsors, Disciplines from Your roles. #}
+  {# The menu follows the door chosen at sign-up; a visitor (or an account with no profile) sees both. #}
+  {# "Sponsors" is the register search: a list of licences, not jobs. Companies is reached from Sponsors, Disciplines from Your roles. #}
+  {% with door=user.profile.mode %}
+  {% if door == "part_time" %}
+    <a class="masthead-link" data-icon="clock" href="{% url 'jobs:part_time' %}"{% if here == 'jobs:part_time' %} aria-current="page"{% endif %}>Part-time</a>
+    <a class="masthead-link" data-icon="roles" href="{% url 'jobs:role_discover' %}"{% if here == 'jobs:role_discover' %} aria-current="page"{% endif %}>Your roles</a>
+  {% elif door == "full_time" %}
+    <a class="masthead-link" data-icon="roles" href="{% url 'jobs:role_discover' %}"{% if here == 'jobs:role_discover' %} aria-current="page"{% endif %}>Your roles</a>
+    <a class="masthead-link" data-icon="search" href="{% url 'jobs:employer_check' %}"{% if here == 'jobs:employer_check' %} aria-current="page"{% endif %}>Check an employer</a>
+    <a class="masthead-link" data-icon="building" href="{% url 'jobs:search' %}"{% if here == 'jobs:search' %} aria-current="page"{% endif %}>Sponsors</a>
+  {% else %}
+    <a class="masthead-link" data-icon="roles" href="{% url 'jobs:role_discover' %}"{% if here == 'jobs:role_discover' %} aria-current="page"{% endif %}>Your roles</a>
+    <a class="masthead-link" data-icon="clock" href="{% url 'jobs:part_time' %}"{% if here == 'jobs:part_time' %} aria-current="page"{% endif %}>Part-time</a>
+    <a class="masthead-link" data-icon="building" href="{% url 'jobs:search' %}"{% if here == 'jobs:search' %} aria-current="page"{% endif %}>Sponsors</a>
+    <a class="masthead-link" data-icon="search" href="{% url 'jobs:employer_check' %}"{% if here == 'jobs:employer_check' %} aria-current="page"{% endif %}>Check an employer</a>
+  {% endif %}
+  {% endwith %}
 {% elif variant == "footer" %}
   <a class="footer-link" href="{% url 'jobs:part_time' %}">Part-time roles</a>
   <a class="footer-link" href="{% url 'jobs:search' %}">Sponsors</a>
