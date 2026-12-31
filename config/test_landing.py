@@ -104,7 +104,7 @@ class LandingPageTestCase(TestCase):
         self.make_run()
         copy = legal_copy()
         home, guide = self.get_landing().content.decode(), self.get_guide()
-        for html, key in ((home, "licence_only"), (home, "not_advice"), (guide, "not_complete")):
+        for html, key in ((home, "licence_only"), (home, "not_advice"), (home, "independent"), (guide, "not_complete")):
             with self.subTest(key=key):
                 self.assertIn(copy[key], html)
 

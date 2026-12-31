@@ -9,4 +9,6 @@ profile_data = "If you are signed in you can add your degree subject, key skills
 
 not_advice = "Independent career-direction tool. Not affiliated with the UK government and does not provide immigration advice."
 
+independent = "Independent. Not linked to the UK government. Does not provide immigration advice."
+
 not_complete = "Our index is built from public records and is not complete. Each list shows when its sources were last updated."
