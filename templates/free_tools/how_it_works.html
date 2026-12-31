@@ -103,11 +103,18 @@
   <div class="container">
     <div class="section-head">
       <h2 class="t-heading section-head__title">How the names were matched</h2>
-      <p class="t-body section-head__support">The bands, the thresholds and what a questionable match means.</p>
-      <p class="t-body">The register lists organisation names, not company numbers. We match each name to a company in the Companies House data and give the match a band: clean, questionable or unmatched.</p>
-      <p class="t-body">Names are compared after we normalise them, and each comparison scores out of 100. A clean match scores 90 or more with a single best company; when two companies tie, the town on the register can settle it. A questionable match scores from 70 to 89, or ties at 90 or more where the town cannot settle it. Anything lower, or a name with no candidate at all, is unmatched.</p>
-      <p class="t-body">What this means for you: when you see a sponsor on the portal, you also see how well we could verify the name. A clean match gives confidence the employer exists as a legal entity. A questionable match means you should verify independently. An unmatched entry means the name on the register does not correspond to any company we could find.</p>
+      <p class="t-body section-head__support">The register gives names, not company numbers. We look up each name at Companies House and score the match out of 100.</p>
     </div>
+
+    <table class="dated-table dated-table--words">
+      <thead><tr><th scope="col">Match</th><th scope="col">Score</th><th scope="col">What it means for you</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Clean</th><td>90 or more</td><td>We are confident the company exists.</td></tr>
+        <tr><th scope="row">Questionable</th><td>70 to 89</td><td>Check the company yourself.</td></tr>
+        <tr><th scope="row">Unmatched</th><td>Below 70</td><td>We found no company for this name.</td></tr>
+      </tbody>
+    </table>
+    <p class="t-list-copy results-note">If two companies tie at 90 or more, the town on the register can decide. If it cannot, the match is questionable.</p>
   </div>
 </section>
 
