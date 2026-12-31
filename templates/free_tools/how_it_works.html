@@ -8,9 +8,9 @@
     <div class="hero">
       <p class="eyebrow">Our method</p>
       <h1 class="t-display">How the sponsor list works</h1>
-      <p class="t-lead hero-lead">What the gov.uk register says, and how far you can rely on it.</p>
+      <p class="t-lead hero-lead">What the gov.uk register says, what it does not say, and how far you can rely on it. A licence is not a job offer.</p>
       <div class="hero-actions">
-        {% if user.is_authenticated %}<a class="pill pill--primary" href="{% url 'jobs:search' %}">Search sponsors</a>{% else %}<a class="pill pill--primary" href="{% url 'register' %}">Create account</a>{% endif %}
+        {% if user.is_authenticated %}<a class="pill pill--primary" href="{% url 'jobs:search' %}">Search sponsors</a>{% else %}<a class="pill pill--primary" href="{% url 'register' %}">Create free account</a>{% endif %}
       </div>
     </div>
   </div>
