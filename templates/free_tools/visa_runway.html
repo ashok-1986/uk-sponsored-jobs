@@ -39,7 +39,7 @@
 {% if result.days_left is not None %}
 <section class="chapter">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Your runway</p>
       <h2 class="t-heading section-head__title">{{ result.days_left }} days remaining</h2>
       <p class="section-head__support">{{ result.months_left }} months (approx.)</p>
@@ -67,10 +67,10 @@
     {% endif %}
 
     {% if result.advice %}
-    <div class="section-head section-head--center mt-48">
+    <div class="section-head mt-48">
       <h2 class="t-heading section-head__title">Advice</h2>
     </div>
-    <p class="t-body text-center max-w-700 mx-auto mt-16">{{ result.advice }}</p>
+    <p class="t-body max-w-700 mt-16">{{ result.advice }}</p>
     {% endif %}
 
     {% if result.sponsor_search_url %}
@@ -83,7 +83,7 @@
 {% elif result.error %}
 <section class="chapter chapter--closing">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Error</p>
       <h2 class="t-heading section-head__title error-text" role="alert">{{ result.error }}</h2>
     </div>
@@ -92,7 +92,7 @@
 {% else %}
 <section class="chapter chapter--closing">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Calculate your visa runway</p>
       <h2 class="t-heading section-head__title">Enter your visa details above</h2>
     </div>

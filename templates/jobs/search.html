@@ -9,10 +9,11 @@
       <p class="eyebrow"><span>Search the sponsor register<span class="eyebrow__dot"> · </span><a class="eyebrow__more" href="{% url 'free_tools:how_it_works' %}">What is this?</a></span></p>
       <h1 class="t-display">Find employers who can sponsor <span class="marker">your role</span>.</h1>
       <p class="t-lead hero-lead">Search by name, route, match quality, or location. Every result shows how well we matched the sponsor to a live Companies House record.</p>
+      {% if any_companies %}
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'jobs:company_index' %}">Browse all companies</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:company_index' %}">Browse all companies</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+      {% endif %}
     </div>
   </div>
 </section>
@@ -54,7 +55,7 @@
       <div class="search-form__actions">
         <button type="submit" class="pill pill--primary">Search</button>
         {% if query or selected_route or selected_band or selected_town %}
-        <a href="{% url 'jobs:search' %}" class="pill pill--secondary">Clear filters</a>
+        <a href="{% url 'jobs:search' %}" class="text-link t-list-copy">Clear filters</a>
         {% endif %}
       </div>
     </form>
@@ -92,12 +93,12 @@
         {% if match %}
         <div class="result-item__band">
           <span class="band-badge band-badge--{{ match.band }} t-eyebrow">{{ match.band|title }}</span>
-          {% if match.company_number %}
+          {% if match.company_number and any_companies %}
           <a href="{% url 'jobs:company_detail' match.company_number %}" class="result-item__company t-body">
             {{ match.company_name }}
           </a>
           {% else %}
-          <span class="result-item__company t-body">No Companies House match</span>
+          <span class="result-item__company t-body">{% if match.company_number %}{{ match.company_name }}{% else %}No Companies House match{% endif %}</span>
           {% endif %}
         </div>
         {% else %}
@@ -122,5 +123,7 @@
   </div>
 </section>
 {% endif %}
+
+{% include "includes/licence_note.html" %}
 
 {% endblock %}

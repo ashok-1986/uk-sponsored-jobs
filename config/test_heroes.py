@@ -21,7 +21,7 @@ class HeroLabelTests(TestCase):
             with self.subTest(name=name):
                 self.assertRegex(
                     (Client() if name == "login" else self.client).get(reverse(name)).content.decode(),  # a signed-in account is redirected
-                    rf'class="(?:hero|panel)">\s*<p class="eyebrow">{label}</p>\s*<h1',
+                    rf'class="(?:hero|panel panel--centred)">\s*<p class="eyebrow">{label}</p>\s*<h1',
                 )
 
 

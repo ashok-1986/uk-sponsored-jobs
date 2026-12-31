@@ -10,10 +10,9 @@
       <h1 class="t-display">Open roles from employer job boards.</h1>
       <p class="t-lead hero-lead">Roles that some employers publish on their own public job boards. Each one shows what we can confirm about the employer’s licence.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
-        <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Discover roles</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Search sponsors</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:role_discover' %}">Discover roles</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
@@ -60,7 +59,7 @@
       <div class="search-form__actions">
         <button type="submit" class="pill pill--primary">Filter</button>
         {% if query or selected_location or selected_employment_type or selected_remote_type or selected_source %}
-        <a href="{% url 'jobs:vacancy_list' %}" class="pill pill--secondary">Clear filters</a>
+        <a href="{% url 'jobs:vacancy_list' %}" class="text-link t-list-copy">Clear filters</a>
         {% endif %}
       </div>
     </form>
@@ -138,5 +137,7 @@
   </div>
 </section>
 {% endif %}
+
+{% include "includes/licence_note.html" %}
 
 {% endblock %}
