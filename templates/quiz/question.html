@@ -11,6 +11,7 @@
       <button type="submit" name="answer" value="{{ value }}" class="pill {% if value == chosen %}pill--primary{% else %}pill--secondary{% endif %}">{{ label }}{% if value == chosen %} (Your answer){% endif %}</button>
       {% endfor %}
     </form>
+    {% if item.source|slice:":4" == "onet" %}<p class="t-list-copy">This question comes from O*NET.</p>{% endif %}
     <p class="t-list-copy"><a class="text-link" href="{% if previous %}{% url 'quiz:question' previous %}{% else %}{% url 'quiz:start' %}{% endif %}">Back</a></p>
     <p class="t-list-copy"><a class="text-link" href="{% url 'jobs:role_discover' %}">Skip, I know my role</a></p>
   </section>

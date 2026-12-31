@@ -1545,7 +1545,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 }
 
 /* Quiz: one full-width button per answer. */
-.quiz-answers { display: grid; gap: var(--space-12); max-width: 28rem; }
+.quiz-answers { display: grid; gap: var(--space-12); align-self: stretch; max-width: 28rem; }
 .quiz-result .pillars { align-self: stretch; grid-template-columns: minmax(0, 1fr); }
 .quiz-result .pill { max-width: 100%; white-space: normal; text-align: center; }
 .quiz-invite { display: grid; gap: var(--space-12); justify-items: start; margin-top: var(--space-24); }

@@ -1,4 +1,6 @@
 """Prompt 2, PR 3: the work-style quiz, behind QUIZ_ENABLED, for signed-in students only."""
+from unittest import mock
+
 from django.conf import settings
 from django.contrib.sessions.models import Session
 from django.test import SimpleTestCase, override_settings
@@ -43,10 +45,9 @@ class ScoringTests(SimpleTestCase):
         roles = [{"slug": s, "interest_weights": w} for s, w in [("b", {"C": 3}), ("a", {"E": 3}), ("z", {"C": 3, "E": 2})]]
         self.assertEqual([r["slug"] for r in scoring.top_roles(scores, roles)], ["z", "a", "b"])
 
-    def test_the_fit_label_is_a_share_of_what_the_role_could_score(self):
-        weights = {"C": 3}
-        for score, label in [(8, "Strong fit"), (6, "Strong fit"), (4, "Good fit"), (3, "Possible fit")]:
-            self.assertEqual(scoring.fit({"C": score}, weights), label)
+    def test_the_fit_labels_share_one_scale_so_they_follow_the_order(self):
+        for total, label in [(48, "Strong fit"), (36, "Strong fit"), (35, "Good fit"), (24, "Good fit"), (23, "Possible fit")]:
+            self.assertEqual(scoring.fit({"C": total}, {"C": 1}), label)
 
 
 @override_settings(QUIZ_ENABLED=True)
@@ -73,6 +74,12 @@ class QuizTests(Loaded):
         self.assertContains(response, 'type="submit" name="answer"', count=3)  # keyboard: three real buttons
         self.assertNotContains(response, "images/sketches")
         self.assertNotContains(response, "Your answer")
+
+    def test_an_onet_item_would_carry_a_credit_line(self):
+        self.assertNotContains(self.client.get(question(1)), "O*NET")
+        borrowed = ({**items()[0], "source": "onet-test"},)
+        with mock.patch("quiz.views.items", return_value=borrowed):
+            self.assertContains(self.client.get(question(1)), "This question comes from O*NET.")
 
     def test_skip_is_on_every_screen(self):
         for url in [START, *(question(n) for n in range(1, 25))]:

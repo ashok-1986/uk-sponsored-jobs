@@ -2,6 +2,7 @@
 
 TYPES = "RIASEC"  # also the order that settles ties
 MIN_ANSWERS = 12
+MAX_ROLE_SCORE = 8 * (3 + 2 + 1)  # every type liked, in a role with three letters
 
 
 def enough(answers):
@@ -28,6 +29,6 @@ def top_roles(scores, roles, count=3):
 
 
 def fit(scores, weights):
-    """A label, never a number: the share of the most this role could score (8 for each letter)."""
-    share = role_score(scores, weights) / (8 * sum(weights.values()) or 1)
+    """A label, never a number. One scale for every role, so a label never contradicts the order."""
+    share = role_score(scores, weights) / MAX_ROLE_SCORE
     return "Strong fit" if share >= 0.75 else "Good fit" if share >= 0.5 else "Possible fit"
