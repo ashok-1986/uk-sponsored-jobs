@@ -169,9 +169,19 @@
 
     {% if total > shortlist_items|length %}
     <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}The free view is showing {{ shortlist_items|length }} of {{ total|floatformat:"g" }}. You can <a href="{% url 'jobs:employer_check' %}">check any employer by name</a> to see whether it holds a sponsor licence.{% endif %}</p>
+    {% if not paid %}
+    <form method="post" action="{% url 'billing:checkout_start' 'entry' %}" class="form-actions">
+      {% csrf_token %}
+      <input type="hidden" name="location" value="{{ selected_location }}">
+      <input type="hidden" name="band" value="{{ selected_band }}">
+      <button type="submit" class="pill pill--primary">Unlock up to {{ paid_employers }} employers, {{ entry_price }}</button>
+    </form>
+    <p class="t-list-copy">One payment, no subscription. <a class="text-link" href="{% url 'pricing' %}">What you get</a></p>
+    {% endif %}
     {% endif %}
   </div>
 </section>
+{% if card %}{% include "includes/feedback.html" %}{% endif %}
 {% endif %}
 
 {% endblock %}

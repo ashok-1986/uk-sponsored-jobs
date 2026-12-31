@@ -1444,6 +1444,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 .pillar p { margin: var(--space-8) 0 0; }
 @media (min-width: 768px) {
   .pillars { grid-template-columns: repeat(3, 1fr); }
+  .pillars--two { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* Waiting for role discovery: the label always, an indeterminate ink bar only when motion is allowed. */
@@ -1550,3 +1551,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 .quiz-result .pill { max-width: 100%; white-space: normal; text-align: center; }
 .quiz-invite { display: grid; gap: var(--space-12); justify-items: start; margin-top: var(--space-24); }
 .quiz-invite h3, .quiz-invite p { margin: 0; }
+
+.feedback { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-24); margin: 0 0 var(--space-16); padding: 0; border: 0; }
+.feedback legend { margin-bottom: var(--space-16); padding: 0; }
+.feedback__choice { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 44px; }

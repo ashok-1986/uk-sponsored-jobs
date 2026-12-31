@@ -43,6 +43,10 @@ TIERS = {
 }
 
 
+def display_price(tier) -> str:
+    return f"£{TIERS[tier].price_pence / 100:.2f}"
+
+
 class EntitlementService:
     """Manages user entitlements and feature access."""
 

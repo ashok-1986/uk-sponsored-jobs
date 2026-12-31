@@ -181,7 +181,8 @@ SECURE_CSP = {
     "style-src": [CSP.SELF],
     "font-src": [CSP.SELF],  # fonts are our own files in static/fonts
     "img-src": [CSP.SELF],
-    "form-action": [CSP.SELF],
+    # The buy button posts here, then follows our redirect to SumUp; the browser checks that hop too.
+    "form-action": [CSP.SELF, "https://checkout.sumup.com"],
     "frame-ancestors": [CSP.NONE],
     "base-uri": [CSP.NONE],
 }
