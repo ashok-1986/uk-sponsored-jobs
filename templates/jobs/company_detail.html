@@ -15,7 +15,6 @@
         {% if company.postcode %} · {{ company.postcode }}{% endif %}
       </p>
       <div class="hero-actions">
-        <a class="text-link t-list-copy" href="{% url 'jobs:company_index' %}">Back to companies</a>
         <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Search sponsors</a>
       </div>
     </div>
@@ -30,7 +29,7 @@
       <h1 class="t-display">Company not found <span class="marker">in Companies House snapshot</span></h1>
       <p class="t-lead hero-lead">This company number does not exist in our current snapshot.</p>
       <div class="hero-actions">
-        <a class="text-link t-list-copy" href="{% url 'jobs:company_index' %}">Browse companies</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Search sponsors</a>
       </div>
     </div>
   </div>

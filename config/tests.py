@@ -112,15 +112,26 @@ class PlatformTests(TestCase):
         self.assertEqual(header.count(f'href="{reverse("login")}"'), 1)
 
     def test_pages_dropped_from_the_nav_are_still_linked(self):
-        # The companies link shows only once a company page exists.
-        self.assertNotContains(self.client.get(reverse("jobs:search")), f'href="{reverse("jobs:company_index")}"')
         self.assertContains(self.client.get(reverse("jobs:company_index")), "No company pages yet.")
         ingest = SponsorIngest.objects.create(source_url="https://example.test/r.csv", sha256="0" * 64, status="active")
         sponsor = Sponsor.objects.create(ingest=ingest, organisation_name="Example Ltd", normalised_name="EXAMPLE")
         CompaniesHouseMatch.objects.create(sponsor=sponsor, company_number="00000001", match_score=100, match_method="exact", band="clean")
         CHCompany.objects.create(company_number="00000001", name="Example Ltd", normalised_name="EXAMPLE", snapshot_date="2026-01-01")
-        self.assertContains(self.client.get(reverse("jobs:search")), f'href="{reverse("jobs:company_index")}"')
         self.assertContains(self.client.get(reverse("jobs:role_discover")), f'href="{reverse("disciplines:index")}"')
+
+    def test_nothing_links_to_the_companies_list_but_it_still_opens(self):
+        ingest = SponsorIngest.objects.create(source_url="https://example.test/r.csv", sha256="0" * 64, status="active")
+        sponsor = Sponsor.objects.create(ingest=ingest, organisation_name="Example Ltd", normalised_name="EXAMPLE")
+        CompaniesHouseMatch.objects.create(sponsor=sponsor, company_number="00000001", match_score=100, match_method="exact", band="clean")
+        CHCompany.objects.create(company_number="00000001", name="Example Ltd", normalised_name="EXAMPLE", snapshot_date="2026-01-01")
+        link = f'href="{reverse("jobs:company_index")}"'
+        for url in (
+            "/", reverse("jobs:search"), reverse("jobs:company_detail", args=["00000001"]),
+            reverse("jobs:company_detail", args=["99999999"]),
+        ):
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), link)
+        self.assertContains(self.client.get(reverse("jobs:company_index")), "Example Ltd")
 
     def test_current_page_is_marked_on_namespaced_routes(self):
         response = self.client.get(reverse("jobs:search"))
