@@ -806,6 +806,19 @@ main > .licence-note { padding-top: 0; }
 button.footer-link { border: 0; background: none; cursor: pointer; }
 .footer-copyright { margin: 0; color: var(--color-ink); }
 .footer-note { max-width: 640px; margin: var(--space-24) 0 0; color: var(--color-copy); }
+/* 880px is 1.5 times the logo file; wider would blur it until there is a vector copy. */
+.footer-mark { max-width: 880px; margin: var(--space-40) auto 0; }
+.footer-mark img { display: block; width: 100%; height: auto; }
+.footer-mark__floor { overflow: clip; /* hidden would make this the scroll box that view() measures */ border-bottom: 1px solid var(--color-rule); }
+.footer-mark__reflection { aspect-ratio: 588 / 60; overflow: hidden; opacity: 0.14; mask-image: linear-gradient(to bottom, black, transparent); }
+.footer-mark__reflection img { rotate: x 180deg; }
+/* The logo rises out of the floor line as it scrolls into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-mark__floor img { animation: mark-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes mark-rise { from { translate: 0 100%; } }
 
 /* Breakpoint: 991px
    Below the wide composition the media hero and the three-zone masthead tighten. */

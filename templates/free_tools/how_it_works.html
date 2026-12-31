@@ -52,7 +52,7 @@
         <div class="numbered-card__body">
           <p class="numbered-card__index t-eyebrow">03</p>
           <h3 class="numbered-card__title t-card-heading">The licence rating</h3>
-          <p class="numbered-card__copy t-card-copy">Each sponsor has a rating (A or B). An 'A' rating means they can issue certificates of sponsorship. A 'B' rating means they're working towards full compliance.</p>
+          <p class="numbered-card__copy t-card-copy">Each sponsor has a rating. A: can issue new certificates of sponsorship. B: can't issue new ones until it is back to A.</p>
         </div>
       </li>
       <li class="numbered-card">
@@ -92,10 +92,11 @@
         <div class="numbered-card__body">
           <p class="numbered-card__index t-eyebrow">03</p>
           <h3 class="numbered-card__title t-card-heading">Not real-time</h3>
-          <p class="numbered-card__copy t-card-copy">The register is updated roughly monthly. An employer's licence status can change between updates. Always verify on <a href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers" target="_blank" rel="noopener">gov.uk</a> before applying.</p>
+          <p class="numbered-card__copy t-card-copy">The Home Office updates the register often, sometimes daily.{% if facts %} Our copy is dated {{ facts.register_published_on_long }}.{% endif %} An employer's licence status can change between updates. Always verify on <a href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers" target="_blank" rel="noopener">gov.uk</a> before applying.</p>
         </div>
       </li>
     </ul>
+    {% if not user.is_authenticated %}<div class="mt-32">{% include "includes/signup.html" %}</div>{% endif %}
   </div>
 </section>
 
@@ -173,7 +174,7 @@
         <div class="numbered-card__body">
           <p class="numbered-card__index t-eyebrow">02</p>
           <h3 class="numbered-card__title t-card-heading">By location</h3>
-          <p class="numbered-card__copy t-card-copy">Find sponsors near you — filter by town, city, or county.</p>
+          <p class="numbered-card__copy t-card-copy">Find sponsors near you — filter by town.</p>
         </div>
       </li>
       <li class="numbered-card">
@@ -185,14 +186,14 @@
       </li>
     </ul>
 
+    {% if user.is_authenticated %}
     <div class="form-actions mt-32">
-      {% if user.is_authenticated %}
       <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Find your roles</a>
       <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
-      {% else %}
-      <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
-      {% endif %}
     </div>
+    {% else %}
+    <div class="mt-32">{% include "includes/signup.html" %}</div>
+    {% endif %}
   </div>
 </section>
 

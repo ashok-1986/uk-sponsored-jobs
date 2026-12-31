@@ -34,6 +34,8 @@ SECRET_KEY = env("SECRET_KEY", "insecure-dev-key-never-use-in-prod")
 INVITE_CODE = os.environ.get("INVITE_CODE", "").strip()  # optional in every environment: empty leaves sign-up open
 # Off until a person has reviewed the roles. Off means no quiz pages and no links to them.
 QUIZ_ENABLED = os.environ.get("QUIZ_ENABLED", "").strip().lower() in {"1", "true", "yes"}
+# For fun only, and off unless switched on.
+NUMEROLOGY_ENABLED = os.environ.get("NUMEROLOGY_ENABLED", "").strip().lower() in {"1", "true", "yes"}
 ALLOWED_HOSTS = env("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 # Render sets this to the service's own *.onrender.com host, handy for a smoke test before DNS.
 if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):

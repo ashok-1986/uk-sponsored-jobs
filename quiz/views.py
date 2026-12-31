@@ -71,7 +71,7 @@ def question(request, number):
 def finish(request, answers):
     request.session.pop(ANSWERS_KEY, None)
     if not scoring.enough(answers):
-        return render(request, "quiz/result.html", {"no_result": True})
+        return render(request, "quiz/result.html", {"no_result": True, "numerology_enabled": settings.NUMEROLOGY_ENABLED})
     result = {"interest_scores": scoring.type_scores(answers, items()), "interest_taken_at": timezone.now()}
     Profile.objects.update_or_create(  # an account made outside registration has no profile yet
         user=request.user, defaults=result, create_defaults={**result, "mode": Profile.Mode.FULL_TIME}
@@ -109,7 +109,7 @@ def result(request):
             key=lambda card: not near.intersection([card["role"].main_soc_id, *card["role"].other_socs]),
         )[:3]
     return render(request, "quiz/result.html", {
-        "cards": cards, "closest": closest, "full_time": full_time, "taken_at": profile.interest_taken_at,
+        "cards": cards, "closest": closest, "full_time": full_time, "taken_at": profile.interest_taken_at, "numerology_enabled": settings.NUMEROLOGY_ENABLED,
     })
 
 
