@@ -5,7 +5,7 @@ status = "draft"
 
 licence_only = "The gov.uk Register of Licensed Sponsors shows that an organisation holds a sponsor licence. It does not show that the organisation is hiring, or that it would offer you sponsorship."
 
-profile_data = "If you are signed in you can add your degree subject, key skills, city and visa end date. All are optional. We also keep the role families you choose for your shortlist. We keep them so your account page can show your details, your saved roles and the days left on your visa, and so your shortlist is still there when you come back. You can change or clear your degree, skills, city and visa end date on your account page. We never store the text of your CV."
+profile_data = "If you are signed in you can add your degree subject, key skills, city, experience level and visa end date. All are optional. We also keep the role families you choose for your shortlist. We keep them so your account page can show your details, your saved roles and the days left on your visa, and so your shortlist is still there when you come back. You can change or clear your degree, skills, city, experience level and visa end date on your profile page. We never store the text of your CV."
 
 feedback_data = "If you answer our feedback question, we keep your answer, anything you type in the box, the page it was on and the time, linked to your account. Our staff can read it. Answering again replaces the earlier answer."
 

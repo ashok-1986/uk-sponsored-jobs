@@ -1,10 +1,9 @@
 """
 CV processing services: parse CV, extract skills, match against job description.
-The AI call lives in jobs/gemini.py.
+No network here: the AI tips are in jobs/llm.py.
 """
 import re
 import io
-import os
 from dataclasses import dataclass, asdict
 from typing import List, Dict, Optional, Set, Tuple, Any
 from collections import Counter
@@ -141,7 +140,7 @@ class CVParser:
 
 
 class SkillExtractor:
-    """Extract skills from text using taxonomy matching + optional LLM enhancement."""
+    """Extract skills from text using taxonomy matching."""
 
     @staticmethod
     def extract(text: str) -> List[str]:
@@ -169,6 +168,7 @@ class SkillExtractor:
                     categorized["other"] = []
                 categorized["other"].append(skill)
         return {k: v for k, v in categorized.items() if v}
+
 
 class JDParser:
     """Parse job description into structured sections."""
@@ -240,13 +240,13 @@ class CVMatcher:
     def __init__(self):
         self.skill_extractor = SkillExtractor()
 
-    def match(self, cv_text: str, jd: JDAnalysis) -> CVMatchResult:
+    def match(self, cv_text: str, jd: JDAnalysis, extra_cv_skills=()) -> CVMatchResult:
         """Match CV against JD and generate tailored output."""
         cv_skills = self.skill_extractor.extract(cv_text)
 
         # Match required skills
         required_set = set(s.lower() for s in jd.required_skills)
-        cv_skills_set = set(self.skill_extractor.extract(cv_text))
+        cv_skills_set = set(self.skill_extractor.extract(cv_text)) | {s.lower() for s in extra_cv_skills}
 
         matched_required = [s for s in jd.required_skills if s.lower() in cv_skills_set]
         missing_required = [s for s in jd.required_skills if s.lower() not in cv_skills_set]

@@ -34,6 +34,13 @@ class Entitlement(models.Model):
     )
     tier = models.CharField(max_length=20, choices=Tier)
     order = models.ForeignKey(Order, null=True, blank=True, on_delete=models.PROTECT)
+
+    class Source(models.TextChoices):
+        PURCHASE = "purchase", "Bought"
+        BETA = "beta", "Beta student (free)"
+
+    # Beta grants stop working when BETA_GRANTS is off. The rows and the accounts stay.
+    source = models.CharField(max_length=10, choices=Source, default=Source.PURCHASE, db_default=Source.PURCHASE)
     granted_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField(null=True, blank=True)
 

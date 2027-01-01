@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import login, views as auth_views
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.core import signing
@@ -8,6 +9,8 @@ from django.utils import timezone
 from django.http import HttpResponseBadRequest
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from billing.models import Entitlement
+from billing.tiers import Tier
 from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
 from accounts.forms import LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
 from accounts.models import Profile, User
@@ -43,6 +46,8 @@ def register(request):
                     with transaction.atomic():
                         user = User.objects.create_user(email, password)
                         Profile.objects.create(user=user, mode=mode)
+                        if settings.INVITE_CODE and settings.BETA_GRANTS:  # the form has checked the code
+                            Entitlement.objects.create(user=user, tier=Tier.CONVERSION, source=Entitlement.Source.BETA)
                     sent = send_verification(request, user)
                     sign_in_for = user.pk
                     audit(request, "register", user=user)
@@ -114,16 +119,27 @@ def verify_email(request, token):
     return message(request, "Email confirmed", "You can now log in.", action=(reverse("login"), "Log in"))
 
 
+def own_profile(user):
+    # Always the signed-in user's own record; no ids in URLs. Accounts made outside registration have none yet.
+    return Profile.objects.get_or_create(user=user, defaults={"mode": Profile.Mode.FULL_TIME})[0]
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
-def account(request):
-    # Always the signed-in user's own record; no ids in URLs. Accounts made outside registration have none yet.
-    profile, _ = Profile.objects.get_or_create(user=request.user, defaults={"mode": Profile.Mode.FULL_TIME})
-    visa_end = profile.visa_end_date  # the saved date: validation below writes into the instance
-    form = ProfileForm(request.POST if request.method == "POST" else None, instance=profile)
+def profile(request):
+    details = own_profile(request.user)
+    form = ProfileForm(request.POST if request.method == "POST" else None, instance=details)
     if request.method == "POST" and form.is_valid():
         form.save()
         return redirect("account")
+    return render(request, "accounts/profile.html", {"form": form})
+
+
+@login_required
+@require_GET
+def account(request):
+    profile = own_profile(request.user)
+    visa_end = profile.visa_end_date
 
     part_time = profile.mode == Profile.Mode.PART_TIME
     if part_time:
@@ -135,7 +151,7 @@ def account(request):
     days_left = days_until(visa_end) if visa_end else None
     return render(request, "accounts/account.html", {
         "profile": profile,
-        "form": form,
+        "complete": bool(profile.city and profile.degree),
         "next_step": next_step,
         "days_left": days_left,
         "visa_soon": days_left is not None and 0 <= days_left < SOON_DAYS,

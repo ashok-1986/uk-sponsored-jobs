@@ -137,7 +137,7 @@
       {% for item in shortlist_items %}
       <li class="result-item">
         <div class="result-item__main">
-          <h3 class="result-item__name">{{ item.organisation_name }}</h3>
+          <h3 class="result-item__name"><a href="{% url 'jobs:sponsor_detail' item.sponsor_id %}">{{ item.organisation_name }}</a></h3>
           <div class="result-item__meta">
             <span class="result-item__route t-eyebrow">{{ item.route }}</span>
             {% if item.town %}
@@ -168,7 +168,7 @@
     </ul>
 
     {% if total > shortlist_items|length %}
-    <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}The free view is showing {{ shortlist_items|length }} of {{ total|floatformat:"g" }}. You can <a href="{% url 'jobs:employer_check' %}">check any employer by name</a> to see whether it holds a sponsor licence.{% endif %}</p>
+    <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}You are seeing {{ shortlist_items|length }} of {{ total|floatformat:"g" }} matching employers. The {{ entry_price }} plan shows up to {{ paid_employers }}. You can <a href="{% url 'jobs:employer_check' %}">check any employer by name</a> to see whether it holds a sponsor licence.{% endif %}</p>
     {% if not paid %}
     <form method="post" action="{% url 'billing:checkout_start' 'entry' %}" class="form-actions">
       {% csrf_token %}

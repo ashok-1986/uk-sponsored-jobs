@@ -8,6 +8,7 @@ from django.utils.crypto import constant_time_compare
 from accounts.emails import VERIFY_SESSION_KEY, send_verification
 from accounts.models import Profile, User
 from accounts.security import audit
+from sponsors.cities import city_options
 
 
 class NoColon:
@@ -56,10 +57,21 @@ class RegisterForm(NoColon, forms.Form):
 
 
 class ProfileForm(NoColon, forms.ModelForm):
+    city = forms.ChoiceField(required=False)
+
     class Meta:
         model = Profile
-        fields = ["degree", "skills", "city", "visa_end_date"]
+        fields = ["degree", "skills", "city", "experience", "visa_end_date"]
         widgets = {"visa_end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        cities = city_options()
+        saved = self.instance.city
+        if saved and saved not in cities:  # never drop what the student already typed
+            cities = [saved, *cities]
+        self.fields["experience"].choices = [("", "Not set"), *Profile.Experience.choices]
+        self.fields["city"].choices = [("", "Not set"), *((city, city) for city in cities)]
 
 
 class LoginForm(NoColon, AuthenticationForm):

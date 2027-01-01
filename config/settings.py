@@ -33,6 +33,12 @@ if PROD and DEBUG:
 SECRET_KEY = env("SECRET_KEY", "insecure-dev-key-never-use-in-prod")
 INVITE_CODE = os.environ.get("INVITE_CODE", "").strip()  # optional in every environment: empty leaves sign-up open
 # Off until a person has reviewed the roles. Off means no quiz pages and no links to them.
+# AI tips on the CV check. No key or no model means keyword matching only. Never point this at a free tier.
+LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "").strip() or "https://api.together.xyz/v1"
+LLM_API_KEY = os.environ.get("LLM_API_KEY", "").strip()
+LLM_MODEL = os.environ.get("LLM_MODEL", "").strip()
+# Invited sign-ups get every tool free. Set to 0 to end that; no account is deleted.
+BETA_GRANTS = os.environ.get("BETA_GRANTS", "").strip().lower() not in {"0", "false", "no"}
 QUIZ_ENABLED = os.environ.get("QUIZ_ENABLED", "").strip().lower() in {"1", "true", "yes"}
 # For fun only, and off unless switched on.
 NUMEROLOGY_ENABLED = os.environ.get("NUMEROLOGY_ENABLED", "").strip().lower() in {"1", "true", "yes"}
@@ -60,6 +66,7 @@ INSTALLED_APPS = [
     "quiz",
 ]
 
+FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024  # a CV is never spooled to disk
 MAX_REQUEST_BYTES = 6 * 1024 * 1024  # a CV is capped at 5 MB in jobs/views/cv.py; the rest is form overhead
 
 MIDDLEWARE = [

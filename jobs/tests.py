@@ -4,6 +4,7 @@ import zipfile
 from datetime import date, timedelta
 from unittest import mock
 
+from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -162,11 +163,14 @@ class CvUploadTests(TestCase):
     def test_a_readable_cv_gets_a_result(self):
         self.assertTemplateUsed(self.upload(tiny_pdf("Python and SQL"), "cv.pdf"), "jobs/cv_pack_result.html")
 
-    @override_settings(GEMINI_API_KEY="")
-    def test_without_a_provider_key_the_cv_stays_on_the_keyword_logic(self):
-        with mock.patch("socket.socket.connect") as connect:
+    @override_settings(LLM_API_KEY="", LLM_MODEL="")
+    def test_without_a_key_the_keyword_logic_runs_and_the_page_says_ai_is_off(self):
+        with mock.patch("jobs.llm.OpenAI") as provider, mock.patch("socket.socket.connect") as connect:
             response = self.upload(b"Python and SQL", "cv.txt")
         self.assertEqual(sorted(response.context["matched_skills"]), ["python", "sql"])
+        self.assertContains(response, "AI tips are off")
+        self.assertContains(self.client.get(reverse("jobs:cv_pack")), "AI tips are off")
+        provider.assert_not_called()
         connect.assert_not_called()
 
     def test_oversized_file_is_refused(self):
@@ -329,7 +333,7 @@ class ShortlistCapTests(TestCase):
             self.assertNotContains(response, hidden)
         self.assertEqual(shown, self.names(self.page()))  # a reload must not reveal other names
         self.assertNotContains(response, "Creative Worker")
-        self.assertContains(response, "The free view is showing 3 of ")
+        self.assertContains(response, "You are seeing 3 of 5 matching employers. The £9.99 plan shows up to 50.")
 
     def test_free_account_is_capped_too(self):
         self.assertEqual(len(self.names(self.page(Tier.FREE))), 3)
@@ -349,7 +353,14 @@ class ShortlistCapTests(TestCase):
     def test_entry_sees_every_match(self):
         response = self.page(Tier.ENTRY)
         self.assertEqual(len(self.names(response)), 5)
-        self.assertNotContains(response, "The free view is showing")
+        self.assertNotContains(response, "You are seeing")
+
+    def test_a_free_student_with_three_matches_or_fewer_is_not_sold_an_upgrade(self):
+        Sponsor.objects.filter(normalised_name__in=["FAKE D", "FAKE E"]).delete()
+        response = self.page(Tier.FREE)
+        self.assertEqual(response.context["total"], 3)
+        self.assertNotContains(response, "You are seeing")
+        self.assertNotContains(response, "Unlock up to")
 
     def test_an_old_single_scan_buyer_still_sees_every_match(self):
         self.assertEqual(len(self.names(self.page(Tier.SINGLE_SCAN))), 5)

@@ -1,6 +1,7 @@
 """The one definition of tiers: key, display name, price, features and whether it can be bought."""
 from dataclasses import dataclass
 
+from django.conf import settings
 from django.db import models
 
 
@@ -58,7 +59,8 @@ class EntitlementService:
         """The user's highest tier among their active entitlements; free if none or signed out."""
         if not user.is_authenticated:
             return Tier.FREE
-        active = [e.tier for e in user.entitlements.all() if e.is_active()]
+        active = [e.tier for e in user.entitlements.all()
+                  if e.is_active() and (settings.BETA_GRANTS or e.source != "beta")]
         return max(active, key=list(cls.TIER_FEATURES).index, default=Tier.FREE)
 
     @classmethod
