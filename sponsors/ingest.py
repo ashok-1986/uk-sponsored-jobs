@@ -9,7 +9,7 @@ from datetime import date
 from django.db import transaction
 
 from sponsors.models import Sponsor, SponsorIngest
-from sponsors.normalise import normalise_name
+from sponsors.normalise import clean_city, normalise_name
 
 CONTENT_API = (
     "https://www.gov.uk/api/content/government/publications/register-of-licensed-sponsors-workers"
@@ -53,7 +53,7 @@ def parse(data):
             raise IngestError(f"Line {line} has no organisation name")
         rows.append(Sponsor(
             organisation_name=name, normalised_name=normalise_name(name),
-            town=town, county=county, type_rating=type_rating, route=route,
+            town=town, city=clean_city(town), county=county, type_rating=type_rating, route=route,
         ))
     return rows
 

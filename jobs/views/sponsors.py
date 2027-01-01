@@ -1,23 +1,38 @@
 """Sponsor search, company pages and the employer name check."""
 from django.db.models import Count, Q, Case, When, IntegerField
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 from jobs.models import Vacancy
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
+from sponsors.normalise import clean_city
 from sponsors.verdict import MAX_BATCH, MIN_KEY, batch_summary, check_employer, register_date, search_key
 from accounts.security import client_ip, over_limit, rate_limited
 
 
 CHECKS_PER_10_MIN = 60  # per IP; generous because students can share one campus address
+CITY_MIN_SPONSORS = 5
+MAX_CITIES = 80
+
+
+def city_options():
+    """Cities with enough sponsors to be worth a filter, busiest first."""
+    rows = (Sponsor.objects.filter(ingest__status="active").exclude(city="").values("city")
+            .annotate(n=Count("normalised_name", distinct=True)).filter(n__gte=CITY_MIN_SPONSORS)
+            .order_by("-n", "city")[:MAX_CITIES])
+    return [row["city"] for row in rows]
 
 
 @require_GET
 def job_search(request):
-    """Search sponsors with filters: query, route, band, town."""
+    """Search sponsors with filters: query, route, band, city."""
     query = request.GET.get("q", "").strip()
     route = request.GET.get("route", "").strip()
     band = request.GET.get("band", "").strip()
+    # Old links carry ?town=; it means the same city.
     town = request.GET.get("town", "").strip()
+    city = request.GET.get("city", "").strip() or clean_city(town)
+    if city and not clean_city(city):  # the form sends an old ?town= value back as city
+        town, city = city, ""
 
     # Base queryset: sponsors with their match data
     sponsors = Sponsor.objects.select_related("ch_match").filter(
@@ -27,14 +42,16 @@ def job_search(request):
     if query:
         name = Q(organisation_name__icontains=query) | Q(normalised_name__icontains=query)
         # Name matches first, so a busy town cannot push them past the 50 shown.
-        sponsors = sponsors.filter(name | Q(town__iexact=query)).order_by(
+        sponsors = sponsors.filter(name | Q(town__iexact=query) | Q(city__iexact=query)).order_by(
             Case(When(name, then=0), default=1, output_field=IntegerField()), "organisation_name", "pk"
         )
     if route:
         sponsors = sponsors.filter(route__iexact=route)
     if band:
         sponsors = sponsors.filter(ch_match__band=band)
-    if town:
+    if city:
+        sponsors = sponsors.filter(city__iexact=city)
+    elif town:  # an old link to something that is not a city still filters as it did
         sponsors = sponsors.filter(town__iexact=town)
 
     # Facets for filter UI
@@ -42,9 +59,10 @@ def job_search(request):
         "route", flat=True
     ).distinct().order_by("route")
     bands = CompaniesHouseMatch.Band.choices
-    towns = Sponsor.objects.filter(ingest__status="active").exclude(
-        town=""
-    ).values_list("town", flat=True).distinct().order_by("town")[:100]
+    cities = city_options()
+    selected = city or town
+    if selected and selected not in cities:  # keep the choice selected, so changing another filter keeps it
+        cities.append(selected)
 
     context = {
         "results": sponsors[:50],
@@ -52,13 +70,13 @@ def job_search(request):
         "query": query,
         "selected_route": route,
         "selected_band": band,
-        "selected_town": town,
+        "selected_city": selected,
         "any_companies": CHCompany.objects.filter(
             company_number__in=CompaniesHouseMatch.objects.values("company_number")
         ).exists(),
         "routes": [r for r in routes if r],
         "bands": CompaniesHouseMatch.Band.choices,
-        "towns": [t for t in towns if t],
+        "cities": cities,
     }
     return render(request, "jobs/search.html", context)
 
@@ -82,6 +100,18 @@ def employer_check(request):
         "blank": "q" in request.GET and not names and not too_short,
         "summary": batch_summary(verdicts) if len(verdicts) > 1 else None,
         "register_date": register_date(),
+    })
+
+
+@require_GET
+def sponsor_detail(request, pk):
+    """One register entry. Ids change at each register load, so only the active version is served."""
+    sponsor = get_object_or_404(Sponsor.objects.select_related("ch_match"), pk=pk, ingest__status="active")
+    routes = (Sponsor.objects.filter(ingest_id=sponsor.ingest_id, normalised_name=sponsor.normalised_name,
+                                     town__iexact=sponsor.town)
+              .exclude(route="").values_list("route", flat=True).distinct().order_by("route"))
+    return render(request, "jobs/sponsor_detail.html", {
+        "sponsor": sponsor, "match": getattr(sponsor, "ch_match", None), "routes": routes,
     })
 
 

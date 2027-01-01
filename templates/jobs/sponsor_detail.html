@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ sponsor.organisation_name }} · Bridgenauts{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Licensed sponsor</p>
+      <h1 class="t-display">{{ sponsor.organisation_name }}</h1>
+      <p class="t-lead hero-lead">A licence is not a job offer.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container">
+    <ul class="ruled-list">
+      <li><h2 class="t-lead">City</h2><p>{{ sponsor.city|default:sponsor.town|default:"Not given on the register" }}</p></li>
+      <li><h2 class="t-lead">Route</h2><p>{{ routes|join:", "|default:"Not given on the register" }}</p></li>
+      <li>
+        <h2 class="t-lead">Match quality</h2>
+        <p>
+          <span class="band-badge band-badge--{{ match.band|default:"unmatched" }} t-eyebrow">{{ match.band|default:"unmatched"|title }}</span>
+          {% if match.company_number %}
+          <a href="https://find-and-update.company-information.service.gov.uk/company/{{ match.company_number }}" rel="noopener">{{ match.company_name }} on Companies House</a>
+          {% else %}
+          No Companies House match
+          {% endif %}
+        </p>
+      </li>
+    </ul>
+    <div class="hero-actions">
+      <a class="pill pill--primary" href="{% url 'jobs:employer_check' %}?q={{ sponsor.organisation_name|urlencode }}">Check this employer</a>
+      <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Back to sponsors</a>
+    </div>
+  </div>
+</section>
+
+{% include "includes/licence_note.html" %}
+{% endblock %}
