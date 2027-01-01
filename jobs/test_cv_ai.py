@@ -50,6 +50,13 @@ class CvAiTests(TestCase):
         self.assertEqual(self.client_class.call_args.kwargs["timeout"], 20)
         self.assertEqual(response.context["checks_left"], 14)
 
+    def test_a_cut_off_reply_keeps_the_keyword_result(self):
+        message = mock.Mock(content='{"job_skills": ["Python"], "missing": [], "draft": "Used Py')
+        self.create.return_value = mock.Mock(choices=[mock.Mock(message=message)])
+        with self.assertLogs("jobs.views.cv", "WARNING"):
+            response = self.upload()
+        self.assertContains(response, "AI tips did not work this time")
+
     def test_a_timeout_is_calm_and_keeps_the_keyword_result(self):
         self.create.side_effect = openai.APITimeoutError(request=httpx.Request("POST", "https://example.test"))
         with self.assertLogs("jobs.views.cv", "WARNING") as logs:
@@ -101,6 +108,17 @@ class BetaAccessTests(TestCase):
     @override_settings(INVITE_CODE="")
     def test_an_open_sign_up_gets_nothing_extra(self):
         self.assertEqual(EntitlementService.tier_for(self.register()), Tier.FREE)
+
+    def test_staff_can_give_an_older_account_beta_access_in_admin(self):
+        student = make_user()
+        staff = make_user("staff@example.test")
+        User.objects.filter(pk=staff.pk).update(is_staff=True)
+        self.client.force_login(User.objects.get(pk=staff.pk))
+        response = self.client.post(reverse("admin:billing_entitlement_add"), {
+            "user": student.pk, "tier": Tier.CONVERSION, "source": "beta",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(EntitlementService.tier_for(student), Tier.CONVERSION)
 
     def test_the_public_page_needs_no_login(self):
         response = self.client.get(reverse("free_tools:cv_check"))

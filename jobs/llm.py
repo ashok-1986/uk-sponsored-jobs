@@ -46,7 +46,7 @@ def tips(cv_text, job_text):
     client = OpenAI(api_key=settings.LLM_API_KEY, base_url=settings.LLM_BASE_URL,
                     timeout=TIMEOUT_SECONDS, max_retries=0)
     reply = client.chat.completions.create(
-        model=settings.LLM_MODEL, temperature=0, max_tokens=1500,
+        model=settings.LLM_MODEL, temperature=0, max_tokens=3000,  # skills, reasons and a whole draft must fit, or the JSON is cut off
         messages=[
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": f"<cv>\n{_quoted(cv_text)}\n</cv>\n<job>\n{_quoted(job_text)}\n</job>"},
