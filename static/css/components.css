@@ -1638,7 +1638,7 @@ p { text-wrap: pretty; }
 .hero-split { display: grid; gap: var(--space-32); align-items: center; }
 .orbit-scene { position: relative; min-height: 280px; overflow: clip; pointer-events: none; }
 .orbit-scene span { position: absolute; border-radius: 50%; }
-.orbit-scene__orb { inset: auto; top: 50%; left: 50%; width: min(52%, 280px); aspect-ratio: 1; translate: -50% -50%; background-image: radial-gradient(circle at 70% 20%, var(--color-white) 0, transparent 16%), radial-gradient(circle at 45% 55%, var(--color-white) 0, transparent 52%), radial-gradient(circle at 15% 35%, var(--color-pink), transparent 55%), radial-gradient(circle at 80% 10%, var(--color-marker), transparent 55%), radial-gradient(circle at 65% 95%, var(--color-blue), transparent 60%), linear-gradient(var(--color-panel), var(--color-panel)); }
+.orbit-scene__orb { inset: auto; top: 50%; left: 50%; width: min(52%, 250px); aspect-ratio: 1; translate: -50% -50%; background-image: radial-gradient(circle at 70% 20%, var(--color-white) 0, transparent 16%), radial-gradient(circle at 45% 55%, var(--color-white) 0, transparent 52%), radial-gradient(circle at 15% 35%, var(--color-pink), transparent 55%), radial-gradient(circle at 80% 10%, var(--color-marker), transparent 55%), radial-gradient(circle at 65% 95%, var(--color-blue), transparent 60%), linear-gradient(var(--color-panel), var(--color-panel)); }
 .orbit-scene__ring { inset: 6% 10%; border: 1px dashed var(--color-orbit); }
 .orbit-scene__ring--two { inset: 0 2%; }
 .orbit-card { position: absolute; margin: 0; padding: var(--space-12) var(--space-16); background-color: var(--color-white); border: 1px solid var(--color-rule); border-radius: 16px; font-size: 0.875rem; line-height: 1.3; }
