@@ -24,15 +24,32 @@
     {% include "includes/sketch.html" with name="pricing-gate" alt="A quiet row of terraced houses with one garden gate marked in yellow: the free plan is open, the longer employer list is behind the gate" %}
   </div>
   <div class="container">
-    <ul class="pillars pillars--two">
+    {% if beta %}<p class="t-lead" role="note">Beta students get everything free.</p>{% endif %}
+    <ul class="pillars dashboard">
       <li class="pillar">
-        <h2 class="t-heading">Free</h2>
-        <p>Your role list, and {{ free_employers }} employers on each shortlist.</p>
+        <h2 class="t-heading">{{ free.name }}</h2>
+        <ul class="plan-points">{% for point in free.points %}<li>{{ point }}</li>{% endfor %}</ul>
       </li>
+    </ul>
+    <ul class="pillars dashboard">
+      {% for plan in plans %}
       <li class="pillar">
-        <h2 class="t-heading">Entry, {{ entry_price }}</h2>
-        <p>Up to {{ paid_employers }} employers on each shortlist. One payment, no subscription.</p>
+        <h2 class="t-heading">{{ plan.name }}, {{ plan.price }}</h2>
+        <ul class="plan-points">{% for point in plan.points %}<li>{{ point }}</li>{% endfor %}</ul>
+        {% if not plan.buyable %}
+        <p class="t-eyebrow">After the beta</p>
+        {% elif has_entry %}
+        <p class="t-eyebrow">You have this</p>
+        {% elif user.is_authenticated %}
+        <form method="post" action="{% url 'billing:checkout_start' plan.tier %}">
+          {% csrf_token %}
+          <button type="submit" class="pill pill--primary">Buy {{ plan.name }}</button>
+        </form>
+        {% else %}
+        <a class="pill pill--primary" href="{% url 'register' %}">Create free account</a>
+        {% endif %}
       </li>
+      {% endfor %}
     </ul>
     <p class="t-list-copy results-note">{{ legal.refund_draft }} <a href="mailto:legal@alchemetryx.com">legal@alchemetryx.com</a></p>
   </div>

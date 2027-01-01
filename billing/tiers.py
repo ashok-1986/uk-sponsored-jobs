@@ -23,6 +23,7 @@ class TierSpec:
     features: dict
     price_pence: int | None = None  # None: an old tier with no price
     buyable: bool = False
+    points: tuple = ()  # the pricing page lines; list only what works, or mark it "coming"
 
 
 # The old keys give the same features as the tier that replaced them, so old buyers lose nothing.
@@ -34,13 +35,22 @@ _CONVERSION = {"shortlist": True, "cv_pack": True, "rescans_days": 90}
 # Ordered lowest to highest. Nothing may be priced above 1999 (£19.99).
 # Only Entry is delivered; Direction and Conversion wait for the AI features.
 TIERS = {
-    Tier.FREE: TierSpec(_FREE, price_pence=0),
+    Tier.FREE: TierSpec(_FREE, price_pence=0, points=(
+        "Your role list", "{free} employers on each shortlist", "Employer check by name",
+        "Sponsor search and sponsor pages", "Your profile",
+    )),
     Tier.SINGLE_SCAN: TierSpec(_ENTRY),
-    Tier.ENTRY: TierSpec(_ENTRY, price_pence=999, buyable=True),
+    Tier.ENTRY: TierSpec(_ENTRY, price_pence=999, buyable=True, points=(
+        "Everything in Free", "Up to {paid} employers on each shortlist",
+    )),
     Tier.SCAN_CV_PACK: TierSpec(_DIRECTION),
-    Tier.DIRECTION: TierSpec(_DIRECTION, price_pence=1699),
+    Tier.DIRECTION: TierSpec(_DIRECTION, price_pence=1699, points=(
+        "Everything in Entry", "CV check: match score", "CV check: missing skills", "CV check: tailored draft",
+    )),
     Tier.ACCESS_90_DAY: TierSpec(_CONVERSION),
-    Tier.CONVERSION: TierSpec(_CONVERSION, price_pence=1999),
+    Tier.CONVERSION: TierSpec(_CONVERSION, price_pence=1999, points=(
+        "Everything in Direction", "Re-scans for 90 days (coming)", "Outreach email drafts (coming)",
+    )),
 }
 
 
