@@ -2,15 +2,18 @@
 from urllib.parse import urlencode
 
 from django import forms
+from django.db.models import Q
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
+from accounts import feedback
 from accounts.models import Profile
 from jobs.models import Vacancy
-from reference.models import SocOccupation, SocSicMap
+from reference.models import LaunchRole, SocOccupation, SocSicMap
+from reference.role_status import NOT_CHECKED, SHOWS_EMPLOYERS, public_status
 from sponsors.models import CompaniesHouseMatch, Sponsor
-from billing.tiers import EntitlementService
+from billing.tiers import EntitlementService, Tier, display_price
 from jobs.services import RoleDiscoveryService, ShortlistService
 
 
@@ -36,7 +39,12 @@ def role_discover(request):
     searched = bool(degree) or (bool(skills) and not prefilled)
     role_families = RoleDiscoveryService().discover(degree=degree, skills=skills, mode=mode) if searched else []
 
+    for family in role_families:
+        family.status = public_status(family.code)
+        family.shows_employers = family.status in SHOWS_EMPLOYERS
+
     context = {
+        "open_codes": [family.code for family in role_families if family.shows_employers],
         "searched": searched,
         "prefilled": prefilled,
         "offer_save": bool(profile and degree and degree != profile.degree and len(degree) <= 200),
@@ -87,16 +95,29 @@ def shortlist(request):
 
     # The cap is applied on the server, so a free page never contains the other names.
     paid = EntitlementService.can_access(EntitlementService.tier_for(request.user), "shortlist")
+    selected_roles = list(SocOccupation.objects.filter(code__in=role_codes))
+    # Employers are listed only for a role a person has reviewed and found sponsorable.
+    status = {role.code: public_status(role.code) for role in selected_roles}
+    open_codes = [code for code, value in status.items() if value in SHOWS_EMPLOYERS]
+
     service = ShortlistService()
     shortlist_items = service.build_shortlist(
-        role_codes=role_codes,
+        role_codes=open_codes,
         location=location,
         band=band,
         limit=PAID_EMPLOYERS if paid else FREE_EMPLOYERS,
     )
 
-    selected_roles = list(SocOccupation.objects.filter(code__in=role_codes))
-    checked = set(SocSicMap.objects.filter(soc_id__in=role_codes).values_list("soc_id", flat=True))
+    checked = set(SocSicMap.objects.filter(soc_id__in=open_codes).values_list("soc_id", flat=True))
+    unsponsorable = [code for code, value in status.items() if value == "not_sponsorable"]
+    nearest = {
+        code
+        for role in LaunchRole.objects.filter(
+            Q(main_soc_id__in=unsponsorable) | Q(other_socs__has_any_keys=unsponsorable)
+        )
+        for code in role.nearest_sponsorable
+        if public_status(code) in SHOWS_EMPLOYERS
+    }
 
     # Facets for filter UI
     routes = Sponsor.objects.filter(ingest__status="active").values_list(
@@ -109,13 +130,19 @@ def shortlist(request):
 
     context = {
         "shortlist_items": shortlist_items,
-        "total": service.count_employers(role_codes, location, band),
+        "total": service.count_employers(open_codes, location, band),
         "paid": paid,
+        "paid_employers": PAID_EMPLOYERS,
+        "entry_price": display_price(Tier.ENTRY),
         "has_vacancies": Vacancy.objects.live().exists(),
         "selected_roles": selected_roles,
         "no_role": not role_codes,
         "not_checked": bool(role_codes) and not checked,
-        "unchecked_roles": [r.title for r in selected_roles if r.code not in checked],
+        "unchecked_roles": [r.title for r in selected_roles if status[r.code] == NOT_CHECKED],
+        "shortage_roles": [r.title for r in selected_roles if status[r.code] == "shortage_list_only"],
+        "unsponsorable_roles": [r.title for r in selected_roles if r.code in unsponsorable],
+        "unlinked_roles": [r.title for r in selected_roles if r.code in open_codes and r.code not in checked],
+        "nearest_roles": SocOccupation.objects.filter(code__in=nearest),
         "unknown_role": len(set(role_codes)) > len(selected_roles),  # a flag, so URL text is never echoed
         "selected_location": location,
         "selected_band": band,
@@ -124,4 +151,6 @@ def shortlist(request):
         "towns": [t for t in Sponsor.objects.filter(ingest__status="active").exclude(town="").values_list("town", flat=True).distinct().order_by("town")[:100] if t],
         "all_role_families": SocOccupation.objects.all().order_by("title"),
     }
+    if shortlist_items:  # only someone who has seen employers has used the shortlist
+        context["card"] = feedback.card(request, "shortlist", "Was this useful?")
     return render(request, "jobs/shortlist.html", context)

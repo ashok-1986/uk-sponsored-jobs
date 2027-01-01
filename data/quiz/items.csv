@@ -1,0 +1,25 @@
+id,type,text,source
+R1,R,"Fixing or setting up equipment or tools",own-v1
+R2,R,"Working on site or in a workshop instead of at a desk",own-v1
+R3,R,"Building or testing how a physical thing works",own-v1
+R4,R,"Working outdoors or on the move",own-v1
+I1,I,"Finding patterns in numbers or data",own-v1
+I2,I,"Working out why something went wrong",own-v1
+I3,I,"Reading research and testing ideas",own-v1
+I4,I,"Solving problems that have no obvious answer",own-v1
+A1,A,"Designing posters, pages or presentations",own-v1
+A2,A,"Writing stories, scripts or campaign copy",own-v1
+A3,A,"Coming up with new ideas for a product or brand",own-v1
+A4,A,"Working where how things look matters",own-v1
+S1,S,"Explaining something to someone who is stuck",own-v1
+S2,S,"Listening to people's problems and helping sort them",own-v1
+S3,S,"Working in a team where people look after each other",own-v1
+S4,S,"Training or guiding new joiners",own-v1
+E1,E,"Convincing people to try an idea or a product",own-v1
+E2,E,"Leading a small team towards a target",own-v1
+E3,E,"Negotiating a deal or a price",own-v1
+E4,E,"Taking charge when plans are unclear",own-v1
+C1,C,"Keeping records neat and accurate",own-v1
+C2,C,"Following clear steps and checking details",own-v1
+C3,C,"Planning schedules, budgets or orders",own-v1
+C4,C,"Working with spreadsheets and forms",own-v1

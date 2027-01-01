@@ -14,7 +14,7 @@
         {% if vacancy.salary_text %} · {{ vacancy.salary_text }}{% endif %}
       </p>
       <div class="hero-actions">
-        <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener">Apply now</a>
+        <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener noreferrer">Apply now <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Back to search</a>
       </div>
     </div>
@@ -107,7 +107,7 @@
       <h2 class="t-heading section-head__title">Ready to apply?</h2>
     </div>
     <div class="hero-actions mt-16">
-      <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener">Apply on employer's site</a>
+      <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener noreferrer">Apply on employer's site <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>
     </div>
     <p class="t-list-copy results-note mt-16">{{ legal.licence_only }}</p>
   </div>

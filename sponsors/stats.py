@@ -29,6 +29,11 @@ def _date(value):
     return value.strftime("%Y-%m-%d")
 
 
+def _long_date(value):
+    """A date as a reader writes it: 4 December 2026."""
+    return f"{value.day} {value:%B %Y}"
+
+
 def index_facts():
     """The facts of the most recent match run, or None if there has not been one."""
     run = IndexRun.objects.select_related("ingest").first()
@@ -41,7 +46,7 @@ def index_facts():
         "run_id": run.pk,
         "register_published_on": run.ingest.published_on,
         "register_published_on_label": _date(run.ingest.published_on),
-        "register_published_on_long": f"{run.ingest.published_on.day} {run.ingest.published_on:%B %Y}",
+        "register_published_on_long": _long_date(run.ingest.published_on),
         "register_source_url": run.ingest.source_url,
         "register_rows": rows,
         "register_rows_label": _count(rows),
@@ -49,6 +54,7 @@ def index_facts():
         "unique_entries_label": _count(entries),
         "snapshot_date": run.snapshot_date,
         "snapshot_date_label": _date(run.snapshot_date),
+        "snapshot_date_long": _long_date(run.snapshot_date),
         "live_companies": run.live_companies,
         "live_companies_label": _count(run.live_companies),
         "clean_rows": run.clean_rows,
@@ -66,6 +72,7 @@ def index_facts():
         "unmatched_percent": _percent(run.unmatched_entries, entries),
         "ran_at": run.ran_at,
         "ran_on_label": _date(run.ran_at),
+        "ran_on_long": _long_date(run.ran_at),
     }
 
 
@@ -95,13 +102,14 @@ def organisation_bands(facts):
     return bands
 
 
-def proof_items(facts):
+def proof_items(facts, dates="label"):
     """The dated evidence ledger for one recorded run; empty when there is none."""
     if not facts:
         return []
     return [
         {
-            "date": facts["register_published_on_label"],
+            "date": facts[f"register_published_on_{dates}"],
+            "iso": facts["register_published_on_label"],
             "title": "Register published",
             "copy": (
                 f"{facts['register_rows_label']} rows loaded from the gov.uk "
@@ -111,12 +119,14 @@ def proof_items(facts):
             "link_label": "gov.uk",
         },
         {
-            "date": facts["snapshot_date_label"],
+            "date": facts[f"snapshot_date_{dates}"],
+            "iso": facts["snapshot_date_label"],
             "title": "Companies House snapshot",
             "copy": f"{facts['live_companies_label']} live companies staged for the name match.",
         },
         {
-            "date": facts["ran_on_label"],
+            "date": facts[f"ran_on_{dates}"],
+            "iso": facts["ran_on_label"],
             "title": "Names matched",
             "copy": (
                 f"{facts['exact_rows_label']} rows matched exactly, "
@@ -125,7 +135,8 @@ def proof_items(facts):
             ),
         },
         {
-            "date": facts["ran_on_label"],
+            "date": facts[f"ran_on_{dates}"],
+            "iso": facts["ran_on_label"],
             "title": "Index published",
             "copy": (
                 "The figures on this page are read from this run, not recounted "

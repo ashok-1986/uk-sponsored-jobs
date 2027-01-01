@@ -24,7 +24,7 @@ from jobs.part_time import ROLES, clean_town, nhs_url
 from jobs.services import EntitlementService, RoleDiscoveryService
 from jobs.vacancy_services import RSSSource, VacancyIngestionService
 from reference.legal import legal_copy
-from reference.models import SocDegreeMap, SocOccupation, SocSicMap, SocSkillMap
+from reference.models import LaunchRole, SocDegreeMap, SocOccupation, SocSicMap, SocSkillMap
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor, SponsorIngest
 from config.member_client import MemberClient
 
@@ -265,6 +265,15 @@ class CvPackGateTests(TestCase):
 def software_role():
     SocOccupation.objects.create(code="9991", title="Fake software role")
     SocSicMap.objects.create(soc_id="9991", sic_code="62090", reason="Fake reason for tests")
+    reviewed_role("9991")
+
+
+def reviewed_role(code):
+    """Employers show only for a reviewed role. Outside tests, only the admin action marks one."""
+    LaunchRole.objects.create(
+        slug=f"fake-{code}", title="Fake role", main_soc_id=code,
+        sponsor_status="sponsorable", review_status="reviewed",
+    )
 
 
 class ShortlistPageTests(TestCase):
@@ -330,6 +339,18 @@ class ShortlistCapTests(TestCase):
     def test_free_account_is_capped_too(self):
         self.assertEqual(len(self.names(self.page(Tier.FREE))), 3)
 
+    def test_a_capped_free_student_is_offered_entry(self):
+        response = self.page(Tier.FREE)
+        self.assertContains(response, f'action="{reverse("billing:checkout_start", args=[Tier.ENTRY])}"')
+        self.assertContains(response, "Unlock up to 50 employers, £9.99")
+
+    def test_the_feedback_question_follows_a_shortlist_with_employers(self):
+        self.assertContains(self.page(Tier.FREE), "Was this useful?")
+        self.assertNotContains(self.client.get(reverse("jobs:shortlist"), {"role_code": "0000"}), "Was this useful?")
+
+    def test_an_entry_holder_sees_no_buy_button(self):
+        self.assertNotContains(self.page(Tier.ENTRY), "Unlock up to")
+
     def test_entry_sees_every_match(self):
         response = self.page(Tier.ENTRY)
         self.assertEqual(len(self.names(response)), 5)
@@ -361,6 +382,7 @@ class ShortlistRoleLinkTests(TestCase):
         SocOccupation.objects.create(code="9991", title="Fake software role")
         SocOccupation.objects.create(code="9992", title="Fake role with no industry link")
         SocSicMap.objects.create(soc_id="9991", sic_code="62090", reason="Fake reason for tests")
+        reviewed_role("9991")
 
     def names(self, *role_codes):
         from jobs.services import ShortlistService
@@ -386,6 +408,7 @@ class ShortlistOrderTests(TestCase):
         self.ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
         SocOccupation.objects.create(code="9991", title="Fake software role")
         SocSicMap.objects.create(soc_id="9991", sic_code="62090", reason="Fake reason for tests")
+        reviewed_role("9991")
 
     def add(self, name, sic_codes=("62090",), band="clean", route="Skilled Worker", rating="Worker (A rating)"):
         sponsor = Sponsor.objects.create(

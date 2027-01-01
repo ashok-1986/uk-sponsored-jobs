@@ -1,0 +1,27 @@
+{% comment %}Context: card, from accounts.feedback.card.{% endcomment %}
+<section class="chapter">
+  <div class="container">
+    <div class="pillar">
+      {% if card.thanks %}
+      <p role="status">Thanks, we have saved your answer.</p>
+      {% else %}
+      <form method="post" action="{% url 'feedback' card.page %}">
+        {% csrf_token %}
+        <fieldset class="feedback">
+          <legend class="t-card-heading">{{ card.question }}</legend>
+          {% for value, label in card.choices %}
+          <label class="feedback__choice"><input type="radio" name="answer" value="{{ value }}" required> {{ label }}</label>
+          {% endfor %}
+        </fieldset>
+        {% if card.text_box %}
+        <div class="search-form__row">
+          <label class="search-form__label" for="id_feedback_text">Anything to add? (optional)</label>
+          <input type="text" class="search-form__input" id="id_feedback_text" name="text" maxlength="200">
+        </div>
+        {% endif %}
+        <div class="form-actions"><button type="submit" class="pill pill--secondary">Send</button></div>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>

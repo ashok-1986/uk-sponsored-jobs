@@ -29,8 +29,9 @@ class DenyByDefaultTests(SimpleTestCase):
         "home", "health",
         "register", "login", "check_email", "verify_email",
         "password_reset", "password_reset_done", "password_reset_confirm", "password_reset_complete",
-        "free_tools:how_it_works", "legal:privacy", "legal:terms",
+        "free_tools:how_it_works", "pricing", "numerology", "legal:privacy", "legal:terms",
         "billing:sumup_webhook",  # SumUp calls it with no session
+        "admin:login",  # never reached: config.urls answers that address first (reference.test_role_status)
     }
 
     def test_login_is_required_unless_a_view_opts_out(self):
@@ -111,15 +112,26 @@ class PlatformTests(TestCase):
         self.assertEqual(header.count(f'href="{reverse("login")}"'), 1)
 
     def test_pages_dropped_from_the_nav_are_still_linked(self):
-        # The companies link shows only once a company page exists.
-        self.assertNotContains(self.client.get(reverse("jobs:search")), f'href="{reverse("jobs:company_index")}"')
         self.assertContains(self.client.get(reverse("jobs:company_index")), "No company pages yet.")
         ingest = SponsorIngest.objects.create(source_url="https://example.test/r.csv", sha256="0" * 64, status="active")
         sponsor = Sponsor.objects.create(ingest=ingest, organisation_name="Example Ltd", normalised_name="EXAMPLE")
         CompaniesHouseMatch.objects.create(sponsor=sponsor, company_number="00000001", match_score=100, match_method="exact", band="clean")
         CHCompany.objects.create(company_number="00000001", name="Example Ltd", normalised_name="EXAMPLE", snapshot_date="2026-01-01")
-        self.assertContains(self.client.get(reverse("jobs:search")), f'href="{reverse("jobs:company_index")}"')
         self.assertContains(self.client.get(reverse("jobs:role_discover")), f'href="{reverse("disciplines:index")}"')
+
+    def test_nothing_links_to_the_companies_list_but_it_still_opens(self):
+        ingest = SponsorIngest.objects.create(source_url="https://example.test/r.csv", sha256="0" * 64, status="active")
+        sponsor = Sponsor.objects.create(ingest=ingest, organisation_name="Example Ltd", normalised_name="EXAMPLE")
+        CompaniesHouseMatch.objects.create(sponsor=sponsor, company_number="00000001", match_score=100, match_method="exact", band="clean")
+        CHCompany.objects.create(company_number="00000001", name="Example Ltd", normalised_name="EXAMPLE", snapshot_date="2026-01-01")
+        link = f'href="{reverse("jobs:company_index")}"'
+        for url in (
+            "/", reverse("jobs:search"), reverse("jobs:company_detail", args=["00000001"]),
+            reverse("jobs:company_detail", args=["99999999"]),
+        ):
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), link)
+        self.assertContains(self.client.get(reverse("jobs:company_index")), "Example Ltd")
 
     def test_current_page_is_marked_on_namespaced_routes(self):
         response = self.client.get(reverse("jobs:search"))
@@ -227,7 +239,7 @@ class DatabaseUrlTests(SimpleTestCase):
         self.assertTrue(db["DISABLE_SERVER_SIDE_CURSORS"])
 
     def test_workers_use_the_direct_url(self):
-        for command in ("migrate", "ingest_register", "match_companies_house", "load_soc"):
+        for command in ("migrate", "ingest_register", "match_companies_house", "load_soc", "load_roles"):
             self.assertEqual(self.database_for(["manage.py", command])["HOST"], "ep-x.example.neon.tech", command)
 
 

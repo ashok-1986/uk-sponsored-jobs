@@ -7,8 +7,8 @@
   <div class="container">
     <div class="hero">
       <p class="eyebrow">Your shortlist</p>
-      <h1 class="t-display">Ranked employers for your role families.</h1>
-      <p class="t-lead hero-lead">All are A-rated Skilled Worker sponsors. Clean matches whose main business fits your role come first; within a group the order is mixed, and it does not show who is hiring. Questionable matches need verification.</p>
+      <h1 class="t-display">Licensed employers for your roles.</h1>
+      <p class="t-lead hero-lead">All are A-rated Skilled Worker sponsors. Clean matches whose main business fits your role come first. The order does not show who is hiring. Questionable matches need checking, and a licence is not a job offer.</p>
       <div class="hero-actions">
         {% if selected_roles %}
         <form method="get" action="{% url 'jobs:shortlist' %}" class="form-actions">
@@ -20,7 +20,7 @@
           <button type="submit" class="pill pill--primary">Update shortlist</button>
         </form>
         {% endif %}
-        <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Change role families</a>
+        <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Change roles</a>
         {% if has_vacancies %}<a class="pill pill--secondary" href="{% url 'jobs:vacancy_list' %}">Open roles</a>{% endif %}
       </div>
       <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
@@ -28,13 +28,35 @@
   </div>
 </section>
 
+{% if unsponsorable_roles or unlinked_roles or shortage_roles %}
+<section class="chapter">
+  <div class="container">
+    {% if unsponsorable_roles %}
+    <p class="t-body">{{ unsponsorable_roles|join:", " }} cannot be sponsored as an entry role. <a class="text-link" href="{% url 'jobs:part_time' %}">Find part-time work</a></p>
+    {% for role in nearest_roles %}
+    <p class="t-body"><a class="text-link" href="{% url 'jobs:shortlist' %}?role_code={{ role.code }}">See employers for {{ role.title }}</a></p>
+    {% endfor %}
+    {% endif %}
+    {% if shortage_roles %}
+    <p class="t-body">Sponsorable only via shortage list: {{ shortage_roles|join:", " }}. This list can change.</p>
+    {% endif %}
+    {% if unlinked_roles %}
+    <p class="t-body">We have no list of industries for this role yet, so we cannot show employers for it: {{ unlinked_roles|join:", " }}.</p>
+    {% endif %}
+    {% if not_checked and unchecked_roles %}
+    <p class="t-body">We have not checked {{ unchecked_roles|join:", " }} yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
 {% if no_role or not_checked %}
 <section class="chapter chapter--closing">
   <div class="container">
     {% url 'jobs:role_discover' as roles_url %}
     {% if no_role %}
     {% include "includes/empty.html" with line="Pick a role first." href=roles_url button="Your roles" %}
-    {% else %}
+    {% elif not unsponsorable_roles and not unlinked_roles %}
     {% include "includes/empty.html" with line="We have not checked this role yet, so we cannot show employers for it." href=roles_url button="Your roles" %}
     {% endif %}
   </div>
@@ -70,8 +92,8 @@
 <section class="chapter">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Selected role families</p>
-      <h2 class="t-heading section-head__title">{{ selected_roles|length }} role famil{{ selected_roles|pluralize:"y,ies" }} selected</h2>
+      <p class="eyebrow">Your roles</p>
+      <h2 class="t-heading section-head__title">{{ selected_roles|length }} role{{ selected_roles|pluralize }} selected</h2>
     </div>
 
     <ul class="discipline-list">
@@ -95,7 +117,7 @@
       <h2 class="t-heading section-head__title">{{ total|floatformat:"g" }} matching employer{{ total|pluralize }}</h2>
       {% if selected_roles or selected_location or selected_band %}
       <p class="section-head__support">
-        {% if selected_roles %}Role families: {% for role in selected_roles %}{{ role.title }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+        {% if selected_roles %}Roles: {% for role in selected_roles %}{{ role.title }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
         {% if selected_location %}{% if selected_roles %} · {% endif %}Location: {{ selected_location }}{% endif %}
         {% if selected_band %}{% if selected_roles or selected_location %} · {% endif %}Band: {{ selected_band|title }}{% endif %}
       </p>
@@ -147,9 +169,19 @@
 
     {% if total > shortlist_items|length %}
     <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}The free view is showing {{ shortlist_items|length }} of {{ total|floatformat:"g" }}. You can <a href="{% url 'jobs:employer_check' %}">check any employer by name</a> to see whether it holds a sponsor licence.{% endif %}</p>
+    {% if not paid %}
+    <form method="post" action="{% url 'billing:checkout_start' 'entry' %}" class="form-actions">
+      {% csrf_token %}
+      <input type="hidden" name="location" value="{{ selected_location }}">
+      <input type="hidden" name="band" value="{{ selected_band }}">
+      <button type="submit" class="pill pill--primary">Unlock up to {{ paid_employers }} employers, {{ entry_price }}</button>
+    </form>
+    <p class="t-list-copy">One payment, no subscription. <a class="text-link" href="{% url 'pricing' %}">What you get</a></p>
+    {% endif %}
     {% endif %}
   </div>
 </section>
+{% if card %}{% include "includes/feedback.html" %}{% endif %}
 {% endif %}
 
 {% endblock %}
