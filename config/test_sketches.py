@@ -92,7 +92,7 @@ class SketchStateTests(TestCase):
         self.assertIn("check each role against the official list", html)
         self.assert_one_sketch(html, lazy=True)
         html = self.client.get(reverse("jobs:cv_pack")).content.decode()
-        self.assertIn("Your CV is processed in-memory and never stored.", html)
+        self.assertIn("We do not store your CV.", html)
         self.assert_one_sketch(html, lazy=False)
 
     def test_the_404_page_has_one_button(self):

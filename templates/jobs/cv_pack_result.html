@@ -9,8 +9,11 @@
       <p class="eyebrow">CV Pack result</p>
       <h1 class="t-display">Match score: <span class="marker">{{ match_score }}%</span></h1>
       <p class="t-lead hero-lead">Your CV matches the job description at {{ match_score }}%. Here are the missing skills and a tailored draft.</p>
+      {% if not ai_on %}<p class="t-list-copy">AI tips are off. This result uses keyword matching.</p>{% endif %}
+      {% if ai_failed %}<p class="t-list-copy" role="status">AI tips did not work this time. This result uses keyword matching. Please try again later.</p>{% endif %}
+      <p class="t-list-copy">{{ checks_left }} CV check{{ checks_left|pluralize }} left today.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'jobs:cv_pack' %}">Analyze another</a>
+        <a class="pill pill--secondary" href="{% url 'jobs:cv_pack' %}">Check another</a>
         <a class="pill pill--secondary" href="{% url 'account' %}">Back to your account</a>
       </div>
     </div>
@@ -34,6 +37,12 @@
     <p class="t-body">No missing skills detected. Your CV covers all requirements.</p>
     {% endif %}
 
+    {% if ai_reasons %}
+    <ul class="ruled-list">
+      {% for item in ai_reasons %}<li><h3 class="t-lead">{{ item.skill }}</h3><p>{{ item.reason }}</p></li>{% endfor %}
+    </ul>
+    {% endif %}
+
     <div class="section-head mt-48">
       <p class="eyebrow">Matched skills</p>
       <h2 class="t-heading section-head__title">{{ matched_skills|length }} skill{{ matched_skills|pluralize }} matched</h2>
@@ -54,7 +63,8 @@
     <div class="section-head">
       <p class="eyebrow">Tailored CV draft</p>
       <h2 class="t-heading section-head__title">Review and edit</h2>
-      <p class="section-head__support">This draft highlights the matched skills and addresses the gaps. Review and edit before sending.</p>
+      <p class="section-head__support">{% if ai_draft %}AI wrote this draft from your CV. Check every line. Delete anything that is not true.{% else %}This draft lists your matched skills and the gaps. Check and edit it before you use it.{% endif %}</p>
+      {% if draft_removed %}<p class="t-list-copy" role="status">We removed the AI draft because it added something that is not in your CV.</p>{% endif %}
     </div>
 
     <div class="media-inset media-inset--card">

@@ -11,6 +11,7 @@ urlpatterns = [
     path("tools/visa-runway/", views.visa_runway_planner, name="visa_runway"),
     path("tools/occupations/", views.occupation_redirect, name="occupation_index"),
     path("tools/occupations/<str:soc_code>/", views.occupation_redirect, name="occupation_detail"),
+    path("cv-check/", views.cv_check, name="cv_check"),
     path("how-it-works/", views.how_it_works, name="how_it_works"),
     # Pages this one replaced; old links still land.
     path("tools/register/", moved, name="old_register"),

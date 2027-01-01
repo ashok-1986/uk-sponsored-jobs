@@ -31,6 +31,7 @@
       {% endif %}
       {% else %}
       {% if error %}<p class="t-list-copy error-text" role="alert">{{ error }}</p>{% endif %}
+      <p class="t-list-copy">{% if ai_on %}AI tips are on.{% else %}AI tips are off. You still get keyword matching.{% endif %} {{ checks_left }} of {{ checks_per_day }} checks left today.</p>
       <form method="post" action="{% url 'jobs:cv_pack' %}" enctype="multipart/form-data" class="hero-form">
         {% csrf_token %}
         <div class="search-form__row">
@@ -42,11 +43,11 @@
           <textarea class="search-form__input" id="id_job_description" name="job_description" rows="6" placeholder="Paste the full job description here..." required aria-label="Job description"></textarea>
         </div>
         <div class="hero-actions">
-          <button type="submit" class="pill pill--primary">Analyze & generate</button>
+          <button type="submit" class="pill pill--primary">Check my CV</button>
         </div>
       </form>
       {% endif %}
-      <p class="t-list-copy hero-note">Your CV is processed in-memory and never stored. The tailored draft is for your review only — we never submit on your behalf.</p>
+      <p class="t-list-copy hero-note">We do not store your CV. {% if ai_on %}For AI tips, the text is sent to Together AI in the US. {% endif %}The draft is for you to check. We never send it anywhere for you. <a href="{% url 'legal:privacy' %}">Privacy</a></p>
     </div>
   </div>
 </section>

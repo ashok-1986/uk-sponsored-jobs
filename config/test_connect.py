@@ -24,19 +24,19 @@ class MenuTests(TestCase):
         return re.findall(r">([^<>]+)</a>", nav)
 
     def test_a_visitor_sees_both_doors(self):
-        self.assertEqual(self.menu(), ["Your roles", "Part-time", "Sponsors", "Check an employer"])
+        self.assertEqual(self.menu(), ["Your roles", "Part-time", "Sponsors", "Check an employer", "CV check"])
 
     def test_the_full_time_door(self):
         self.client.force_login(student())
-        self.assertEqual(self.menu(), ["Your roles", "Check an employer", "Sponsors"])
+        self.assertEqual(self.menu(), ["Your roles", "Check an employer", "Sponsors", "CV check"])
 
     def test_the_part_time_door(self):
         self.client.force_login(student("part_time"))
-        self.assertEqual(self.menu(), ["Part-time", "Your roles"])
+        self.assertEqual(self.menu(), ["Part-time", "Your roles", "CV check"])
 
     def test_an_account_with_no_profile_sees_everything(self):
         self.client.force_login(User.objects.create_user("staff@example.test", "a-long-password-123"))
-        self.assertEqual(len(self.menu()), 4)
+        self.assertEqual(len(self.menu()), 5)
 
     def test_the_employer_check_marks_itself_current(self):
         self.assertContains(self.client.get(reverse("jobs:employer_check")), 'aria-current="page">Check an employer</a>')
