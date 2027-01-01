@@ -4,7 +4,7 @@
   {# "Sponsors" is the register search: a list of licences, not jobs. Companies is reached from Sponsors, Disciplines from Your roles. #}
   {% with door=user.profile.mode %}
   {% if not user.is_authenticated %}
-    <a class="masthead-link" href="{% url 'free_tools:how_it_works' %}"{% if here == 'free_tools:how_it_works' %} aria-current="page"{% endif %}>How it works</a>
+    {# A visitor has one choice in the header: log in or create an account. How it works and Pricing are in the footer and on the page. #}
   {% elif door == "part_time" %}
     <a class="masthead-link" data-icon="clock" href="{% url 'jobs:part_time' %}"{% if here == 'jobs:part_time' %} aria-current="page"{% endif %}>Part-time</a>
     <a class="masthead-link" data-icon="roles" href="{% url 'jobs:role_discover' %}"{% if here == 'jobs:role_discover' %} aria-current="page"{% endif %}>Your roles</a>
@@ -25,6 +25,7 @@
   <a class="footer-link" href="{% url 'jobs:search' %}">Sponsors</a>
   {% endif %}
   <a class="footer-link" href="{% url 'free_tools:how_it_works' %}">How the sponsor list works</a>
+  <a class="footer-link" href="{% url 'pricing' %}">Pricing</a>
   {% if user.is_authenticated %}
   <a class="footer-link" href="{% url 'free_tools:visa_runway' %}">Visa runway calculator</a>
   {% endif %}
@@ -48,7 +49,7 @@
     <button class="pill pill--secondary" type="submit">Log out</button>
   </form>
   {% else %}
-  <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+  <a class="pill pill--primary" href="{% url 'register' %}">Create free account</a>
   <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
   {% endif %}
 {% endif %}

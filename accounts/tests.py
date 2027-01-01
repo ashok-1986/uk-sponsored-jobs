@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.emails import VERIFY_SALT
-from accounts.models import AuditLog, Profile, User
+from accounts.models import Feedback, AuditLog, Profile, User
 from accounts.security import private_hash
 
 PASSWORD = "plum-orbit-ladder-42"  # fake; every address below is @example.test
@@ -518,3 +518,43 @@ class InviteLinkTests(TestCase):
     @override_settings(INVITE_CODE="")
     def test_open_sign_up_ignores_the_link(self):
         self.assertNotContains(self.client.get(self.url, {"invite": "anything"}), "invite_code")
+
+
+class FeedbackTests(TestCase):
+    def setUp(self):
+        self.user = make_user()
+        self.client.force_login(self.user)
+
+    def give(self, page="pricing", **data):
+        return self.client.post(reverse("feedback", args=[page]), data)
+
+    def test_an_answer_is_saved_once_and_then_the_question_goes(self):
+        self.assertContains(self.client.get(reverse("pricing")), "Would you pay £9.99 for this?")
+        self.assertRedirects(self.give(answer="maybe"), reverse("pricing"), fetch_redirect_response=False)
+        self.assertContains(self.client.get(reverse("pricing")), "Thanks, we have saved your answer.")
+        self.assertNotContains(self.client.get(reverse("pricing")), "Would you pay")
+        self.give(answer="no")
+        self.assertEqual(list(Feedback.objects.values_list("user", "page", "answer")), [(self.user.pk, "pricing", "no")])
+
+    def test_the_optional_line_is_kept_as_one_short_line(self):
+        self.give("shortlist", answer="no", text="  too\nfew  " + "x" * 300)
+        text = Feedback.objects.get().text
+        self.assertTrue(text.startswith("too few x"))
+        self.assertEqual(len(text), 200)
+
+    def test_bad_answers_pages_and_guests_save_nothing(self):
+        self.assertEqual(self.give(answer="perhaps").status_code, 400)
+        self.assertEqual(self.give("shortlist", answer="maybe").status_code, 400)
+        self.assertEqual(self.give("home", answer="yes").status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.give(answer="yes").status_code, 302)
+        self.assertNotContains(self.client.get(reverse("pricing")), "Would you pay")
+        self.assertFalse(Feedback.objects.exists())
+
+    def test_staff_see_the_answers_in_admin_and_cannot_edit_them(self):
+        self.give("shortlist", answer="yes", text="found two employers")
+        url = reverse("admin:accounts_feedback_changelist")
+        self.assertEqual(self.client.get(url).status_code, 302)  # not staff
+        self.client.force_login(User.objects.create(email="staff@example.test", is_staff=True))
+        self.assertContains(self.client.get(url), "found two employers")
+        self.assertEqual(self.client.get(reverse("admin:accounts_feedback_add")).status_code, 403)

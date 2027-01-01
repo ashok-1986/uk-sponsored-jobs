@@ -32,6 +32,10 @@ if PROD and DEBUG:
 
 SECRET_KEY = env("SECRET_KEY", "insecure-dev-key-never-use-in-prod")
 INVITE_CODE = os.environ.get("INVITE_CODE", "").strip()  # optional in every environment: empty leaves sign-up open
+# Off until a person has reviewed the roles. Off means no quiz pages and no links to them.
+QUIZ_ENABLED = os.environ.get("QUIZ_ENABLED", "").strip().lower() in {"1", "true", "yes"}
+# For fun only, and off unless switched on.
+NUMEROLOGY_ENABLED = os.environ.get("NUMEROLOGY_ENABLED", "").strip().lower() in {"1", "true", "yes"}
 ALLOWED_HOSTS = env("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 # Render sets this to the service's own *.onrender.com host, handy for a smoke test before DNS.
 if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
@@ -53,6 +57,7 @@ INSTALLED_APPS = [
     "reference",
     "billing",
     "free_tools",
+    "quiz",
 ]
 
 MAX_REQUEST_BYTES = 6 * 1024 * 1024  # a CV is capped at 5 MB in jobs/views/cv.py; the rest is form overhead
@@ -178,7 +183,8 @@ SECURE_CSP = {
     "style-src": [CSP.SELF],
     "font-src": [CSP.SELF],  # fonts are our own files in static/fonts
     "img-src": [CSP.SELF],
-    "form-action": [CSP.SELF],
+    # The buy button posts here, then follows our redirect to SumUp; the browser checks that hop too.
+    "form-action": [CSP.SELF, "https://checkout.sumup.com"],
     "frame-ancestors": [CSP.NONE],
     "base-uri": [CSP.NONE],
 }

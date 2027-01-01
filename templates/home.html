@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% load static %}
+{% block title %}Bridgenauts · Find UK roles that fit your master's{% endblock %}
+{% block description %}For international students on a UK master's: see 3 to 5 roles that fit your degree, then the licensed employers near you. Free to start.{% endblock %}
 {% block head_extra %}
-  <script type="module" src="{% static 'js/rotate.js' %}"></script>
   <script type="module" src="{% static 'js/pathway-hero.js' %}"></script>
   <script type="module" src="{% static 'js/reveal.js' %}"></script>
 {% endblock %}
 {% block content %}
 
-{# 1. Promise. A pathway drawn live: many streams merge into one route, with the steps on it. #}
+{# 1. Hero. One promise in the student's own terms, one action. The pathway scene stays behind it. #}
 <section class="pathway" id="top" data-pathway-hero>
   <canvas class="pathway__layer" data-layer="far" aria-hidden="true"></canvas>
   <canvas class="pathway__layer" data-layer="mid" aria-hidden="true"></canvas>
@@ -24,68 +25,162 @@
   </ol>
   <div class="container pathway__inner">
     <div class="pathway__top">
-      <p class="eyebrow">From degree to roles that fit.</p>
-      <h1 class="t-display pathway__title t-hero"><span class="orbit-line">Find your</span> <span class="orbit-line">path as</span> <span class="orbit-line"><span class="visually-hidden">a Business analyst, a Data analyst or an Administrator.</span><span aria-hidden="true" data-rotate="a Business analyst.|a Data analyst.|an Administrator.">a Business analyst.</span></span></h1>
-      <button type="button" class="rotate-toggle" data-rotate-toggle hidden>Pause words</button>
+      <p class="eyebrow">For international master's students in the UK</p>
+      <h1 class="t-display pathway__title">Not sure which UK job fits your master's? Start here.</h1>
     </div>
     <div class="pathway__band" data-pathway-band aria-hidden="true"></div>
     <div class="pathway__bottom">
-      <p class="t-list-copy hero-roles-note">Administrator is part-time work only. It does not lead to sponsorship.</p>
-      <p class="t-lead hero-lead">Bridgenauts helps international students in the UK work out which jobs fit them and which employers to approach.</p>
+      <p class="t-lead hero-lead">Tell us your degree and your city. We show 3 to 5 roles that fit, then the licensed employers near you. Free to start.</p>
       <div class="hero-actions">
         {% if user.is_authenticated %}
         <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>
         {% else %}
-        <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+        <a class="pill pill--primary" href="{% url 'register' %}">Create free account</a>
         {% endif %}
-        <a class="pill pill--secondary" href="{% url 'free_tools:how_it_works' %}">See how it works</a>
+        <a class="pill pill--secondary" href="#how">See how it works</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+      <p class="t-list-copy hero-note">Takes 2 minutes. No card. We never promise a job or a visa.</p>
       <p class="t-list-copy hero-note">{{ legal.independent }}</p>
     </div>
   </div>
 </section>
 
-<section class="chapter">
-  <div class="container">
-    <p class="t-lead hero-lead">Tell us your degree, your strengths, your city and the kind of work you want.<br>
-    Looking for full-time work with sponsorship? We show you roles that fit and licensed sponsors near you. Want part-time work while you study? We point you to roles that don't need a sponsor.<br>
-    We don't promise a job or a visa. We help you stop guessing and focus on the right places.</p>
+{# 2. The problem, in the words students use. #}
+<section class="task-section" aria-labelledby="problem-title">
+  <div class="container landing-block">
+    <h2 class="t-role-section-heading t-hero" id="problem-title">Job hunting in a new country is mostly guessing.</h2>
+    <ul class="problem-list t-lead">
+      <li>"I will take any job." Which ones are worth your time?</li>
+      <li>"Does this company even sponsor?" Most students find out after they apply.</li>
+      <li>"Which role fits my MSc?" With no UK work history, it is hard to guess.</li>
+    </ul>
+    <p class="t-lead">You do not need more job boards. You need a clearer aim.</p>
+    {% if not user.is_authenticated %}<a class="pill pill--primary" href="{% url 'register' %}">Create free account</a>{% endif %}
   </div>
 </section>
 
-<section class="task-section" aria-labelledby="tasks-title">
+{# 3. Trust: where the data comes from, said plainly. #}
+<section class="task-section" aria-labelledby="source-title">
   <div class="container">
-    <h2 class="t-role-section-heading t-hero" id="tasks-title">What you can do here</h2>
-    <ul class="tiles">
-      {% if user.is_authenticated %}{% url 'jobs:role_discover' as roles_url %}{% else %}{% url 'register' as roles_url %}{% endif %}
-      {% include "includes/tile.html" with name="role-desk" url=roles_url heading="Pick your role" line="Tell us your degree and see which roles fit it." alt="A desk with a laptop and graduation cap, and three signposts pointing to different buildings" %}
-      {% if user.is_authenticated %}{% url 'jobs:search' as search_url %}{% else %}{% url 'register' as search_url %}{% endif %}
-      {% include "includes/tile.html" with name="town" url=search_url heading="Find sponsors in your town" line="Search licensed sponsors by town or city." alt="A town of homes, an office, a college and a station, with one office entrance marked" %}
-      {% if user.is_authenticated %}{% url 'free_tools:visa_runway' as runway_url %}{% else %}{% url 'register' as runway_url %}{% endif %}
-      {% include "includes/tile.html" with name="runway" url=runway_url heading="See your visa time left" line="See how much time your Graduate visa gives you." alt="A long path with marker stones, its first stretch marked, and a gate at the far end" %}
+    <h2 class="visually-hidden" id="source-title">Where the list comes from</h2>
+    <ul class="trust-strip t-card-copy">
+      <li>Employer data comes from the gov.uk Register of Licensed Sponsors.</li>
+      {% if facts %}<li>Register published: {{ facts.register_published_on_label }}. {{ facts.unique_entries_label }} organisations on it.</li>{% endif %}
+      <li>Independent. Not linked to the UK government.</li>
+      <li><a href="{% url 'free_tools:how_it_works' %}">How the sponsor list works</a></li>
     </ul>
+  </div>
+</section>
+
+{# 4. How it works: three steps, one sketch each. #}
+<section class="task-section" id="how" aria-labelledby="how-title">
+  <div class="container">
+    <h2 class="t-role-section-heading t-hero" id="how-title">Three steps from degree to employers</h2>
+    <ol class="tiles steps">
+      {% include "includes/step.html" with number="1" name="role-desk-wide" heading="Tell us your degree, skills and city" line="It takes about 2 minutes. You can change it later." alt="A desk with a laptop and graduation cap, and three signposts pointing to different buildings" %}
+      {% include "includes/step.html" with number="2" name="empty-street" heading="See 3 to 5 roles that fit, with reasons" line="Each role says if it can lead to sponsorship, or if it suits part-time work better." alt="A quiet street corner with a signpost whose arrows point three ways" %}
+      {% include "includes/step.html" with number="3" name="town-wide" heading="See licensed employers near you" line="Pick a role to see employers that hold a licence in your city." alt="A town of homes, an office, a college and a station, with one office entrance marked" %}
+    </ol>
+    {% if not user.is_authenticated %}<a class="pill pill--primary" href="{% url 'register' %}">Start with my degree</a>{% endif %}
+  </div>
+</section>
+
+{# 5. A worked example. This is what other tools do not say: which roles can lead to sponsorship. #}
+<section class="task-section" aria-labelledby="example-title">
+  <div class="container landing-block">
+    <h2 class="t-role-section-heading t-hero" id="example-title">Example: an MSc in Business Management</h2>
+    <ul class="pillars pillars--two">
+      <li class="pillar">
+        <h3 class="t-role-tile-heading t-hero">Business analyst</h3>
+        <p class="t-role-tile-copy">Can lead to sponsorship, if the employer holds a licence and the pay meets the rules for your route.</p>
+      </li>
+      <li class="pillar">
+        <h3 class="t-role-tile-heading t-hero">Administrator</h3>
+        <p class="t-role-tile-copy">Does not lead to sponsorship. Good for part-time work while you study.</p>
+      </li>
+    </ul>
+    <p class="t-lead">Most tools show you jobs. We also tell you which roles can lead to sponsorship, and which are better for part-time work.</p>
+    {% if not user.is_authenticated %}<a class="pill pill--primary" href="{% url 'register' %}">See roles for my degree</a>{% endif %}
+  </div>
+</section>
+
+{# 6. Price: shown before the ask, so nothing is a surprise. #}
+<section class="task-section" aria-labelledby="price-title">
+  <div class="container landing-block">
+    <h2 class="t-role-section-heading t-hero" id="price-title">Free first. Pay {{ entry_price }} once, only if it helps.</h2>
+    <ul class="pillars pillars--two">
+      <li class="pillar">
+        <h3 class="t-role-tile-heading t-hero">Free</h3>
+        <p class="t-role-tile-copy">Your list of roles, and {{ free_employers }} employers on each shortlist.</p>
+      </li>
+      <li class="pillar">
+        <h3 class="t-role-tile-heading t-hero">{{ entry_price }}, one payment</h3>
+        <p class="t-role-tile-copy">Up to {{ paid_employers }} employers on each shortlist. No subscription.</p>
+      </li>
+    </ul>
+    {% if not user.is_authenticated %}<a class="pill pill--primary" href="{% url 'register' %}">Create free account</a>{% endif %}
+  </div>
+</section>
+
+{# 7. What this is not. #}
+<section class="task-section" aria-labelledby="not-title">
+  <div class="container">
     <div class="licence-tile" data-reveal>
       <img src="{% static 'images/sketches/licence-not-job-wide-480.webp' %}"
            srcset="{% static 'images/sketches/licence-not-job-wide-480.webp' %} 480w, {% static 'images/sketches/licence-not-job-wide-960.webp' %} 960w"
            sizes="(min-width: 900px) 40vw, 90vw" width="480" height="360" loading="lazy" decoding="async"
            alt="An office with a framed certificate on the wall, its door shut and nobody at reception">
       <div>
-        <h3 class="t-role-tile-heading t-hero">A licence is not a job offer</h3>
+        <h2 class="t-role-tile-heading t-hero" id="not-title">A licence is not a job offer</h2>
         <p class="t-role-tile-copy">A licence means an employer can sponsor. It does not mean they are hiring.</p>
+        <p class="t-role-tile-copy">{{ legal.licence_only }}</p>
+        <p class="t-role-tile-copy">We are not a job board. We do not promise a job, an interview or a visa. You apply on the employer's own site. We do not give immigration advice.</p>
+        <p class="t-role-tile-copy">Want part-time work while you study? Choose that when you sign up. We point you to roles that don't need a sponsor.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="task-section" aria-labelledby="source-title">
+{% if quiz_enabled and user.is_authenticated %}
+<section class="task-section">
   <div class="container">
-    <h2 class="visually-hidden" id="source-title">Where the list comes from</h2>
-    <ul class="trust-strip t-card-copy">
-      <li>Source: the gov.uk Register of Licensed Sponsors</li>
-      {% if facts %}<li>Register published: {{ facts.register_published_on_label }}</li>{% endif %}
-      <li><a href="{% url 'free_tools:how_it_works' %}">How the sponsor list works</a></li>
-    </ul>
+    <div class="pillar quiz-invite">
+      <h3 class="t-role-tile-heading t-hero">Roles to explore</h3>
+      <p class="t-role-tile-copy">A short quiz about the kind of work you enjoy.</p>
+      <a class="text-link" href="{% url 'quiz:start' %}">Not sure which role? Take the 4 minute quiz.</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 8. Questions, in a native accordion (works without JavaScript). #}
+<section class="task-section" aria-labelledby="faq-title">
+  <div class="container landing-block">
+    <h2 class="t-role-section-heading t-hero" id="faq-title">Questions students ask</h2>
+    <div class="faq">
+      <details><summary>Is this free?</summary><p>Yes, to start. You see your roles and {{ free_employers }} employers on each shortlist for free. {{ entry_price }} once unlocks up to {{ paid_employers }}.</p></details>
+      <details><summary>Do I need a visa sponsor?</summary><p>Only for a full-time job after your course, if you need sponsorship. Part-time work while you study does not need one.</p></details>
+      <details><summary>Will you find me a job?</summary><p>No. We help you choose roles and employers worth your time. You apply yourself.</p></details>
+      <details><summary>Is this immigration advice?</summary><p>No. Check your own visa conditions with your university or a regulated adviser.</p></details>
+      <details><summary>Where does the employer list come from?</summary><p>The gov.uk Register of Licensed Sponsors{% if facts %}, published {{ facts.register_published_on_label }}{% endif %}.</p></details>
+      <details><summary>Does a licence mean they are hiring?</summary><p>No. It means they can sponsor. Always check the employer's careers page.</p></details>
+      <details><summary>What do you do with my data?</summary><p>We keep your email, and the degree, skills and city you choose to add. We never store the text of your CV. You can change or delete your details on your account page.</p></details>
+      <details><summary>I am not on a master's. Can I use it?</summary><p>You can still try it. It is built with master's students in mind. Enter your degree and see what comes back.</p></details>
+      {% if invite_gate %}<details><summary>Why do I need an invite code?</summary><p>We are testing with a small group of students first. Use the link we sent you and the code fills in for you.</p></details>{% endif %}
+    </div>
+  </div>
+</section>
+
+{# 9. Final call. #}
+<section class="chapter chapter--closing">
+  <div class="container landing-block">
+    <h2 class="t-role-section-heading t-hero">Spend your time on roles that fit.</h2>
+    {% if user.is_authenticated %}
+    <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>
+    {% else %}
+    <a class="pill pill--primary" href="{% url 'register' %}">Create free account</a>
+    <a class="text-link" href="{% url 'login' %}">Already have an account? Log in</a>
+    {% endif %}
   </div>
 </section>
 

@@ -7,12 +7,13 @@ from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
+from accounts import feedback
 from accounts.models import Profile
 from jobs.models import Vacancy
 from reference.models import LaunchRole, SocOccupation, SocSicMap
 from reference.role_status import NOT_CHECKED, SHOWS_EMPLOYERS, public_status
 from sponsors.models import CompaniesHouseMatch, Sponsor
-from billing.tiers import EntitlementService
+from billing.tiers import EntitlementService, Tier, display_price
 from jobs.services import RoleDiscoveryService, ShortlistService
 
 
@@ -131,6 +132,8 @@ def shortlist(request):
         "shortlist_items": shortlist_items,
         "total": service.count_employers(open_codes, location, band),
         "paid": paid,
+        "paid_employers": PAID_EMPLOYERS,
+        "entry_price": display_price(Tier.ENTRY),
         "has_vacancies": Vacancy.objects.live().exists(),
         "selected_roles": selected_roles,
         "no_role": not role_codes,
@@ -148,4 +151,6 @@ def shortlist(request):
         "towns": [t for t in Sponsor.objects.filter(ingest__status="active").exclude(town="").values_list("town", flat=True).distinct().order_by("town")[:100] if t],
         "all_role_families": SocOccupation.objects.all().order_by("title"),
     }
+    if shortlist_items:  # only someone who has seen employers has used the shortlist
+        context["card"] = feedback.card(request, "shortlist", "Was this useful?")
     return render(request, "jobs/shortlist.html", context)

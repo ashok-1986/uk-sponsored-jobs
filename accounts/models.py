@@ -48,11 +48,33 @@ class Profile(models.Model):
     city = models.CharField(max_length=60, blank=True)
     visa_end_date = models.DateField(null=True, blank=True)
     role_codes = models.JSONField(default=list, blank=True)  # SOC 2020 codes the student chose
+    # The work-style quiz: six scores and when it was taken. The answers themselves are never stored.
+    interest_scores = models.JSONField(null=True, blank=True)
+    interest_taken_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = "profiles"
+
+
+class Feedback(models.Model):
+    """One answer per student per page. Answering again replaces it."""
+
+    ANSWERS = {
+        "shortlist": (("yes", "Yes"), ("no", "Not really")),
+        "pricing": (("yes", "Yes"), ("maybe", "Maybe"), ("no", "No")),
+    }
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="feedback")
+    page = models.CharField(max_length=20)
+    answer = models.CharField(max_length=10)
+    text = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now=True)  # when the latest answer was given
+
+    class Meta:
+        db_table = "feedback"
+        constraints = [models.UniqueConstraint(fields=["user", "page"], name="one_feedback_per_page")]
 
 
 class AuditLog(models.Model):

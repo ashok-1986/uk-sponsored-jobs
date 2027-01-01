@@ -43,7 +43,7 @@ main { display: block; }
    A white chapter is the default; the contrast and statement bands are the two departures. */
 .section { display: block; }
 
-.chapter { padding-block: var(--space-56); }
+.chapter { padding-block: var(--space-40); }
 
 .contrast-band {
   background-color: var(--color-mist);
@@ -96,7 +96,7 @@ main { display: block; }
   top: 0;
   z-index: 10;
   background-color: var(--color-canvas);
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .masthead {
@@ -308,6 +308,7 @@ main { display: block; }
   flex-direction: column;
   gap: var(--space-16);
 }
+.section-head:not(:last-child) { margin-bottom: var(--space-32); }
 .section-head--center { align-items: center; text-align: center; }
 .section-head__title { margin: 0; }
 .section-head__support { margin: 0; max-width: 56ch; color: var(--color-copy); }
@@ -347,6 +348,9 @@ main { display: block; }
 .numbered-card__title { margin: 0; }
 .numbered-card__copy { margin: 0; color: var(--color-copy); }
 .numbered-card__body { display: flex; flex-direction: column; gap: var(--space-16); } /* a tight title and description */
+/* Cards in a row share their rows, so the copy starts level when one title wraps. */
+.numbered-cards--level .numbered-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--space-16); }
+.numbered-cards--level .numbered-card__body { display: contents; }
 
 /* Capability row: an action and its result, beside documentary media. */
 .capability-list {
@@ -528,6 +532,7 @@ main { display: block; }
 .proof-cell__title { margin: 0; }
 .proof-cell__copy { margin: 0; color: var(--color-copy); }
 .proof-cell__link {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
@@ -678,7 +683,7 @@ section[id] { scroll-margin-top: var(--masthead-offset); }
 .plate-signal { fill: none; stroke: var(--color-marker); stroke-width: 2; stroke-linecap: round; }
 
 /* The dated proof closes the page: the ledger, then the utility footer. */
-.proof-ledger-wrap { margin-top: var(--space-48); }
+.proof-ledger-wrap { margin-top: var(--space-32); }
 .chapter--closing { padding-bottom: var(--space-120); }
 
 /* Main content: a container on any page that is not a full-bleed composition.
@@ -804,6 +809,19 @@ main > .licence-note { padding-top: 0; }
 button.footer-link { border: 0; background: none; cursor: pointer; }
 .footer-copyright { margin: 0; color: var(--color-ink); }
 .footer-note { max-width: 640px; margin: var(--space-24) 0 0; color: var(--color-copy); }
+/* 880px is 1.5 times the logo file; wider would blur it until there is a vector copy. */
+.footer-mark { max-width: 880px; margin: var(--space-40) auto 0; }
+.footer-mark img { display: block; width: 100%; height: auto; }
+.footer-mark__floor { overflow: clip; /* hidden would make this the scroll box that view() measures */ border-bottom: 1px solid var(--color-rule); }
+.footer-mark__reflection { aspect-ratio: 588 / 60; overflow: hidden; opacity: 0.14; mask-image: linear-gradient(to bottom, black, transparent); }
+.footer-mark__reflection img { rotate: x 180deg; }
+/* The logo rises out of the floor line as it scrolls into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-mark__floor img { animation: mark-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes mark-rise { from { translate: 0 100%; } }
 
 /* Breakpoint: 991px
    Below the wide composition the media hero and the three-zone masthead tighten. */
@@ -817,10 +835,15 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   .mechanism { align-items: start; }
 }
 
+/* Below the desktop composition the ledger cells follow their text. */
+@media (max-width: 767.98px) {
+  .proof-cell { min-height: 0; }
+}
+
 /* Breakpoint: 768px — the desktop composition. */
 @media (min-width: 768px) {
-  .masthead { padding-block: var(--space-28); }
-  .chapter { padding-block: var(--space-120); }
+  .masthead { padding-block: var(--space-16); }
+  .chapter { padding-block: var(--space-56); }
   .contrast-band, .statement-band { padding-block: var(--space-112); }
   main > .container { padding-block: var(--space-32) var(--space-112); }
   .section--lead .container { padding-block: var(--space-56) var(--space-120); }
@@ -1313,6 +1336,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   flex-wrap: wrap;
   margin-top: var(--space-16);
 }
+.form-actions--start { justify-content: flex-start; align-items: center; }
 
 /* Part-time role rows: name above the NHS Jobs button on a phone, side by side from 768px */
 .result-item--search { grid-template-columns: 1fr; gap: var(--space-12); }
@@ -1433,8 +1457,6 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 
 /* The changing headline word, its pause control and the part-time note. */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.rotate-toggle { min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-ink); font: var(--type-utility); text-decoration: underline; cursor: pointer; }
-.rotate-toggle[hidden] { display: none; }
 .hero .hero-roles-note { margin-top: var(--space-16); }
 
 /* Three pillars: plain panels, one line each. */
@@ -1444,6 +1466,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 .pillar p { margin: var(--space-8) 0 0; }
 @media (min-width: 768px) {
   .pillars { grid-template-columns: repeat(3, 1fr); }
+  .pillars--two { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* Waiting for role discovery: the label always, an indeterminate ink bar only when motion is allowed. */
@@ -1490,9 +1513,9 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 }
 
 /* The main action has to stick out of the scene: solid ink with light text (the marker yellow stays a small mark, per the style rules). */
-.pathway .pill--primary { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-white); }
-.pathway .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
-@media (hover: hover) and (pointer: fine) { .pathway .pill--primary:hover { background-color: var(--color-white); color: var(--color-ink); } }
+.pill--solid, .pathway .pill--primary { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-white); }
+.pill--solid:active, .pathway .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .pill--solid:hover, .pathway .pill--primary:hover { background-color: var(--color-white); color: var(--color-ink); } }
 /* Phones: the scene gets a clear band of its own between the headline and the small text.
    The band shrinks on short screens so "Create account" stays on the first screen. */
 .pathway__band { display: none; }
@@ -1523,10 +1546,39 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 :root h3 { font-size: clamp(1.25rem, 1.667vw, 1.5rem); line-height: 1.2; overflow-wrap: break-word; }
 :root h1.t-hero { font-size: clamp(3rem, 9.375vw, 7.5rem); line-height: 1; }
 :root h2.t-hero { font-size: clamp(2rem, 4.375vw, 3.5rem); line-height: 1.1; }
+:root h2.t-chapter { font-size: clamp(1.5rem, 3.334vw, 3rem); line-height: 1.1; } /* How it works: chapters that hold their own under the large headline */
 :root h3.t-hero { font-size: clamp(1.5rem, 2.5vw, 2rem); }
 
 /* One field above its button. */
 .search-form.search-form--stack { grid-template-columns: 1fr; width: 100%; max-width: 560px; }
+
+.match-steps { display: grid; gap: var(--space-24); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.match-steps li { padding-top: var(--space-12); border-top: 1px solid var(--color-ink); counter-increment: step; }
+.match-steps li::before { content: counter(step); display: block; font: var(--type-display); }
+/* A ruled list: heading beside its line from 768px, stacked on a phone. */
+.ruled-list { margin: 0; padding: 0; list-style: none; }
+.ruled-list li { display: grid; gap: var(--space-8); padding-block: var(--space-16); border-top: 1px solid var(--color-ink); }
+.ruled-list h3, .ruled-list p { margin: 0; }
+.ruled-list p { color: var(--color-copy); }
+/* About 70 characters a line. */
+.hero-screen .hero-lead.measure, .measure, .ruled-list p, .results-note { max-width: 50ch; }
+.evidence-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-24); margin: 0 0 var(--space-8); padding: var(--space-16) 0 0; list-style: none; border-top: 1px solid var(--color-ink); }
+/* How it works: the recorded figures under the headline, and a bar per match band. */
+.hero-screen h1.t-hero { text-wrap: balance; }
+.hero-figures { display: grid; gap: var(--space-24); margin: var(--space-48) 0 0; padding: 0; list-style: none; color: var(--color-copy); }
+.hero-figures li { padding-top: var(--space-16); border-top: 1px solid var(--color-ink); }
+.hero-figures__value { display: block; font: var(--type-display); font-size: clamp(2.5rem, 5.5vw, 4.5rem); line-height: 1.1; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.band-bar { display: block; width: 100%; height: 8px; margin-top: var(--space-8); fill: var(--color-ink); }
+@media (max-width: 599.98px) { .dated-table th[scope="row"] { width: 1%; } } /* the explanation needs the width, not the bar */
+@media (min-width: 768px) {
+  .match-steps { grid-template-columns: repeat(4, 1fr); }
+  .ruled-list li { grid-template-columns: 1fr 2fr; gap: var(--space-24); }
+  .hero-figures { grid-template-columns: repeat(3, 1fr); }
+}
+h2, h3 { text-wrap: balance; } /* not h1: the home headline swaps words and would re-wrap */
+p { text-wrap: pretty; }
+::selection { background-color: var(--color-ink); color: var(--color-panel); }
+.dated-table { font-variant-numeric: tabular-nums; }
 
 /* Off screen until a keyboard reaches it. */
 .skip-link { position: absolute; left: var(--space-16); top: var(--space-16); z-index: 100; padding: var(--space-8) var(--space-16); background: var(--color-white); color: var(--color-ink); font: var(--type-utility); }
@@ -1543,3 +1595,41 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
   border-radius: var(--radius-pill);
   font: var(--type-eyebrow);
 }
+
+/* Quiz: one full-width button per answer. */
+.quiz-answers { display: grid; gap: var(--space-12); align-self: stretch; max-width: 28rem; }
+.quiz-result .pillars { align-self: stretch; grid-template-columns: minmax(0, 1fr); }
+.quiz-result .pill { max-width: 100%; white-space: normal; text-align: center; }
+.quiz-invite { display: grid; gap: var(--space-12); justify-items: start; margin-top: var(--space-24); }
+.quiz-invite h3, .quiz-invite p { margin: 0; }
+
+.feedback { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-24); margin: 0 0 var(--space-16); padding: 0; border: 0; }
+.feedback legend { margin-bottom: var(--space-16); padding: 0; }
+.feedback__choice { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 44px; }
+
+/* Landing page for master's students: problem list, steps, example, FAQ. Tokens only, no new colours. */
+.landing-block { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); }
+.landing-block > * { margin: 0; }
+.landing-block .t-role-section-heading { margin-bottom: 0; max-width: 24ch; }
+.landing-block .t-lead { max-width: 60ch; }
+.problem-list { display: grid; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.steps .step__number { margin: var(--space-16) 0 var(--space-8); color: var(--color-copy); }
+.steps .tile__art img { object-fit: cover; }
+.steps + .pill { margin-top: var(--space-32); }
+.faq { display: grid; width: 100%; max-width: 70ch; border-top: 1px solid var(--color-rule); }
+.faq details { border-bottom: 1px solid var(--color-rule); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: 56px; padding-block: var(--space-12); cursor: pointer; list-style: none; font: var(--role-tile-heading); letter-spacing: var(--role-tile-heading-track); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; font: var(--type-action); }
+.faq details[open] summary::after { content: "\2212"; }
+.faq summary:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.faq details p { margin: 0 0 var(--space-16); max-width: 60ch; font: var(--role-tile-copy); letter-spacing: var(--role-tile-copy-track); }
+.password-toggle { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.password-toggle:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.chapter--closing .text-link { margin-top: calc(var(--space-8) * -1); }
+.landing-block > .pillars, .landing-block > .faq, .landing-block > .problem-list { align-self: stretch; }
+/* The sign-up button has to stick out: solid ink with light text, like the hero's. */
+.task-section .pill--primary, .chapter--closing .pill--primary { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-white); }
+.task-section .pill--primary:active, .chapter--closing .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .task-section .pill--primary:hover, .chapter--closing .pill--primary:hover { background-color: var(--color-white); color: var(--color-ink); } }
+@media (max-width: 599px) { .landing-block > .pill, .steps + .pill { width: 100%; } }

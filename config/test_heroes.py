@@ -14,7 +14,8 @@ class HeroLabelTests(TestCase):
         labels = {
             "register": "Get started", "check_email": "One more step", "login": "Welcome back",
             "password_reset": "Password", "password_reset_done": "Password",
-            "password_reset_complete": "Password", "free_tools:how_it_works": "Our method",
+            "password_reset_complete": "Password",
+            # How it works is left out: its opening is the owner's Orbit Hero, which has no label above the title.
             "jobs:employer_check": "Check an employer",
         }
         for name, label in labels.items():

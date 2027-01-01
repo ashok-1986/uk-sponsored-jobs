@@ -77,6 +77,14 @@ class SketchStateTests(TestCase):
                 self.assertIn(line, html)
                 self.assert_one_sketch(html, lazy=True)
 
+    def test_no_matching_role_has_a_heading_and_advice_for_what_was_typed(self):
+        self.signed_in()
+        url = reverse("jobs:role_discover")
+        html = self.client.get(url + "?skills=zzzzzzzz").content.decode()
+        self.assertIn('<h2 class="eyebrow">No matches</h2>', html)
+        self.assertIn("Try adding more skills.", html)
+        self.assertNotIn("broader degree", html)
+
     def test_role_start_and_cv_pages_carry_their_sketch(self):
         self.signed_in()
         html = self.client.get(reverse("jobs:role_discover")).content.decode()

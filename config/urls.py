@@ -4,7 +4,9 @@ from django.shortcuts import redirect
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from billing.views import pricing
 from config import views
+from numerology.views import numerology
 
 
 def staff_login(request):
@@ -27,6 +29,9 @@ urlpatterns = [
     path("disciplines/", include("disciplines.urls")),
     path("legal/", include("legal.urls")),
     path("billing/", include("billing.urls")),
+    path("pricing/", pricing, name="pricing"),
+    path("quiz/", include("quiz.urls")),
+    path("for-fun/numerology/", numerology, name="numerology"),
     path("", include("free_tools.urls")),
     path("", include("accounts.urls")),
 ]
