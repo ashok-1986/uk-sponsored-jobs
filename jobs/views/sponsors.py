@@ -31,6 +31,8 @@ def job_search(request):
     # Old links carry ?town=; it means the same city.
     town = request.GET.get("town", "").strip()
     city = request.GET.get("city", "").strip() or clean_city(town)
+    if city and not clean_city(city):  # the form sends an old ?town= value back as city
+        town, city = city, ""
 
     # Base queryset: sponsors with their match data
     sponsors = Sponsor.objects.select_related("ch_match").filter(
@@ -58,8 +60,9 @@ def job_search(request):
     ).distinct().order_by("route")
     bands = CompaniesHouseMatch.Band.choices
     cities = city_options()
-    if city and city not in cities:  # keep the chosen city selected even when it is a small one
-        cities.append(city)
+    selected = city or town
+    if selected and selected not in cities:  # keep the choice selected, so changing another filter keeps it
+        cities.append(selected)
 
     context = {
         "results": sponsors[:50],
@@ -67,7 +70,7 @@ def job_search(request):
         "query": query,
         "selected_route": route,
         "selected_band": band,
-        "selected_city": city or town,
+        "selected_city": selected,
         "any_companies": CHCompany.objects.filter(
             company_number__in=CompaniesHouseMatch.objects.values("company_number")
         ).exists(),

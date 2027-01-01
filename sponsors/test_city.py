@@ -18,6 +18,7 @@ class CleanCityTests(SimpleTestCase):
             "160 LONDON ROAD": "", "High Street": "", "Acorn House": "", "": "", ",": "",
             "BROADWAY": "Broadway", "CHESTER-LE-STREET": "Chester-le-Street", "KING'S LYNN": "King's Lynn", "STOKE-ON-TRENT": "Stoke-on-Trent",
             "newcastle upon tyne": "Newcastle upon Tyne",
+            "Street": "Street", "Chester Le Street": "Chester-le-Street", "CHESTER LE STREET": "Chester-le-Street",
         }
         for raw, city in cases.items():
             with self.subTest(raw=raw):
@@ -58,6 +59,14 @@ class SponsorPageTests(TestCase):
             with self.subTest(query=query):
                 total = self.client.get(f"{reverse('jobs:search')}?{query}").context["total"]
                 self.assertEqual(total, 0 if "London" in query else 5)
+
+    def test_old_town_link_survives_a_filter_change(self):
+        Sponsor.objects.filter(pk=self.sponsors[0].pk).update(town="High Street", city="")
+        self.client.force_login(self.user)
+        response = self.client.get(f"{reverse('jobs:search')}?town=High+Street")
+        self.assertIn("High Street", response.context["cities"])
+        again = self.client.get(f"{reverse('jobs:search')}?city=High+Street&route=Skilled+Worker")
+        self.assertEqual(again.context["total"], 1)
 
     def test_backfill_sets_city(self):
         Sponsor.objects.update(city="")
