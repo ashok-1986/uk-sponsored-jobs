@@ -34,7 +34,9 @@ class GraduateVisaLengthTests(TestCase):
 class HowItWorksSignUpTests(TestCase):
     def test_a_visitor_is_offered_an_account_twice_and_a_student_is_not(self):
         url = reverse("free_tools:how_it_works")
-        # The in-page offer (signup.html) shows twice; the header and menu add their own button.
-        self.assertContains(self.client.get(url), "Already have one? Log in", count=2)
+        # The hero button and the closing offer; the header and menu add their own buttons.
+        response = self.client.get(url)
+        self.assertContains(response, "pill--solid", count=1)
+        self.assertContains(response, "Already have one? Log in", count=1)
         member = MemberClient()
         self.assertNotContains(member.get(url), "Create free account")
