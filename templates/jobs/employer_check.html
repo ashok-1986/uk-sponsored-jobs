@@ -6,8 +6,8 @@
   <div class="container">
     <div class="hero">
       <p class="eyebrow">Check an employer</p>
-      <h1 class="t-display">Is this employer on the sponsor register?</h1>
-      <p class="t-lead hero-lead">Enter the employer's legal company name. For several employers, put one name on each line (up to 20).</p>
+      <h1 class="t-display">Does this employer hold a sponsor licence?</h1>
+      <p class="t-lead hero-lead">Type the employer's legal company name and see if it is on the gov.uk register. To check several, put one name on each line (up to 20).</p>
 
     <form class="search-form search-form--stack" method="get" action="{% url 'jobs:employer_check' %}#results">
       <div class="search-form__row">
@@ -15,7 +15,7 @@
         <textarea class="search-form__input" id="id_q" name="q" rows="4">{{ query }}</textarea>
       </div>
       <div class="search-form__actions">
-        <button type="submit" class="pill pill--primary">Check register</button>
+        <button type="submit" class="pill pill--primary">Check this employer</button>
       </div>
     </form>
     </div>
@@ -24,6 +24,11 @@
 
 <section class="chapter" id="results">
   <div class="container">
+    {% if not verdicts and not blank and not too_short %}
+    <div class="sketch-single">
+      {% include "includes/sketch.html" with name="employer-check" alt="A street of terraced buildings with a magnifying glass over one front door marked in yellow: look up one employer at a time" %}
+    </div>
+    {% endif %}
     {% if blank %}<p class="t-list-copy error-text" role="alert">Type an employer's legal name, then check the register.</p>{% endif %}
     {% for name in too_short %}
     <p class="t-list-copy">Too short to search: {{ name }}. Type the full legal name of the employer.</p>
