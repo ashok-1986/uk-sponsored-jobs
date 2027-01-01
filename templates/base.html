@@ -33,7 +33,7 @@
         <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>
         {% else %}
         <a class="masthead-link masthead-login" href="{% url 'login' %}"{% if request.resolver_match.view_name == 'login' %} aria-current="page"{% endif %}>Log in</a>
-        <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+        <a class="pill pill--primary" href="{% url 'register' %}">Create free account</a>
         {% endif %}
         <button class="pill pill--secondary masthead-menu" type="button" popovertarget="account-sheet" aria-controls="account-sheet">Menu</button>
       </div>
