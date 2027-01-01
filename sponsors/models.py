@@ -36,6 +36,7 @@ class Sponsor(models.Model):
     organisation_name = models.CharField(max_length=500)
     normalised_name = models.CharField(max_length=500)
     town = models.CharField(max_length=200, blank=True)
+    city = models.CharField(max_length=200, blank=True, default="", db_default="")  # clean_city(town)
     county = models.CharField(max_length=200, blank=True)
     type_rating = models.CharField(max_length=200, blank=True)
     route = models.CharField(max_length=200, blank=True)

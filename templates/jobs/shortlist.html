@@ -137,7 +137,7 @@
       {% for item in shortlist_items %}
       <li class="result-item">
         <div class="result-item__main">
-          <h3 class="result-item__name">{{ item.organisation_name }}</h3>
+          <h3 class="result-item__name"><a href="{% url 'jobs:sponsor_detail' item.sponsor_id %}">{{ item.organisation_name }}</a></h3>
           <div class="result-item__meta">
             <span class="result-item__route t-eyebrow">{{ item.route }}</span>
             {% if item.town %}

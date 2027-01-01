@@ -9,6 +9,7 @@ urlpatterns = [
     path("discover/", views.role_discover, name="role_discover"),
     path("discover/save-degree/", views.save_degree, name="save_degree"),
     path("check/", views.employer_check, name="employer_check"),
+    path("sponsors/<int:pk>/", views.sponsor_detail, name="sponsor_detail"),
     path("part-time/", views.part_time, name="part_time"),
     path("shortlist/", views.shortlist, name="shortlist"),
     path("cv-pack/", views.cv_pack, name="cv_pack"),

@@ -16,3 +16,21 @@ def normalise_name(name):
     while words and words[-1] in LEGAL_SUFFIXES:
         words.pop()
     return " ".join(words)
+
+
+_STREET = re.compile(r"\b(road|street|lane|way|avenue|house)\b", re.IGNORECASE)
+_SMALL_WORDS = {"on", "upon", "under", "le", "in", "de", "and", "of", "the"}
+
+
+def clean_city(raw):
+    """A city name from the register's free-text town column, or "" when it is not one (a street address)."""
+    parts = (part.strip(" .,;:'\"-()") for part in " ".join(raw.split()).split(","))
+    text = next((part for part in parts if part), "")  # ",London" and "London, UK" both read London
+    if not text or re.search(r"\d", text) or _STREET.search(text):
+        return ""
+
+    def case(match):
+        word = match.group().lower()
+        return word if word in _SMALL_WORDS and match.start() else word.capitalize()
+
+    return re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*", case, text)
