@@ -25,40 +25,19 @@
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">About the role</p>
-      <h2 class="t-heading section-head__title">{{ vacancy.title }}</h2>
+      <h2 class="t-heading section-head__title">Role details</h2>
     </div>
 
-    <div class="vacancy-meta">
-      <dl class="vacancy-meta__list">
-        <dt class="t-eyebrow">Employment type</dt>
-        <dd class="t-body">{{ vacancy.get_employment_type_display }}</dd>
-
-        <dt class="t-eyebrow">Location</dt>
-        <dd class="t-body">{{ vacancy.location|default:"Not specified" }}</dd>
-
-        <dt class="t-eyebrow">Remote type</dt>
-        <dd class="t-body">{{ vacancy.get_remote_type_display }}</dd>
-
-        {% if vacancy.salary_text %}
-        <dt class="t-eyebrow">Salary</dt>
-        <dd class="t-body">{{ vacancy.salary_text }}</dd>
-        {% endif %}
-
-        <dt class="t-eyebrow">Sponsor licence</dt>
-        <dd class="t-body">{{ vacancy.verdict|capfirst }}</dd>
-
-        <dt class="t-eyebrow">Source</dt>
-        <dd class="t-body">{{ vacancy.get_source_display }}</dd>
-
-        <dt class="t-eyebrow">Posted</dt>
-        <dd class="t-body">{{ vacancy.posted_at|date:"j F Y"|default:"Not specified" }}</dd>
-
-        {% if vacancy.expires_at %}
-        <dt class="t-eyebrow">Expires</dt>
-        <dd class="t-body">{{ vacancy.expires_at|date:"j F Y" }}</dd>
-        {% endif %}
-      </dl>
-    </div>
+    <ul class="ruled-list">
+      <li><h3 class="t-lead">Employment type</h3><p>{{ vacancy.get_employment_type_display }}</p></li>
+      <li><h3 class="t-lead">Location</h3><p>{{ vacancy.location|default:"Not specified" }}</p></li>
+      <li><h3 class="t-lead">Remote type</h3><p>{{ vacancy.get_remote_type_display }}</p></li>
+      {% if vacancy.salary_text %}<li><h3 class="t-lead">Salary</h3><p>{{ vacancy.salary_text }}</p></li>{% endif %}
+      <li><h3 class="t-lead">Sponsor licence</h3><p>{{ vacancy.verdict|capfirst }}</p></li>
+      <li><h3 class="t-lead">Source</h3><p>{{ vacancy.get_source_display }}</p></li>
+      <li><h3 class="t-lead">Posted</h3><p>{{ vacancy.posted_at|date:"j F Y"|default:"Not specified" }}</p></li>
+      {% if vacancy.expires_at %}<li><h3 class="t-lead">Expires</h3><p>{{ vacancy.expires_at|date:"j F Y" }}</p></li>{% endif %}
+    </ul>
   </div>
 </section>
 

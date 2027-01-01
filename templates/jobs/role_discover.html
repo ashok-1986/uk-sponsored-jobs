@@ -85,7 +85,7 @@
             <strong>From your degree:</strong>
             <ul>
               {% for subject, reason in family.degree_reasons %}
-              <li>{{ subject }} — {{ reason }}</li>
+              <li>{{ subject }}: {{ reason }}</li>
               {% endfor %}
             </ul>
             {% endif %}
@@ -130,7 +130,7 @@
 {% elif searched %}
 <section class="chapter chapter--closing">
   <div class="container">
-    <h2 class="eyebrow">No matches</h2>
+    <div class="section-head section-head--center"><h2 class="eyebrow">No matches</h2></div>
     {% url 'jobs:role_discover' as start_url %}
     {% if degree %}
     {% include "includes/empty.html" with line="No role families found. Try a broader degree." href=start_url|add:"?degree=&skills=" button="Start again" %}

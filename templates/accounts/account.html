@@ -5,7 +5,7 @@
   <div class="container">
     <div class="hero">
       <p class="eyebrow">{{ profile.get_mode_display }}</p>
-      <h1 class="t-heading">Your account</h1>
+      <h1 class="t-display">Your account</h1>
       <p class="t-lead hero-lead">Signed in as {{ user.email }}.</p>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
@@ -48,7 +48,10 @@
 {% if saved_roles %}
 <section class="chapter">
   <div class="container">
-    <h2 class="t-heading">Your saved roles</h2>
+    <div class="section-head">
+      <p class="eyebrow">Saved roles</p>
+      <h2 class="t-heading section-head__title">Your saved roles</h2>
+    </div>
     <ul class="pillars dashboard">
       {% for role in saved_roles %}<li class="pillar"><p class="t-body">{{ role.title }}</p></li>{% endfor %}
     </ul>
@@ -59,7 +62,10 @@
 
 <section class="chapter">
   <div class="container">
-    <h2 class="t-heading">Your profile</h2>
+    <div class="section-head">
+      <p class="eyebrow">Details</p>
+      <h2 class="t-heading section-head__title">Your profile</h2>
+    </div>
     {% include "includes/sketch.html" with name="account-desk" alt="A desk by a window with a notebook, a pencil and a folder with one line marked in yellow: your details and saved roles live here" %}
     <ul class="ruled-list">
       <li><h3 class="t-lead">Degree</h3><p>{{ profile.degree|default:"Not set" }}</p></li>
@@ -74,19 +80,18 @@
 
 <section class="chapter">
   <div class="container">
-    <ul class="pillars pillars--two dashboard">
-      <li class="pillar">
-        <h2 class="t-lead">Your data</h2>
-        <p class="t-list-copy"><a class="text-link" href="{% url 'legal:privacy' %}">What we keep and why</a></p>
-        {% if profile.interest_scores %}
-        <p class="t-body">We keep your quiz result from {{ profile.interest_taken_at|date:"j F Y"|default:"an earlier visit" }}.</p>
-        <form method="post" action="{% url 'quiz:delete' %}">
-          {% csrf_token %}
-          <button type="submit" class="pill pill--secondary">Delete my quiz result</button>
-        </form>
-        {% endif %}
-      </li>
-    </ul>
+    <div class="section-head">
+      <p class="eyebrow">Privacy</p>
+      <h2 class="t-heading section-head__title">Your data</h2>
+    </div>
+    <p class="t-list-copy"><a class="text-link" href="{% url 'legal:privacy' %}">What we keep and why</a></p>
+    {% if profile.interest_scores %}
+    <p class="t-body">We keep your quiz result from {{ profile.interest_taken_at|date:"j F Y"|default:"an earlier visit" }}.</p>
+    <form method="post" action="{% url 'quiz:delete' %}">
+      {% csrf_token %}
+      <button type="submit" class="pill pill--secondary">Delete my quiz result</button>
+    </form>
+    {% endif %}
   </div>
 </section>
 {% endblock %}
