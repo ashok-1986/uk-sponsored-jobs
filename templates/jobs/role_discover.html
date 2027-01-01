@@ -93,7 +93,7 @@
             <strong>From your skills:</strong>
             <ul>
               {% for skill, reason in family.skill_reasons %}
-              <li>{{ skill }} — {{ reason }}</li>
+              <li>{{ skill }}: {{ reason }}</li>
               {% endfor %}
             </ul>
             {% endif %}
