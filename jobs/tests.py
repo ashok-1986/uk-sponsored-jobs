@@ -334,7 +334,7 @@ class ShortlistCapTests(TestCase):
             self.assertNotContains(response, hidden)
         self.assertEqual(shown, self.names(self.page()))  # a reload must not reveal other names
         self.assertNotContains(response, "Creative Worker")
-        self.assertContains(response, "The free view is showing 3 of ")
+        self.assertContains(response, "You are seeing 3 of 5 matching employers. The £9.99 plan shows up to 50.")
 
     def test_free_account_is_capped_too(self):
         self.assertEqual(len(self.names(self.page(Tier.FREE))), 3)
@@ -354,7 +354,14 @@ class ShortlistCapTests(TestCase):
     def test_entry_sees_every_match(self):
         response = self.page(Tier.ENTRY)
         self.assertEqual(len(self.names(response)), 5)
-        self.assertNotContains(response, "The free view is showing")
+        self.assertNotContains(response, "You are seeing")
+
+    def test_a_free_student_with_three_matches_or_fewer_is_not_sold_an_upgrade(self):
+        Sponsor.objects.filter(normalised_name__in=["FAKE D", "FAKE E"]).delete()
+        response = self.page(Tier.FREE)
+        self.assertEqual(response.context["total"], 3)
+        self.assertNotContains(response, "You are seeing")
+        self.assertNotContains(response, "Unlock up to")
 
     def test_an_old_single_scan_buyer_still_sees_every_match(self):
         self.assertEqual(len(self.names(self.page(Tier.SINGLE_SCAN))), 5)
