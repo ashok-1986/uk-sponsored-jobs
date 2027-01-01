@@ -7,6 +7,7 @@ Re-read the checkout from SumUp before changing an order (sync_order).
 import json
 import logging
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required, login_required
@@ -16,13 +17,20 @@ from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from sumup import Sumup
 
+from accounts import feedback
 from billing.models import Order, Tier, Entitlement
-from jobs.services import EntitlementService
+from billing.tiers import TIERS, EntitlementService, display_price
+from jobs.views.roles import FREE_EMPLOYERS, PAID_EMPLOYERS
 
 logger = logging.getLogger(__name__)
+
+
+def shortlist_filters(params) -> dict:
+    """The shortlist's location and match-quality filters, carried through checkout so they survive payment."""
+    return {key: params[key][:100] for key in ("location", "band") if params.get(key)}
 
 
 def get_sumup_client():
@@ -30,18 +38,31 @@ def get_sumup_client():
     return Sumup(api_key=settings.SUMUP_API_KEY)
 
 
+@login_not_required
+@require_GET
+def pricing(request):
+    return render(request, "billing/pricing.html", {
+        "entry_price": display_price(Tier.ENTRY),
+        "free_employers": FREE_EMPLOYERS,
+        "paid_employers": PAID_EMPLOYERS,
+        "card": feedback.card(request, "pricing", f"Would you pay {display_price(Tier.ENTRY)} for this?"),
+    })
+
+
 @login_required
-@require_POST
+@require_http_methods(["GET", "POST"])
 def checkout_start(request, tier: str):
-    """Create a SumUp checkout session for the given tier."""
+    """Create a SumUp checkout session for the given tier. Only a POST does."""
+    # A GET is what login sends after a session timed out under the button: back to the button, nothing created.
+    if request.method == "GET":
+        return redirect("jobs:shortlist")
     if tier not in dict(Tier.choices):
         return JsonResponse({"error": "Invalid tier"}, status=400)
 
     if tier == Tier.FREE:
         return redirect("jobs:shortlist")
 
-    # Only Entry is delivered. Direction and Conversion wait for the AI features; old keys are not sold.
-    if tier != Tier.ENTRY:
+    if not TIERS[tier].buyable:
         return JsonResponse({"error": "Not yet available"}, status=400)
 
     amount_pence = EntitlementService.get_price(tier)
@@ -67,17 +88,20 @@ def checkout_start(request, tier: str):
             amount=amount_pence / 100.0,  # SumUp expects amount in major currency units
             currency="GBP",  # sumup.types.Currency is a Literal type, not an enum
             merchant_code=settings.SUMUP_MERCHANT_CODE,
-            description=f"UK Sponsorship Portal - {Tier(tier).label}",
+            description=f"Bridgenauts - {Tier(tier).label}",
             # return_url is SumUp's server-to-server callback; redirect_url is where the payer's browser lands.
             return_url=request.build_absolute_uri(reverse("billing:sumup_webhook")),
-            redirect_url=request.build_absolute_uri(f"{reverse('billing:checkout_success')}?order={order.id}"),
+            redirect_url=request.build_absolute_uri(
+                f"{reverse('billing:checkout_success')}?{urlencode({'order': order.id, **shortlist_filters(request.POST)})}"
+            ),
             hosted_checkout={"enabled": True},
         )
     except Exception as e:
         logger.error(f"SumUp checkout creation failed: {e}")
         order.status = Order.Status.FAILED
         order.save()
-        return JsonResponse({"error": "Payment service unavailable"}, status=503)
+        error = "The payment service is unavailable, so nothing was charged. Try again later."
+        return render(request, "billing/checkout_error.html", {"error": error}, status=503)
 
     # Store checkout ID on order
     order.provider = "sumup"
@@ -152,6 +176,7 @@ def checkout_success(request):
 
     if order.status == Order.Status.PAID:
         context = {"tier": order.get_tier_display(), "cv_pack": EntitlementService.can_access(order.tier, "cv_pack")}
+        context["filters"] = urlencode(shortlist_filters(request.GET))
         return render(request, "billing/checkout_success.html", context)
     if order.status == Order.Status.PENDING:
         error = "Your payment is still processing. Refresh this page in a minute."
@@ -163,10 +188,6 @@ def checkout_success(request):
 @login_required
 @require_GET
 def checkout_cancel(request):
-    """Handle cancelled checkout."""
-    order_id = request.GET.get("order_id")
-    if order_id:
-        Order.objects.filter(id=order_id, user=request.user, status=Order.Status.PENDING).update(
-            status=Order.Status.FAILED
-        )
+    """The payer left the checkout. A GET can be triggered by a link, so it changes nothing:
+    sync_order settles the order from SumUp's own status."""
     return render(request, "billing/checkout_cancel.html")

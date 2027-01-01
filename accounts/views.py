@@ -1,30 +1,35 @@
-from django.contrib.auth import views as auth_views
+from django.contrib.auth import login, views as auth_views
 from django.contrib.auth.decorators import login_not_required, login_required
-from django.contrib.auth.hashers import make_password
 from django.core import signing
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_http_methods
+from django.http import HttpResponseBadRequest
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, send_already_registered, send_verification
-from accounts.forms import LoginForm, RegisterForm
+from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
+from accounts.forms import LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
 from accounts.models import Profile, User
 from accounts.security import audit, client_ip, over_limit, private_hash, rate_limited
+from free_tools.views import SOON_DAYS, days_until
+from reference.models import SocOccupation
 
 HOUR, QUARTER_HOUR = 60 * 60, 15 * 60  # rate-limit windows, PLAN.md A6
 
 
-def message(request, heading, *paragraphs, action=None, status=200):
-    context = {"heading": heading, "paragraphs": paragraphs, "action": action}
+def message(request, heading, *paragraphs, eyebrow="One more step", action=None, status=200):
+    context = {"eyebrow": eyebrow, "heading": heading, "paragraphs": paragraphs, "action": action}
     return render(request, "accounts/message.html", context, status=status)
 
 
 @login_not_required
 @require_http_methods(["GET", "POST"])
 def register(request):
-    form = RegisterForm(request.POST if request.method == "POST" else None)
+    # An invite link fills the field in. The code is only checked on submit, under the rate limit, so opening
+    # links cannot be used to guess it. The form posts to the bare path, keeping the code out of later addresses.
+    invite = request.GET.get("invite", "")[:64]
+    form = RegisterForm(request.POST if request.method == "POST" else None, initial={"invite_code": invite})
     if request.method == "POST":
         if over_limit(("register:ip", client_ip(request), 5, HOUR)):
             return rate_limited(request)
@@ -32,19 +37,27 @@ def register(request):
             email, password, mode = (form.cleaned_data[key] for key in ("email", "password", "mode"))
             existing = User.objects.filter(email=email).first()
             sent = True
+            sign_in_for = 0  # 0 means the link will not sign this browser in
             if existing is None:
                 try:
                     with transaction.atomic():
                         user = User.objects.create_user(email, password)
                         Profile.objects.create(user=user, mode=mode)
                     sent = send_verification(request, user)
+                    sign_in_for = user.pk
                     audit(request, "register", user=user)
                 except IntegrityError:  # same email registered a moment ago
                     existing = User.objects.get(email=email)
             if existing is not None:
-                make_password(password)  # same hashing work either way, so timing reveals nothing
-                sent = send_already_registered(request, email)
+                matches = existing.check_password(password)  # one password hash either way, so timing reveals nothing
+                if existing.email_verified_at is None:  # never confirmed: a new link helps, "you already have an account" does not
+                    sent = send_verification(request, existing)
+                    if matches:  # a different password means someone else set this account up: no automatic sign-in
+                        sign_in_for = existing.pk
+                else:
+                    sent = send_already_registered(request, email)
                 audit(request, "register_existing", user=existing)
+            request.session[VERIFY_SESSION_KEY] = sign_in_for  # always written, so the response never shows which case it was
             if not sent:  # same page for new and taken addresses, so it reveals nothing
                 return message(
                     request, "We could not send the email",
@@ -54,8 +67,11 @@ def register(request):
             return redirect("check_email")
     return render(request, "accounts/form.html", {
         "form": form,
-        "heading": "Create your account",
-        "submit": "Create account",
+        "eyebrow": "Get started",
+        "heading": "Create your free account",
+        "intro": "Takes 2 minutes. No card needed. We email you a link to confirm.",
+        "submit": "Create free account",
+        "post_to": request.path,
         "links": [(reverse("login"), "Already have an account? Log in")],
     })
 
@@ -90,22 +106,52 @@ def verify_email(request, token):
         user.email_verified_at = timezone.now()
         user.save(update_fields=["email_verified_at"])
         audit(request, "email_verified", user=user)
+        # Sign in only the browser that asked for this link. Anyone can register someone else's address
+        # with a password of their own, so a link opened elsewhere must not drop a person into that account.
+        if request.session.pop(VERIFY_SESSION_KEY, None) == user.pk:
+            login(request, user)
+            return redirect("account")
     return message(request, "Email confirmed", "You can now log in.", action=(reverse("login"), "Log in"))
 
 
 @login_required
-@require_GET
+@require_http_methods(["GET", "POST"])
 def account(request):
-    profile = request.user.profile  # always the signed-in user's own record; no ids in URLs
-    if profile.mode == Profile.Mode.PART_TIME:
-        return redirect("jobs:part_time")
-    return message(
-        request, "Your account",
-        f"Signed in as {request.user.email}.",
-        "You chose: a full-time job with visa sponsorship.",
-        "Start with the roles your degree and skills point to, then see which employers hold a sponsor licence.",
-        action=(reverse("jobs:role_discover"), "Find your roles"),
-    )
+    # Always the signed-in user's own record; no ids in URLs. Accounts made outside registration have none yet.
+    profile, _ = Profile.objects.get_or_create(user=request.user, defaults={"mode": Profile.Mode.FULL_TIME})
+    visa_end = profile.visa_end_date  # the saved date: validation below writes into the instance
+    form = ProfileForm(request.POST if request.method == "POST" else None, instance=profile)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("account")
+
+    part_time = profile.mode == Profile.Mode.PART_TIME
+    if part_time:
+        next_step = (reverse("jobs:part_time"), "See part-time roles")
+    elif profile.role_codes:
+        next_step = (reverse("jobs:shortlist"), "See your shortlist")
+    else:
+        next_step = (reverse("jobs:role_discover"), "Find your roles")
+    days_left = days_until(visa_end) if visa_end else None
+    return render(request, "accounts/account.html", {
+        "profile": profile,
+        "form": form,
+        "next_step": next_step,
+        "days_left": days_left,
+        "visa_soon": days_left is not None and 0 <= days_left < SOON_DAYS,
+        "saved_roles": SocOccupation.objects.filter(code__in=profile.role_codes).order_by("title"),
+        "switch_to": Profile.Mode.FULL_TIME if part_time else Profile.Mode.PART_TIME,
+    })
+
+
+@login_required
+@require_POST
+def switch_door(request):
+    mode = request.POST.get("mode")
+    if mode not in Profile.Mode.values:
+        return HttpResponseBadRequest()
+    Profile.objects.filter(user=request.user).update(mode=mode)
+    return redirect("account")
 
 
 class LoginView(auth_views.LoginView):
@@ -113,6 +159,7 @@ class LoginView(auth_views.LoginView):
     template_name = "accounts/form.html"
     redirect_authenticated_user = True
     extra_context = {
+        "eyebrow": "Welcome back",
         "heading": "Log in",
         "submit": "Log in",
         "links": [
@@ -132,11 +179,13 @@ class LoginView(auth_views.LoginView):
 
 
 class PasswordResetView(auth_views.PasswordResetView):
+    form_class = ResetForm
     template_name = "accounts/form.html"
     email_template_name = "accounts/email/password_reset.txt"
     subject_template_name = "accounts/email/password_reset_subject.txt"
     success_url = reverse_lazy("password_reset_done")
     extra_context = {
+        "eyebrow": "Password",
         "heading": "Reset your password",
         "intro": "Enter your email address and we will send you a link to choose a new password.",
         "submit": "Send reset link",
@@ -150,9 +199,11 @@ class PasswordResetView(auth_views.PasswordResetView):
 
 
 class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
+    form_class = NewPasswordForm
     template_name = "accounts/form.html"
     success_url = reverse_lazy("password_reset_complete")
     extra_context = {
+        "eyebrow": "Password",
         "heading": "Choose a new password",
         "submit": "Save password",
         "invalid": "This reset link has expired or has already been used. Ask for a new one.",
@@ -171,6 +222,7 @@ def password_reset_done(request):
         request, "Check your email",
         "If that address has an account, we have sent a link to choose a new password.",
         "The link works for one hour.",
+        eyebrow="Password",
     )
 
 
@@ -178,6 +230,6 @@ def password_reset_done(request):
 @require_GET
 def password_reset_complete(request):
     return message(
-        request, "Password changed", "You can now log in with your new password.",
+        request, "Password changed", "You can now log in with your new password.", eyebrow="Password",
         action=(reverse("login"), "Log in"),
     )

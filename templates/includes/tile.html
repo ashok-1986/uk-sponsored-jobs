@@ -1,0 +1,11 @@
+{% load static %}<li class="tile" data-reveal>
+  <div class="tile__shell">
+    <div class="tile__art">
+      <img src="{% static 'images/sketches/'|add:name|add:'-wide-480.webp' %}"
+           srcset="{% static 'images/sketches/'|add:name|add:'-wide-480.webp' %} 480w, {% static 'images/sketches/'|add:name|add:'-wide-960.webp' %} 960w"
+           sizes="(min-width: 900px) 30vw, 90vw" width="480" height="360" alt="{{ alt }}" loading="lazy" decoding="async">
+    </div>
+    <h3 class="t-role-tile-heading t-hero"><a class="tile__link" href="{{ url }}"><span class="tile__title">{{ heading }}</span> <svg class="tile__arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></h3>
+    <p class="t-role-tile-copy">{{ line }}</p>
+  </div>
+</li>

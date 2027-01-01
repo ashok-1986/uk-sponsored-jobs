@@ -1,10 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{{ vacancy.title }} · UK Sponsorship Portal{% endblock %}
+{% block title %}{{ vacancy.title }} · Bridgenauts{% endblock %}
 {% load static %}
-{% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
-{% endblock %}
 {% block content %}
 
 <section class="hero-screen" id="top">
@@ -15,36 +11,15 @@
       <p class="t-lead hero-lead">
         {{ vacancy.company_name }}
         {% if vacancy.location %} · {{ vacancy.location }}{% endif %}
-        {% if vacancy.salary_min or vacancy.salary_max %}
-        · {% if vacancy.salary_min %}£{{ vacancy.salary_min|divisibleby:100|floatformat:0 }}{% endif %}{% if vacancy.salary_max %}–£{{ vacancy.salary_max|divisibleby:100|floatformat:0 }}{% endif %} per year{% endif %}
+        {% if vacancy.salary_text %} · {{ vacancy.salary_text }}{% endif %}
       </p>
       <div class="hero-actions">
-        <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener">Apply now</a>
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Back to search</a>
+        <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener noreferrer">Apply now <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Back to search</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
-
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="{{ vacancy.title|truncatechars:30 }}"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
 
 <section class="chapter">
   <div class="container">
@@ -64,17 +39,16 @@
         <dt class="t-eyebrow">Remote type</dt>
         <dd class="t-body">{{ vacancy.get_remote_type_display }}</dd>
 
-        {% if vacancy.salary_min or vacancy.salary_max %}
+        {% if vacancy.salary_text %}
         <dt class="t-eyebrow">Salary</dt>
-        <dd class="t-body">
-          {% if vacancy.salary_min %}£{{ vacancy.salary_min|divisibleby:100|floatformat:0 }}{% endif %}
-          {% if vacancy.salary_max %}–£{{ vacancy.salary_max|divisibleby:100|floatformat:0 }}{% endif %}
-          per year ({{ vacancy.salary_currency }})
-        </dd>
+        <dd class="t-body">{{ vacancy.salary_text }}</dd>
         {% endif %}
 
-        <dt class="t-eyebrow">Employment type</dt>
-        <dd class="t-body">{{ vacancy.get_employment_type_display }}</dd>
+        <dt class="t-eyebrow">Sponsor licence</dt>
+        <dd class="t-body">{{ vacancy.verdict|capfirst }}</dd>
+
+        <dt class="t-eyebrow">Source</dt>
+        <dd class="t-body">{{ vacancy.get_source_display }}</dd>
 
         <dt class="t-eyebrow">Posted</dt>
         <dd class="t-body">{{ vacancy.posted_at|date:"j F Y"|default:"Not specified" }}</dd>
@@ -119,7 +93,7 @@
       {% endif %}
 
       <div class="hero-actions mt-24">
-        <a class="pill pill--secondary" href="{% url 'jobs:company_detail' vacancy.company_number %}">View employer profile</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:company_detail' vacancy.company_number %}">View employer profile</a>
       </div>
     </div>
   </div>
@@ -128,14 +102,14 @@
 
 <section class="chapter chapter--closing">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Apply</p>
       <h2 class="t-heading section-head__title">Ready to apply?</h2>
     </div>
-    <div class="hero-actions justify-center mt-16">
-      <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener">Apply on employer's site</a>
+    <div class="hero-actions mt-16">
+      <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener noreferrer">Apply on employer's site <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>
     </div>
-    <p class="t-list-copy hero-note text-center mt-16">{{ legal.licence_only }}</p>
+    <p class="t-list-copy results-note mt-16">{{ legal.licence_only }}</p>
   </div>
 </section>
 

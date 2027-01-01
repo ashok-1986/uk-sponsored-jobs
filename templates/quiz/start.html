@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Work-style quiz · Bridgenauts{% endblock %}
+{% block content %}
+<div class="container">
+  <section class="panel">
+    <p class="eyebrow">About 4 minutes</p>
+    <h1 class="t-heading">A quiz about the work you enjoy</h1>
+    <p class="t-body">Answer {{ total }} short questions and we suggest 3 roles to explore. We keep your six scores, not your answers.</p>
+    <p class="t-list-copy">This shows what kind of work you may enjoy. It does not test your ability and it does not decide what you can apply for.</p>
+    <div class="form-actions">
+      <a class="pill pill--primary" href="{% url 'quiz:question' 1 %}">{% if has_result %}Retake the quiz{% else %}Start the quiz{% endif %}</a>
+      {% if has_result %}<a class="pill pill--secondary" href="{% url 'quiz:result' %}">See your result</a>{% endif %}
+    </div>
+    <p class="t-list-copy"><a class="text-link" href="{% url 'jobs:role_discover' %}">Skip, I know my role</a></p>
+  </section>
+</div>
+{% endblock %}

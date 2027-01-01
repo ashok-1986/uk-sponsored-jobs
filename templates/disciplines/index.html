@@ -1,10 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Degrees, skills and occupations · UK Sponsorship Portal{% endblock %}
+{% block title %}Degrees, skills and occupations · Bridgenauts{% endblock %}
 {% load static %}
-{% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
-{% endblock %}
 {% block content %}
 
 <section class="hero-screen" id="top">
@@ -14,35 +10,15 @@
       <h1 class="t-display">Find occupations from your <span class="marker">degree or skills</span>.</h1>
       <p class="t-lead hero-lead">Degree subjects and skills linked to SOC 2020 occupation codes, each with a one-line reason. These links are our own suggestions, not an official list. Pick a starting point to see where it leads.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors instead</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Search sponsors instead</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
 
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="Disciplines"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
-
 <section class="chapter">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Degree subjects</p>
       <h2 class="t-heading section-head__title">{{ degree_subjects|length }} subjects mapped to occupations</h2>
       <p class="section-head__support">Each subject shows how many sponsor-register occupations it connects to.</p>
@@ -68,7 +44,7 @@
 
 <section class="chapter">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Skills</p>
       <h2 class="t-heading section-head__title">{{ skills|length }} skills mapped to occupations</h2>
       <p class="section-head__support">Each skill shows how many sponsor-register occupations it connects to.</p>
@@ -91,5 +67,7 @@
     </ul>
   </div>
 </section>
+
+{% include "includes/licence_note.html" %}
 
 {% endblock %}

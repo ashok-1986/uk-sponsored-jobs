@@ -29,5 +29,5 @@ services:
         sync: false
       - key: SUMUP_MERCHANT_CODE
         sync: false
-      - key: INVITE_CODE            # students type this to sign up
+      - key: INVITE_CODE            # leave empty for open sign-up
         sync: false

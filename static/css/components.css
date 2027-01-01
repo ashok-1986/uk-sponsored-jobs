@@ -43,7 +43,7 @@ main { display: block; }
    A white chapter is the default; the contrast and statement bands are the two departures. */
 .section { display: block; }
 
-.chapter { padding-block: var(--space-56); }
+.chapter { padding-block: var(--space-40); }
 
 .contrast-band {
   background-color: var(--color-mist);
@@ -96,7 +96,7 @@ main { display: block; }
   top: 0;
   z-index: 10;
   background-color: var(--color-canvas);
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .masthead {
@@ -130,16 +130,8 @@ main { display: block; }
   gap: var(--space-12);
 }
 
-.wordmark {
-  margin: 0;
-  color: var(--color-ink);
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-}
-a.wordmark:hover { color: var(--color-wine); }
+.wordmark { display: inline-flex; align-items: center; min-height: 44px; margin: 0; }
+.wordmark img { width: auto; height: clamp(32px, 10vw, 40px); } /* 32px keeps one row at 320px */
 
 /* Plain mono links. The current page is marked by an underline as well as colour. */
 .masthead-link {
@@ -151,11 +143,57 @@ a.wordmark:hover { color: var(--color-wine); }
   text-decoration: none;
   transition: color 0.2s ease;
 }
-.masthead-link:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .masthead-link:hover { color: var(--color-wine); } }
 .masthead-link[aria-current="page"] {
   color: var(--color-wine);
   text-decoration: underline;
   text-underline-offset: 0.35em;
+}
+
+/* Header menu: icon and name in a pill that turns marker yellow. The current page is solid ink, and underlined. */
+.masthead-nav .masthead-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 48px;
+  padding-inline: var(--space-16) var(--space-24);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-panel);
+  white-space: nowrap;
+}
+.masthead-nav .masthead-link::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.masthead-link[data-icon="roles"] { --icon: url("../images/icons/roles.svg"); }
+.masthead-link[data-icon="clock"] { --icon: url("../images/icons/clock.svg"); }
+.masthead-link[data-icon="building"] { --icon: url("../images/icons/building.svg"); }
+.masthead-link[data-icon="search"] { --icon: url("../images/icons/search.svg"); }
+.masthead-nav .masthead-link:focus-visible { background-image: linear-gradient(45deg, var(--color-marker), color-mix(in srgb, var(--color-marker) 55%, var(--color-white))); color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .masthead-nav .masthead-link:hover { background-image: linear-gradient(45deg, var(--color-marker), color-mix(in srgb, var(--color-marker) 55%, var(--color-white))); color: var(--color-ink); }
+}
+.masthead-nav .masthead-link[aria-current="page"] { background-color: var(--color-ink); background-image: none; color: var(--color-white); }
+@media (prefers-reduced-motion: no-preference) {
+  .masthead-nav .masthead-link { transition: background-color 0.2s ease, color 0.2s ease; }
+}
+/* Narrow desktops: no icons and tighter pills, so the header stays on one line. */
+@media (max-width: 1139.98px) {
+  .masthead-nav { gap: var(--space-8); }
+  .masthead-nav .masthead-link { padding-inline: var(--space-12); }
+  .masthead-nav .masthead-link::before { display: none; }
+}
+/* A visitor gets four links: always the compact pills, or the row wraps. */
+.masthead-nav:has(> :nth-child(4)) { gap: var(--space-8); }
+.masthead-nav:has(> :nth-child(4)) .masthead-link { padding-inline: var(--space-12); }
+.masthead-nav:has(> :nth-child(4)) .masthead-link::before { display: none; }
+@media (forced-colors: active) {
+  .masthead-nav .masthead-link { border-color: LinkText; }
+  .masthead-nav .masthead-link::before { background-color: LinkText; }
 }
 
 /* Pills. Fill and ink are the only things that change; nothing lifts or scales. */
@@ -178,9 +216,12 @@ a.wordmark:hover { color: var(--color-wine); }
 }
 /* Pale capsules: the primary one is told apart by its ink edge. */
 .pill--primary { background-color: var(--color-panel); border-color: var(--color-ink); color: var(--color-ink); }
-.pill--primary:hover, .pill--primary:active { background-color: var(--color-white); }
-.pill--secondary { background-color: var(--color-canvas); border-color: var(--color-rule); color: var(--color-ink); }
-.pill--secondary:hover, .pill--secondary:active { background-color: var(--color-panel); }
+.pill--primary:active { background-color: var(--color-white); }
+@media (hover: hover) and (pointer: fine) { .pill--primary:hover { background-color: var(--color-white); } }
+/* Half ink on the canvas is just over 3:1, so the button edge can be seen. */
+.pill--secondary { background-color: var(--color-canvas); border-color: color-mix(in srgb, var(--color-ink) 50%, var(--color-canvas)); color: var(--color-ink); }
+.pill--secondary:active { background-color: var(--color-panel); }
+@media (hover: hover) and (pointer: fine) { .pill--secondary:hover { background-color: var(--color-panel); } }
 
 /* Phones get a Menu button and a bottom sheet; wider screens keep the links in the masthead.
    Browsers without native popovers keep the links everywhere. */
@@ -190,6 +231,11 @@ a.wordmark:hover { color: var(--color-wine); }
     .masthead-nav { display: none; }
     .masthead-menu { display: inline-flex; }
     .masthead-action .pill--primary, .masthead-login { display: none; } /* the hero carries the primary action on phones */
+  }
+  /* Four links do not fit beside the actions below this width: use the Menu button. */
+  @media (max-width: 1199.98px) {
+    .masthead:has(.masthead-nav > :nth-child(4)) .masthead-nav { display: none; }
+    .masthead:has(.masthead-nav > :nth-child(4)) .masthead-menu { display: inline-flex; }
   }
 }
 
@@ -237,6 +283,8 @@ a.wordmark:hover { color: var(--color-wine); }
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
 }
+.text-link { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; }
+@media (max-width: 599px) { .eyebrow__dot { display: none; } .eyebrow__more { display: block; } }
 .eyebrow::before { content: ""; flex: none; width: 9px; height: 9px; background: var(--color-ink); }
 
 /* Highlighter: a hard-stop band through the lower letters of one short phrase */
@@ -260,6 +308,7 @@ a.wordmark:hover { color: var(--color-wine); }
   flex-direction: column;
   gap: var(--space-16);
 }
+.section-head:not(:last-child) { margin-bottom: var(--space-32); }
 .section-head--center { align-items: center; text-align: center; }
 .section-head__title { margin: 0; }
 .section-head__support { margin: 0; max-width: 56ch; color: var(--color-copy); }
@@ -299,6 +348,9 @@ a.wordmark:hover { color: var(--color-wine); }
 .numbered-card__title { margin: 0; }
 .numbered-card__copy { margin: 0; color: var(--color-copy); }
 .numbered-card__body { display: flex; flex-direction: column; gap: var(--space-16); } /* a tight title and description */
+/* Cards in a row share their rows, so the copy starts level when one title wraps. */
+.numbered-cards--level .numbered-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--space-16); }
+.numbered-cards--level .numbered-card__body { display: contents; }
 
 /* Capability row: an action and its result, beside documentary media. */
 .capability-list {
@@ -356,7 +408,7 @@ a.wordmark:hover { color: var(--color-wine); }
   background-color: var(--color-mist);
   transition: background-color 0.2s ease;
 }
-.editorial-card:hover { background-color: var(--color-rule); }
+@media (hover: hover) and (pointer: fine) { .editorial-card:hover { background-color: var(--color-rule); } }
 .editorial-card__thumb {
   border-radius: var(--radius-thumb);
   overflow: clip;
@@ -386,7 +438,7 @@ a.wordmark:hover { color: var(--color-wine); }
   text-underline-offset: 0.25em;
   transition: color 0.2s ease;
 }
-.editorial-card__link:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .editorial-card__link:hover { color: var(--color-wine); } }
 
 /* Diagonal arrow notch: the white wedge that merges with the page.
    It is decoration only, so it is never a tab stop. */
@@ -421,7 +473,7 @@ a.wordmark:hover { color: var(--color-wine); }
   text-decoration: none;
   transition: background-color 0.2s ease;
 }
-.index-card:hover { background-color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .index-card:hover { background-color: var(--color-wine); } }
 .index-card__eyebrow {
   margin: 0;
   color: var(--color-marker);
@@ -459,7 +511,7 @@ a.wordmark:hover { color: var(--color-wine); }
   border-left: 1px solid var(--color-rule);
   transition: background-color 0.2s ease;
 }
-.proof-cell:hover { background-color: var(--color-hover); }
+@media (hover: hover) and (pointer: fine) { .proof-cell:hover { background-color: var(--color-hover); } }
 /* The yellow square straddles the top of each divider. */
 .proof-cell::before {
   content: "";
@@ -480,6 +532,7 @@ a.wordmark:hover { color: var(--color-wine); }
 .proof-cell__title { margin: 0; }
 .proof-cell__copy { margin: 0; color: var(--color-copy); }
 .proof-cell__link {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
@@ -492,7 +545,7 @@ a.wordmark:hover { color: var(--color-wine); }
   text-decoration: none;
   transition: color 0.2s ease;
 }
-.proof-cell__link:hover { color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .proof-cell__link:hover { color: var(--color-ink); } }
 
 /* The tighter editorial intro used by an index or collection page. */
 .editorial-intro { display: flex; flex-direction: column; gap: var(--space-16); max-width: 760px; }
@@ -503,28 +556,32 @@ a.wordmark:hover { color: var(--color-wine); }
 .hero {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-24);
+  align-items: flex-start;
+  gap: var(--space-16);
   width: 100%;
-  text-align: center;
+  text-align: left;
 }
 .hero > * { margin: 0; }
 .hero h1 { max-width: 15ch; }
+.hero-screen .hero h1 { max-width: 32ch; }
 .hero-lead { max-width: 46ch; color: var(--color-copy); }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--space-12);
   margin-top: var(--space-8);
 }
 .hero-note { max-width: 56ch; margin-top: var(--space-32); color: var(--color-copy); }
 
-/* The first screen: 104px of breathing room under the masthead, then the
-   centred promise. The media reveal follows the actions, not the other way round. */
-.hero-screen { padding-block: var(--space-104) var(--space-56); }
+/* Inner page head: eyebrow, heading, one line, then the main control, left aligned and close to the top.
+   The home page has its own composition (.pathway). */
+.hero-screen { padding-block: var(--space-32) var(--space-24); }
 .hero-screen .container { padding-block: 0; }
-.tech-text-hero--lead + .hero-screen { padding-top: var(--space-24); }
+.hero-screen .hero-actions { column-gap: var(--space-24); }
+.hero-screen .hero-lead { max-width: 70ch; }
+.hero-screen .hero-note { max-width: 70ch; margin-top: 0; }
+.hero-screen + .chapter { padding-top: var(--space-24); }
 
 /* Mask reveal: the headline wipes up into view, then the line under it. */
 @media (prefers-reduced-motion: no-preference) {
@@ -626,13 +683,13 @@ section[id] { scroll-margin-top: var(--masthead-offset); }
 .plate-signal { fill: none; stroke: var(--color-marker); stroke-width: 2; stroke-linecap: round; }
 
 /* The dated proof closes the page: the ledger, then the utility footer. */
-.proof-ledger-wrap { margin-top: var(--space-48); }
+.proof-ledger-wrap { margin-top: var(--space-32); }
 .chapter--closing { padding-bottom: var(--space-120); }
 
 /* Main content: a container on any page that is not a full-bleed composition.
    Only a direct child of main gets this padding; a container inside a section
    inherits the rhythm from that section, so the two never stack. */
-main > .container { padding-block: var(--space-48) var(--space-56); }
+main > .container { padding-block: var(--space-32) var(--space-56); }
 
 /* The first white block under a full-bleed media hero. */
 .section--lead .container { padding-block: var(--space-48) var(--space-56); }
@@ -645,6 +702,12 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   max-width: 560px;
 }
 .panel > * { margin: 0; }
+/* The licence note sits close under the results it qualifies. */
+main > .licence-note { padding-top: 0; }
+.panel + .panel { margin-top: var(--space-32); }
+/* Sign in, sign up and reset sit in the middle; field labels stay left aligned. */
+.panel--centred { margin-inline: auto; align-items: center; text-align: center; }
+.panel--centred .form { text-align: left; }
 
 /* Forms (Django's default div rendering) */
 .form { display: flex; flex-direction: column; gap: var(--space-24); align-self: stretch; }
@@ -655,7 +718,6 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   color: var(--color-wine);
   font: var(--type-eyebrow);
   letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
 }
 .form fieldset div div label {
   display: flex;
@@ -670,7 +732,7 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   text-transform: none;
   cursor: pointer;
 }
-.form fieldset div div label:hover { background: var(--color-rule); }
+@media (hover: hover) and (pointer: fine) { .form fieldset div div label:hover { background: var(--color-rule); } }
 .form fieldset div div label:has(input:checked) {
   background: var(--color-canvas);
   outline: 2px solid var(--color-ink);
@@ -693,10 +755,11 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--color-wine);
   font: var(--type-list-copy);
   letter-spacing: var(--track-list-copy);
 }
+/* Every error message. 600 is the heaviest weight the body font ships. Element selectors outrank the type classes. */
+.errorlist, p.error-text, h2.error-text { color: var(--color-error); font-family: var(--font-body); font-weight: 600; }
 
 .form-links {
   display: flex;
@@ -708,7 +771,7 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   text-transform: uppercase;
 }
 .form-links a { display: inline-flex; align-items: center; min-height: 44px; } /* 44px tap target */
-.form-links a:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .form-links a:hover { color: var(--color-wine); } }
 
 /* Utility footer: hairline top, wordmark left, links centre, copyright right. */
 .footer { border-top: 1px solid var(--color-rule); }
@@ -725,7 +788,7 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--space-8) var(--space-24);
   min-width: 0;
 }
@@ -742,10 +805,23 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   text-decoration: none;
   transition: color 0.2s ease;
 }
-.footer-link:hover { color: var(--color-wine); }
+@media (hover: hover) and (pointer: fine) { .footer-link:hover { color: var(--color-wine); } }
 button.footer-link { border: 0; background: none; cursor: pointer; }
 .footer-copyright { margin: 0; color: var(--color-ink); }
 .footer-note { max-width: 640px; margin: var(--space-24) 0 0; color: var(--color-copy); }
+/* 880px is 1.5 times the logo file; wider would blur it until there is a vector copy. */
+.footer-mark { max-width: 880px; margin: var(--space-40) auto 0; }
+.footer-mark img { display: block; width: 100%; height: auto; }
+.footer-mark__floor { overflow: clip; /* hidden would make this the scroll box that view() measures */ border-bottom: 1px solid var(--color-rule); }
+.footer-mark__reflection { aspect-ratio: 588 / 60; overflow: hidden; opacity: 0.14; mask-image: linear-gradient(to bottom, black, transparent); }
+.footer-mark__reflection img { rotate: x 180deg; }
+/* The logo rises out of the floor line as it scrolls into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-mark__floor img { animation: mark-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes mark-rise { from { translate: 0 100%; } }
 
 /* Breakpoint: 991px
    Below the wide composition the media hero and the three-zone masthead tighten. */
@@ -759,12 +835,17 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   .mechanism { align-items: start; }
 }
 
+/* Below the desktop composition the ledger cells follow their text. */
+@media (max-width: 767.98px) {
+  .proof-cell { min-height: 0; }
+}
+
 /* Breakpoint: 768px — the desktop composition. */
 @media (min-width: 768px) {
-  .masthead { padding-block: var(--space-28); }
-  .chapter { padding-block: var(--space-120); }
+  .masthead { padding-block: var(--space-16); }
+  .chapter { padding-block: var(--space-56); }
   .contrast-band, .statement-band { padding-block: var(--space-112); }
-  main > .container { padding-block: var(--space-48) var(--space-112); }
+  main > .container { padding-block: var(--space-32) var(--space-112); }
   .section--lead .container { padding-block: var(--space-56) var(--space-120); }
   /* Two equal tracks with 40px between. */
   .contrast-band__tracks { grid-template-columns: repeat(2, 1fr); gap: var(--space-40); }
@@ -775,7 +856,8 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 @media (max-width: 479px) {
   .masthead { gap: var(--space-8) var(--space-12); }
   .footer-row { gap: var(--space-8) var(--space-16); }
-  .hero-screen { padding-block: var(--space-56) var(--space-40); }
+  .hero-screen { padding-block: var(--space-24); }
+  main > .container { padding-top: var(--space-24); }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .pill { width: 100%; }
   .numbered-card { gap: var(--space-24); padding: var(--space-24); }
@@ -817,6 +899,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .search-form__row {
   display: grid;
   grid-template-columns: 1fr;
+  align-content: start; /* a taller neighbour does not push this field down */
   gap: var(--space-8);
 }
 .search-form__row--wide {
@@ -824,11 +907,11 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   align-items: end;
   gap: var(--space-12);
 }
+.search-form__row--wide .search-form__label { grid-column: 1 / -1; } /* label above its field */
 .search-form__label {
   color: var(--color-wine);
   font: var(--type-eyebrow);
   letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
 }
 .search-form__input,
 .search-form__select {
@@ -846,6 +929,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   flex-wrap: wrap;
   gap: var(--space-12);
   margin-top: var(--space-8);
+  align-self: end; /* beside a tall field the button keeps its own height */
 }
 
 /* Jobs: results list */
@@ -867,8 +951,8 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   border-radius: var(--radius-card);
   background: var(--color-canvas);
 }
-.result-item__main { min-width: 0; }
-.result-item__name { margin: 0 0 var(--space-8); }
+.result-item__main { min-width: 0; overflow-wrap: anywhere; }
+.result-item__name { margin: 0 0 var(--space-8); overflow-wrap: anywhere; font: var(--type-proof-title); letter-spacing: var(--track-proof-title); } /* register names can be one long word */
 .result-item__meta {
   display: flex;
   flex-wrap: wrap;
@@ -894,7 +978,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .band-badge--questionable { background: var(--color-marker-wash); color: var(--color-wine); }
 .band-badge--unmatched { background: var(--color-mist); color: var(--color-copy); }
 .result-item--empty { grid-column: 1 / -1; text-align: center; padding: var(--space-48); }
-.results-note { text-align: center; margin-top: var(--space-24); }
+.results-note { margin-top: var(--space-24); }
 
 /* Jobs: company list */
 .company-list {
@@ -974,6 +1058,11 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   color: var(--color-copy);
 }
 .company-route__link { align-self: center; }
+/* Phones: stack, or the name is squeezed to one letter a line. */
+@media (max-width: 599px) {
+  .company-route { grid-template-columns: 1fr; }
+  .company-route__band, .company-route__link { justify-self: start; }
+}
 
 /* Jobs: SIC list */
 .sic-list {
@@ -1023,7 +1112,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   color: inherit;
   transition: background-color 0.2s ease;
 }
-.occupation-item__link:hover { background: var(--color-mist); }
+@media (hover: hover) and (pointer: fine) { .occupation-item__link:hover { background: var(--color-mist); } }
 .occupation-item__code { display: block; margin-bottom: var(--space-4); }
 .occupation-item__title { color: var(--color-copy); }
 
@@ -1121,7 +1210,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 @media (min-width: 768px) {
   .occupation-mapped-item__link,
   .mapping-item__link {
-    grid-template-columns: 80px 1fr;
+    grid-template-columns: minmax(0, 16rem) 1fr; /* room for the occupation title beside its reason */
     align-items: start;
   }
   .occupation-mapped-item__main,
@@ -1247,6 +1336,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   flex-wrap: wrap;
   margin-top: var(--space-16);
 }
+.form-actions--start { justify-content: flex-start; align-items: center; }
 
 /* Part-time role rows: name above the NHS Jobs button on a phone, side by side from 768px */
 .result-item--search { grid-template-columns: 1fr; gap: var(--space-12); }
@@ -1303,7 +1393,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .hero.hero--orbit h1 { width: 100%; max-width: none; }
 .orbit-line { display: block; }
 .orbit-line--end { text-align: right; }
-.hero--orbit .orbit-line + .orbit-line { margin-top: clamp(24px, 9vh, 112px); }
+.hero--orbit .orbit-line + .orbit-line { margin-top: clamp(24px, 9vh, 112px); margin-top: clamp(24px, 9svh, 112px); }
 .hero--orbit .hero-actions { justify-content: flex-start; }
 .hero--orbit .hero-note { margin-top: var(--space-16); }
 @media (prefers-reduced-motion: no-preference) {
@@ -1311,8 +1401,8 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 }
 @keyframes orb-drift { to { transform: translate(3%, -4%); } }
 
-/* A centred form keeps its buttons centred under both fields. */
-.hero .search-form__actions { grid-column: 1 / -1; justify-content: center; }
+/* Buttons sit on their own line under the fields. */
+.hero .search-form__actions { grid-column: 1 / -1; }
 
 /* Parallax, driven by the scroll position. Browsers without scroll timelines simply stay still. */
 @supports (animation-timeline: view()) {
@@ -1325,12 +1415,20 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 @keyframes parallax-front { from { translate: 0 48px; } to { translate: 0 -48px; } }
 
 /* One field and its button: centred as a pair, bottoms level. */
-.search-form.search-form--single { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; width: 100%; }
+.search-form.search-form--single { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-end; width: 100%; }
 .search-form--single .search-form__row { flex: 0 1 360px; }
 .search-form--single .search-form__actions { margin-top: 0; }
 
+/* Slashed zeros for code and ledger figures. After the type recipes, because the font shorthand resets it.
+   The shipped Plus Jakarta Sans subset has no zero feature yet, so this shows only with a font that has one. */
+code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numeric: slashed-zero; }
+
 /* The menu sheet is only for widths that show the Menu button. */
+/* A visitor's four links keep the Menu button up to 1200px, so the sheet has to open there too. */
 @media (min-width: 992px) {
+  body:not(:has(.masthead-nav > :nth-child(4))) :is(.sheet, .sheet-scrim) { display: none; }
+}
+@media (min-width: 1200px) {
   .sheet, .sheet-scrim { display: none; }
 }
 /* Without popover support the sheet is ordinary markup and would repeat the masthead links. */
@@ -1359,8 +1457,6 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 
 /* The changing headline word, its pause control and the part-time note. */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.rotate-toggle { min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-ink); font: var(--type-utility); text-decoration: underline; cursor: pointer; }
-.rotate-toggle[hidden] { display: none; }
 .hero .hero-roles-note { margin-top: var(--space-16); }
 
 /* Three pillars: plain panels, one line each. */
@@ -1370,6 +1466,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 .pillar p { margin: var(--space-8) 0 0; }
 @media (min-width: 768px) {
   .pillars { grid-template-columns: repeat(3, 1fr); }
+  .pillars--two { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* Waiting for role discovery: the label always, an indeterminate ink bar only when motion is allowed. */
@@ -1382,3 +1479,157 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
   .finding__track::after { content: ""; display: block; width: 40%; height: 100%; background-color: var(--color-ink); animation: finding 1.2s ease-in-out infinite; }
 }
 @keyframes finding { from { translate: -100% 0; } to { translate: 250% 0; } }
+
+/* Home, below the hero: three tasks, one warning, where the list comes from. */
+.task-section { padding-block: clamp(56px, 8vw, 96px); }
+.task-section + .task-section { padding-top: 0; } /* never two section gaps stacked */
+.trust-strip { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.trust-strip a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Pathway hero: a canvas scene behind the headline. Colours come from the tokens, text stays on top.
+   Heights use svh so a phone's address bar does not push the buttons off screen. */
+.pathway { position: relative; isolation: isolate; overflow: clip; display: flex; min-height: clamp(34rem, 100svh - var(--masthead-offset, 0px), 60rem); }
+.pathway__layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pathway__veil {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(90% 60% at 0% 0%, color-mix(in srgb, var(--color-canvas) 85%, transparent) 0%, transparent 62%),
+    radial-gradient(80% 60% at 0% 100%, color-mix(in srgb, var(--color-canvas) 96%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 85%, transparent) 45%, transparent 80%);
+}
+.pathway__inner { position: relative; width: 100%; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-40); padding-block: var(--space-56) var(--space-48); }
+.pathway__top, .pathway__bottom { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-16); text-align: left; }
+.pathway__top > *, .pathway__bottom > * { margin: 0; }
+.pathway__title { max-width: none; font-size: clamp(2.25rem, 4.6vw, 4.5rem); }
+.pathway .hero-actions { justify-content: flex-start; flex-wrap: nowrap; }
+.pathway .hero-lead { max-width: 34ch; }
+.pathway .hero-note { margin-top: var(--space-8); }
+@media (max-width: 40rem) {
+  .pathway .hero-actions { flex-direction: column; align-items: stretch; width: 100%; }
+  .pathway .hero-actions .pill { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pathway__title, .pathway .hero-lead { animation: hero-reveal 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .pathway .hero-lead { animation-delay: 250ms; }
+}
+
+/* The main action has to stick out of the scene: solid ink with light text (the marker yellow stays a small mark, per the style rules). */
+.pill--solid, .pathway .pill--primary { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-white); }
+.pill--solid:active, .pathway .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .pill--solid:hover, .pathway .pill--primary:hover { background-color: var(--color-white); color: var(--color-ink); } }
+/* Phones: the scene gets a clear band of its own between the headline and the small text.
+   The band shrinks on short screens so "Create account" stays on the first screen. */
+.pathway__band { display: none; }
+@media (max-width: 40rem) {
+  .pathway__veil { display: none; }
+  .pathway__band { display: block; flex: none; height: clamp(6rem, 20svh, 14rem); }
+  .pathway__inner { gap: var(--space-16); padding-block: var(--space-32) var(--space-32); }
+  .pathway { min-height: 0; }
+  .pathway .hero-lead { font-size: 1.0625rem; }
+}
+/* Short phones (about 667px high): tighten everything above the buttons. */
+@media (max-width: 40rem) and (max-height: 720px) {
+  .pathway__band { height: 6rem; }
+  .pathway__inner { gap: var(--space-12); padding-block: var(--space-16) var(--space-24); }
+  .pathway__title { font-size: 2rem; }
+  .pathway .hero-lead { font-size: 1rem; }
+  .pathway .pill { min-height: 44px; }
+}
+
+/* Privacy and terms: sized headings instead of the browser defaults. */
+.legal-content h2 { margin: var(--space-32) 0 var(--space-8); font: var(--type-card-heading); letter-spacing: var(--track-card-heading); }
+.legal-content h3 { margin: var(--space-20) 0 var(--space-4); font: var(--type-lead); letter-spacing: var(--track-lead); }
+
+/* One size per heading level: 48/32/24px on desktop, 32/24/20px on phones. `:root` outranks the
+   type classes, so no page sets its own size. The home page opts in to the large sizes with .t-hero. */
+:root h1 { font-size: clamp(2rem, 3.334vw, 3rem); line-height: 1.05; overflow-wrap: break-word; }
+:root h2 { font-size: clamp(1.5rem, 2.223vw, 2rem); line-height: 1.15; overflow-wrap: break-word; }
+:root h3 { font-size: clamp(1.25rem, 1.667vw, 1.5rem); line-height: 1.2; overflow-wrap: break-word; }
+:root h1.t-hero { font-size: clamp(3rem, 9.375vw, 7.5rem); line-height: 1; }
+:root h2.t-hero { font-size: clamp(2rem, 4.375vw, 3.5rem); line-height: 1.1; }
+:root h2.t-chapter { font-size: clamp(1.5rem, 3.334vw, 3rem); line-height: 1.1; } /* How it works: chapters that hold their own under the large headline */
+:root h3.t-hero { font-size: clamp(1.5rem, 2.5vw, 2rem); }
+
+/* One field above its button. */
+.search-form.search-form--stack { grid-template-columns: 1fr; width: 100%; max-width: 560px; }
+
+.match-steps { display: grid; gap: var(--space-24); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.match-steps li { padding-top: var(--space-12); border-top: 1px solid var(--color-ink); counter-increment: step; }
+.match-steps li::before { content: counter(step); display: block; font: var(--type-display); }
+/* A ruled list: heading beside its line from 768px, stacked on a phone. */
+.ruled-list { margin: 0; padding: 0; list-style: none; }
+.ruled-list li { display: grid; gap: var(--space-8); padding-block: var(--space-16); border-top: 1px solid var(--color-ink); }
+.ruled-list h3, .ruled-list p { margin: 0; }
+.ruled-list p { color: var(--color-copy); }
+/* About 70 characters a line. */
+.hero-screen .hero-lead.measure, .measure, .ruled-list p, .results-note { max-width: 50ch; }
+.evidence-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-24); margin: 0 0 var(--space-8); padding: var(--space-16) 0 0; list-style: none; border-top: 1px solid var(--color-ink); }
+/* How it works: the recorded figures under the headline, and a bar per match band. */
+.hero-screen h1.t-hero { text-wrap: balance; }
+.hero-figures { display: grid; gap: var(--space-24); margin: var(--space-48) 0 0; padding: 0; list-style: none; color: var(--color-copy); }
+.hero-figures li { padding-top: var(--space-16); border-top: 1px solid var(--color-ink); }
+.hero-figures__value { display: block; font: var(--type-display); font-size: clamp(2.5rem, 5.5vw, 4.5rem); line-height: 1.1; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.band-bar { display: block; width: 100%; height: 8px; margin-top: var(--space-8); fill: var(--color-ink); }
+@media (max-width: 599.98px) { .dated-table th[scope="row"] { width: 1%; } } /* the explanation needs the width, not the bar */
+@media (min-width: 768px) {
+  .match-steps { grid-template-columns: repeat(4, 1fr); }
+  .ruled-list li { grid-template-columns: 1fr 2fr; gap: var(--space-24); }
+  .hero-figures { grid-template-columns: repeat(3, 1fr); }
+}
+h2, h3 { text-wrap: balance; } /* not h1: the home headline swaps words and would re-wrap */
+p { text-wrap: pretty; }
+::selection { background-color: var(--color-ink); color: var(--color-panel); }
+.dated-table { font-variant-numeric: tabular-nums; }
+
+/* Off screen until a keyboard reaches it. */
+.skip-link { position: absolute; left: var(--space-16); top: var(--space-16); z-index: 100; padding: var(--space-8) var(--space-16); background: var(--color-white); color: var(--color-ink); font: var(--type-utility); }
+.skip-link:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Part-time: the roles start on the first screen. */
+.hero-screen--short { min-height: 0; padding-bottom: 0; }
+
+/* Sponsorship badge: the words carry the meaning, the border only groups them. */
+.sponsor-badge {
+  display: inline-block;
+  padding: var(--space-6) var(--space-10);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  font: var(--type-eyebrow);
+}
+
+/* Quiz: one full-width button per answer. */
+.quiz-answers { display: grid; gap: var(--space-12); align-self: stretch; max-width: 28rem; }
+.quiz-result .pillars { align-self: stretch; grid-template-columns: minmax(0, 1fr); }
+.quiz-result .pill { max-width: 100%; white-space: normal; text-align: center; }
+.quiz-invite { display: grid; gap: var(--space-12); justify-items: start; margin-top: var(--space-24); }
+.quiz-invite h3, .quiz-invite p { margin: 0; }
+
+.feedback { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-24); margin: 0 0 var(--space-16); padding: 0; border: 0; }
+.feedback legend { margin-bottom: var(--space-16); padding: 0; }
+.feedback__choice { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 44px; }
+
+/* Landing page for master's students: problem list, steps, example, FAQ. Tokens only, no new colours. */
+.landing-block { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); }
+.landing-block > * { margin: 0; }
+.landing-block .t-role-section-heading { margin-bottom: 0; max-width: 24ch; }
+.landing-block .t-lead { max-width: 60ch; }
+.problem-list { display: grid; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.steps .step__number { margin: var(--space-16) 0 var(--space-8); color: var(--color-copy); }
+.steps .tile__art img { object-fit: cover; }
+.steps + .pill { margin-top: var(--space-32); }
+.faq { display: grid; width: 100%; max-width: 70ch; border-top: 1px solid var(--color-rule); }
+.faq details { border-bottom: 1px solid var(--color-rule); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: 56px; padding-block: var(--space-12); cursor: pointer; list-style: none; font: var(--role-tile-heading); letter-spacing: var(--role-tile-heading-track); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; font: var(--type-action); }
+.faq details[open] summary::after { content: "\2212"; }
+.faq summary:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.faq details p { margin: 0 0 var(--space-16); max-width: 60ch; font: var(--role-tile-copy); letter-spacing: var(--role-tile-copy-track); }
+.password-toggle { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.password-toggle:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.chapter--closing .text-link { margin-top: calc(var(--space-8) * -1); }
+.landing-block > .pillars, .landing-block > .faq, .landing-block > .problem-list { align-self: stretch; }
+/* The sign-up button has to stick out: solid ink with light text, like the hero's. */
+.task-section .pill--primary, .chapter--closing .pill--primary { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-white); }
+.task-section .pill--primary:active, .chapter--closing .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .task-section .pill--primary:hover, .chapter--closing .pill--primary:hover { background-color: var(--color-white); color: var(--color-ink); } }
+@media (max-width: 599px) { .landing-block > .pill, .steps + .pill { width: 100%; } }

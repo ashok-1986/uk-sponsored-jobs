@@ -5,6 +5,17 @@ status = "draft"
 
 licence_only = "The gov.uk Register of Licensed Sponsors shows that an organisation holds a sponsor licence. It does not show that the organisation is hiring, or that it would offer you sponsorship."
 
-not_advice = "This service gives general information, not immigration or legal advice. For advice on your own situation, speak to a regulated immigration adviser or a solicitor."
+profile_data = "If you are signed in you can add your degree subject, key skills, city and visa end date. All are optional. We also keep the role families you choose for your shortlist. We keep them so your account page can show your details, your saved roles and the days left on your visa, and so your shortlist is still there when you come back. You can change or clear your degree, skills, city and visa end date on your account page. We never store the text of your CV."
+
+feedback_data = "If you answer our feedback question, we keep your answer, anything you type in the box, the page it was on and the time, linked to your account. Our staff can read it. Answering again replaces the earlier answer."
+
+staff_data = "For our own staff accounts we also keep a staff flag, a log of what was done on the staff page, and the email address of the person who reviewed each role."
+
+refund_draft = "Draft, needs solicitor review. If something is wrong with your purchase, email us within 14 days and we will look at it."
+
+not_advice = "Independent career-direction tool. Not affiliated with the UK government and does not provide immigration advice."
+
+independent = "Independent. Not linked to the UK government. Does not provide immigration advice."
 
 not_complete = "Our index is built from public records and is not complete. Each list shows when its sources were last updated."
+quiz_data = "If you take the work-style quiz, we keep six scores, one for each kind of work (interest_scores), and the date you took it (interest_taken_at). We do not save your answers to your account. While you take the quiz they are held in your sign-in session on our server. If you stop partway, they stay there until you log out, which deletes them, or the session expires after 30 minutes without activity; an expired record can remain on our server until it is cleared. To delete your result, use the delete button on the result page or your account page."

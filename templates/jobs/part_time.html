@@ -1,41 +1,44 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Part-time roles while you study · UK Sponsorship Portal{% endblock %}
+{% block title %}Part-time roles while you study · Bridgenauts{% endblock %}
 {% block content %}
 
-<section class="hero-screen" id="top">
+<section class="hero-screen hero-screen--short" id="top">
   <div class="container">
     <div class="hero">
       <p class="eyebrow">Part-time while you study</p>
       <h1 class="t-display">Find part-time roles that fit your degree.</h1>
-      <p class="t-lead hero-lead">Pick a role and we open a part-time search for it on NHS Jobs. Add your town to narrow it. These are NHS roles only, so also check your university's jobs board. The employer does not need a sponsor licence for part-time work within your visa hours.</p>
+      <p class="t-lead hero-lead">Pick a role, and add your town if you like, to open a part-time search on NHS Jobs. These are NHS roles only, so also check your university's jobs board. The employer does not need a sponsor licence for part-time work within your visa hours.</p>
       <form class="search-form search-form--single" method="get" action="{% url 'jobs:part_time' %}">
+        {% if role %}<input type="hidden" name="role" value="{{ role.slug }}">{% endif %}
         <div class="search-form__row">
           <label class="search-form__label" for="id_town">Town or city (optional)</label>
           <input type="text" class="search-form__input" id="id_town" name="town" value="{{ town }}" maxlength="60" placeholder="e.g. Milton Keynes" autocomplete="off">
         </div>
         <div class="search-form__actions">
-          <button type="submit" class="pill pill--primary">Update links</button>
+          <button type="submit" class="pill pill--primary">Update my searches</button>
           {% if town %}
-          <a href="{% url 'jobs:part_time' %}" class="pill pill--secondary">Clear</a>
+          <a href="{% url 'jobs:part_time' %}" class="text-link t-list-copy">Clear</a>
           {% endif %}
         </div>
       </form>
+      {% if user.is_authenticated %}
+      {% if user.profile.mode == "part_time" %}
+      {% include "partials/door_links.html" with switch_to="full_time" %}
+      {% else %}
+      {% include "partials/door_links.html" %}
+      {% endif %}
+      {% endif %}
     </div>
   </div>
 </section>
 
-<figure class="sketch container">
-  <img src="{% static 'images/sketch-high-street.webp' %}" width="2000" height="1500" loading="lazy" decoding="async"
-       alt="Sketch of a high street with a cafe, a bakery and an office reception, labelled 20 hours a week, term time and near campus">
-</figure>
-
 <section class="chapter">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Roles students ask for</p>
+      <p class="eyebrow">{% if role %}Linked to {{ role.title }}{% else %}Roles students ask for{% endif %}</p>
       <h2 class="t-heading section-head__title">{{ searches|length }} roles, one search each.</h2>
-      <p class="section-head__support">Each link opens a part-time search{% if town %} near {{ town }}{% endif %} in a new tab. We do not run the search, list the jobs or check the employer.</p>
+      <p class="section-head__support">Each link opens a part-time search{% if town %} within 20 miles of {{ town }}{% endif %} in a new tab. We do not run the search, list the jobs or check the employer.</p>
     </div>
     <ul class="results-list">
       {% for s in searches %}
@@ -44,7 +47,7 @@
           <h3 class="result-item__name">{{ s.role }}</h3>
         </div>
         <div class="form-actions">
-          <a class="pill pill--primary" href="{{ s.nhs }}" target="_blank" rel="noopener noreferrer" aria-label="Part-time {{ s.role }} jobs on NHS Jobs, opens in a new tab">NHS Jobs</a>
+          <a class="pill pill--secondary" href="{{ s.nhs }}" target="_blank" rel="noopener noreferrer" aria-label="Part-time {{ s.role }} jobs on NHS Jobs, opens in a new tab">NHS Jobs <span aria-hidden="true">&nbsp;↗</span></a>
         </div>
       </li>
       {% endfor %}
@@ -52,6 +55,18 @@
     <p class="t-body">Many universities also advertise student part-time roles on their own jobs board, so check yours too.</p>
   </div>
 </section>
+
+<figure class="street container">
+  <img class="street__back" src="{% static 'images/sketches/street-back-800.webp' %}"
+       srcset="{% static 'images/sketches/street-back-800.webp' %} 800w, {% static 'images/sketches/street-back-1600.webp' %} 1600w"
+       sizes="(min-width: 1280px) 1200px, 100vw" width="1600" height="846" loading="lazy" decoding="async" alt="">
+  <img class="street__middle" src="{% static 'images/sketches/street-middle-800.webp' %}"
+       srcset="{% static 'images/sketches/street-middle-800.webp' %} 800w, {% static 'images/sketches/street-middle-1600.webp' %} 1600w"
+       sizes="(min-width: 1280px) 1200px, 100vw" width="1600" height="846" loading="lazy" decoding="async" alt="Sketch of a high street with a cafe, a bakery and an office front, rooftops behind, and a lamp post, bicycles and bollards in front">
+  <img class="street__front" src="{% static 'images/sketches/street-front-800.webp' %}"
+       srcset="{% static 'images/sketches/street-front-800.webp' %} 800w, {% static 'images/sketches/street-front-1600.webp' %} 1600w"
+       sizes="(min-width: 1280px) 1200px, 100vw" width="1600" height="846" loading="lazy" decoding="async" alt="">
+</figure>
 
 <section class="chapter">
   <div class="container">
