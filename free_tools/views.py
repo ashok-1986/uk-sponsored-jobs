@@ -12,8 +12,10 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_POST
 from django.urls import reverse
 
+from accounts.models import Profile
+from jobs.views.roles import FREE_EMPLOYERS
 from sponsors.models import Sponsor
-from sponsors.stats import index_facts, organisation_bands, proof_items
+from sponsors.stats import index_facts, proof_items
 
 # https://www.gov.uk/graduate-visa, read 10 December 2026. The length depends on the application date.
 # A doctorate gets 3 years, which this tool does not count.
@@ -33,7 +35,6 @@ def add_months(day, months):
     return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
 
 
-@login_not_required
 @require_GET
 def visa_runway_planner(request):
     """Visa Runway Planner: calculate how long a visa holder can stay/work."""
@@ -44,6 +45,17 @@ def visa_runway_planner(request):
 
     today = date.today()
     result = {"visa_type": visa_type, "today": today.isoformat()}
+
+    # A signed-in student's saved date fills the form. Anything in the URL wins.
+    filled = request.GET.get("filled")  # the date the form filled in itself, sent back with it
+    if request.user.is_authenticated and "visa_expiry" not in request.GET and not application_date:
+        saved = Profile.objects.filter(user=request.user).values_list("visa_end_date", flat=True).first()
+        visa_expiry = filled = saved.isoformat() if saved else None
+    elif visa_type == "graduate" and application_date and visa_expiry == filled:
+        # An untouched filled date is the old visa's, so the Graduate calculation must not count down to it.
+        visa_expiry = filled = None  # drop the marker too, so typing that date again keeps it
+    result["visa_expiry"] = visa_expiry
+    result["filled"] = filled
 
     if visa_expiry:
         try:
@@ -105,7 +117,6 @@ def visa_runway_planner(request):
     })
 
 
-@login_not_required
 @require_GET
 def occupation_redirect(request, soc_code=None):
     """These pages duplicated /disciplines/ and claimed sponsor counts nobody has; old links land on the same occupation."""
@@ -119,5 +130,6 @@ def occupation_redirect(request, soc_code=None):
 def how_it_works(request):
     """One page on the register and our name matching. Every figure comes from a recorded run."""
     facts = index_facts()
-    context = {"facts": facts, "bands": organisation_bands(facts), "proof_items": proof_items(facts)}
+    context = {"facts": facts, "proof_items": proof_items(facts, dates="long"),
+               "free_employers": FREE_EMPLOYERS}
     return render(request, "free_tools/how_it_works.html", context)

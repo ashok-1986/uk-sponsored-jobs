@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Degrees, skills and occupations · UK Sponsorship Portal{% endblock %}
+{% block title %}Degrees, skills and occupations · Bridgenauts{% endblock %}
 {% load static %}
 {% block content %}
 
@@ -10,16 +10,15 @@
       <h1 class="t-display">Find occupations from your <span class="marker">degree or skills</span>.</h1>
       <p class="t-lead hero-lead">Degree subjects and skills linked to SOC 2020 occupation codes, each with a one-line reason. These links are our own suggestions, not an official list. Pick a starting point to see where it leads.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors instead</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Search sponsors instead</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
 
 <section class="chapter">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Degree subjects</p>
       <h2 class="t-heading section-head__title">{{ degree_subjects|length }} subjects mapped to occupations</h2>
       <p class="section-head__support">Each subject shows how many sponsor-register occupations it connects to.</p>
@@ -45,7 +44,7 @@
 
 <section class="chapter">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Skills</p>
       <h2 class="t-heading section-head__title">{{ skills|length }} skills mapped to occupations</h2>
       <p class="section-head__support">Each skill shows how many sponsor-register occupations it connects to.</p>
@@ -68,5 +67,7 @@
     </ul>
   </div>
 </section>
+
+{% include "includes/licence_note.html" %}
 
 {% endblock %}

@@ -9,8 +9,10 @@ from unittest import mock
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.template.loader import get_template
-from django.test import SimpleTestCase, TestCase
+from django.test import Client, SimpleTestCase, TestCase
 from django.urls import get_resolver, reverse
+from config.member_client import MemberClient
+from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor, SponsorIngest
 
 
 def routes(patterns, prefix=""):
@@ -27,13 +29,9 @@ class DenyByDefaultTests(SimpleTestCase):
         "home", "health",
         "register", "login", "check_email", "verify_email",
         "password_reset", "password_reset_done", "password_reset_confirm", "password_reset_complete",
-        "jobs:search", "jobs:employer_check", "jobs:role_discover", "jobs:part_time", "jobs:shortlist", "jobs:company_index", "jobs:company_detail",
-        "jobs:vacancy_list", "jobs:vacancy_detail",
-        "disciplines:index", "disciplines:degree_detail", "disciplines:skill_detail", "disciplines:occupation_detail",
-        "free_tools:visa_runway", "free_tools:how_it_works", "free_tools:occupation_index",
-        "free_tools:occupation_detail",
-        "free_tools:old_register", "free_tools:old_guides", "free_tools:old_names_guide", "legal:privacy", "legal:terms",
-        "billing:sumup_webhook",
+        "free_tools:how_it_works", "pricing", "numerology", "legal:privacy", "legal:terms",
+        "billing:sumup_webhook",  # SumUp calls it with no session
+        "admin:login",  # never reached: config.urls answers that address first (reference.test_role_status)
     }
 
     def test_login_is_required_unless_a_view_opts_out(self):
@@ -43,6 +41,8 @@ class DenyByDefaultTests(SimpleTestCase):
 
 
 class PlatformTests(TestCase):
+    client_class = MemberClient
+
     def test_health_is_public_and_ok(self):
         response = self.client.get("/api/health/")
         self.assertEqual(response.status_code, 200)
@@ -98,12 +98,13 @@ class PlatformTests(TestCase):
 
     def test_nav_labels_say_what_each_page_is(self):
         response = self.client.get("/")
-        self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:role_discover")}">Your roles</a>')
-        self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:search")}">Sponsors</a>')
+        self.assertContains(response, f'<a class="masthead-link" data-icon="roles" href="{reverse("jobs:role_discover")}">Your roles</a>')
+        self.assertContains(response, f'<a class="masthead-link" data-icon="building" href="{reverse("jobs:search")}">Sponsors</a>')
         self.assertNotContains(response, ">Guides</a>")
         self.assertNotContains(response, ">Jobs</a>")  # the register lists licences, not jobs
 
     def test_log_in_sits_beside_create_account(self):
+        self.client.logout()
         header = self.client.get("/").content.decode().split("</header>")[0]
         action = header.split('class="masthead-action"')[1]
         self.assertIn(f'href="{reverse("login")}"', action)
@@ -111,8 +112,26 @@ class PlatformTests(TestCase):
         self.assertEqual(header.count(f'href="{reverse("login")}"'), 1)
 
     def test_pages_dropped_from_the_nav_are_still_linked(self):
-        self.assertContains(self.client.get(reverse("jobs:search")), f'href="{reverse("jobs:company_index")}"')
+        self.assertContains(self.client.get(reverse("jobs:company_index")), "No company pages yet.")
+        ingest = SponsorIngest.objects.create(source_url="https://example.test/r.csv", sha256="0" * 64, status="active")
+        sponsor = Sponsor.objects.create(ingest=ingest, organisation_name="Example Ltd", normalised_name="EXAMPLE")
+        CompaniesHouseMatch.objects.create(sponsor=sponsor, company_number="00000001", match_score=100, match_method="exact", band="clean")
+        CHCompany.objects.create(company_number="00000001", name="Example Ltd", normalised_name="EXAMPLE", snapshot_date="2026-01-01")
         self.assertContains(self.client.get(reverse("jobs:role_discover")), f'href="{reverse("disciplines:index")}"')
+
+    def test_nothing_links_to_the_companies_list_but_it_still_opens(self):
+        ingest = SponsorIngest.objects.create(source_url="https://example.test/r.csv", sha256="0" * 64, status="active")
+        sponsor = Sponsor.objects.create(ingest=ingest, organisation_name="Example Ltd", normalised_name="EXAMPLE")
+        CompaniesHouseMatch.objects.create(sponsor=sponsor, company_number="00000001", match_score=100, match_method="exact", band="clean")
+        CHCompany.objects.create(company_number="00000001", name="Example Ltd", normalised_name="EXAMPLE", snapshot_date="2026-01-01")
+        link = f'href="{reverse("jobs:company_index")}"'
+        for url in (
+            "/", reverse("jobs:search"), reverse("jobs:company_detail", args=["00000001"]),
+            reverse("jobs:company_detail", args=["99999999"]),
+        ):
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), link)
+        self.assertContains(self.client.get(reverse("jobs:company_index")), "Example Ltd")
 
     def test_current_page_is_marked_on_namespaced_routes(self):
         response = self.client.get(reverse("jobs:search"))
@@ -133,7 +152,7 @@ class PlatformTests(TestCase):
     def test_home_has_no_giant_wordmark_and_no_placeholder_office(self):
         response = self.client.get("/")
         self.assertNotContains(response, "data-tech-text")  # the name lives in the top bar; the hero starts the page
-        self.assertContains(response, 'class="wordmark"')
+        self.assertContains(response, 'alt="Bridgenauts"', count=2)  # the logo, in the header and the footer
         self.assertNotContains(response, "hero-office")
 
     def test_footer_links_the_free_tools(self):
@@ -148,6 +167,8 @@ class PlatformTests(TestCase):
 
 
 class PageBasicsTests(TestCase):
+    client_class = MemberClient
+
     PAGES = [
         "/", "/jobs/", "/jobs/discover/", "/jobs/shortlist/", "/jobs/companies/", "/disciplines/",
         "/how-it-works/", "/legal/privacy/", "/legal/terms/", "/tools/visa-runway/",
@@ -157,7 +178,8 @@ class PageBasicsTests(TestCase):
     def test_every_public_page_has_its_own_title_and_one_h1(self):
         titles = {}
         for url in self.PAGES:
-            html = self.client.get(url, follow=True).content.decode()
+            client = Client() if url in ("/login/", "/register/") else self.client
+            html = client.get(url, follow=True).content.decode()
             title = re.search(r"<title>(.*?)</title>", html, re.S).group(1).strip()
             titles.setdefault(title, []).append(url)
             self.assertEqual(len(re.findall(r"<h1[\s>]", html)), 1, url)
@@ -167,7 +189,7 @@ class PageBasicsTests(TestCase):
     def test_every_page_has_social_meta_tags_with_absolute_urls(self):
         url = reverse("jobs:part_time")
         html = self.client.get(url).content.decode()
-        title = "Part-time roles while you study · UK Sponsorship Portal"
+        title = "Part-time roles while you study · Bridgenauts"
         self.assertIn(f"<title>{title}</title>", html)
         self.assertIn(f'<meta property="og:title" content="{title}">', html)
         self.assertIn(f'<meta property="og:url" content="http://testserver{url}">', html)
@@ -181,7 +203,7 @@ class PageBasicsTests(TestCase):
         self.assertEqual(struct.unpack(">II", header[16:24]), (1200, 630))
 
     def test_the_500_page_renders_without_a_request(self):
-        self.assertIn("<title>UK Sponsorship Portal</title>", get_template("500.html").render())
+        self.assertIn("<title>Bridgenauts</title>", get_template("500.html").render())
 
     def test_buttons_and_labels_are_15_2px(self):
         tokens = (Path(settings.BASE_DIR) / "static/css/tokens.css").read_text(encoding="utf8")
@@ -217,7 +239,7 @@ class DatabaseUrlTests(SimpleTestCase):
         self.assertTrue(db["DISABLE_SERVER_SIDE_CURSORS"])
 
     def test_workers_use_the_direct_url(self):
-        for command in ("migrate", "ingest_register", "match_companies_house", "load_soc"):
+        for command in ("migrate", "ingest_register", "match_companies_house", "load_soc", "load_roles"):
             self.assertEqual(self.database_for(["manage.py", command])["HOST"], "ep-x.example.neon.tech", command)
 
 
@@ -301,6 +323,8 @@ class FontDisclosureTests(TestCase):
 
 
 class SketchTests(TestCase):
+    client_class = MemberClient
+
     def test_each_page_shows_its_own_sketch_with_alt_text(self):
         html = self.client.get(reverse("jobs:part_time")).content.decode()
         for part, alt in (("back", ""), ("middle", "Sketch of [^\"]+"), ("front", "")):

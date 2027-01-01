@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Privacy Policy · UK Sponsorship Portal{% endblock %}
+{% block title %}Privacy Policy · Bridgenauts{% endblock %}
 {% load static %}
 {% block content %}
 
@@ -8,9 +8,9 @@
     <div class="hero">
       <p class="eyebrow">Legal</p>
       <h1 class="t-display">Privacy Policy</h1>
-      <p class="t-lead hero-lead">How we collect, use, and protect your personal data when you use the UK Sponsorship Portal.</p>
+      <p class="t-lead hero-lead">How we collect, use, and protect your personal data when you use Bridgenauts.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'legal:terms' %}">Terms of Service</a>
+        <a class="text-link t-list-copy" href="{% url 'legal:terms' %}">Terms of Service</a>
       </div>
     </div>
   </div>
@@ -18,9 +18,9 @@
 
 <section class="chapter">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Last updated</p>
-      <h2 class="t-heading section-head__title">2026-12-30</h2>
+      <h2 class="t-heading section-head__title">2027-01-01</h2>
     </div>
   </div>
 </section>
@@ -30,7 +30,7 @@
     <div class="legal-content">
       
       <h2>1. Who we are</h2>
-      <p>The UK Sponsorship Portal is operated by Alchemetryx Consulting ("we", "us", "our"). We are a UK-registered consulting firm helping candidates navigate the UK sponsor licence register.</p>
+      <p>Bridgenauts is operated by Alchemetryx Consulting ("we", "us", "our"). We are a UK-registered consulting firm helping candidates navigate the UK sponsor licence register.</p>
 
       <h2>2. Data we collect</h2>
       <h3>Account data</h3>
@@ -38,6 +38,9 @@
 
       <h3>Your details and saved roles</h3>
       <p>{{ legal.profile_data }}</p>
+      <p>{{ legal.quiz_data }}</p>
+      <p>{{ legal.feedback_data }}</p>
+      <p>{{ legal.staff_data }}</p>
 
       <h3>Security log</h3>
       <p>We do not log the pages you visit or the searches you make. We keep a security log of account events: registration, sign-in, failed sign-in, sign-out, email verification and rate limiting. Each entry records the time and your IP address. A failed sign-in records a keyed hash of the email address entered, not the address itself.</p>
@@ -72,7 +75,7 @@
       <h2>5. Data sources</h2>
       <p>The sponsor register data on this site comes from two public sources:</p>
       <ul>
-        <li><strong>Gov.uk Register of Licensed Sponsors</strong> — published monthly by the Home Office</li>
+        <li><strong>Gov.uk Register of Licensed Sponsors</strong> — published by the Home Office and updated often</li>
         <li><strong>Companies House</strong> — the UK registrar of companies</li>
       </ul>
       <p>We match these datasets and publish the results. No private or proprietary data is used.</p>

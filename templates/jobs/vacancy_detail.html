@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ vacancy.title }} · UK Sponsorship Portal{% endblock %}
+{% block title %}{{ vacancy.title }} · Bridgenauts{% endblock %}
 {% load static %}
 {% block content %}
 
@@ -14,10 +14,9 @@
         {% if vacancy.salary_text %} · {{ vacancy.salary_text }}{% endif %}
       </p>
       <div class="hero-actions">
-        <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener">Apply now</a>
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Back to search</a>
+        <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener noreferrer">Apply now <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Back to search</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
@@ -94,7 +93,7 @@
       {% endif %}
 
       <div class="hero-actions mt-24">
-        <a class="pill pill--secondary" href="{% url 'jobs:company_detail' vacancy.company_number %}">View employer profile</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:company_detail' vacancy.company_number %}">View employer profile</a>
       </div>
     </div>
   </div>
@@ -103,14 +102,14 @@
 
 <section class="chapter chapter--closing">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Apply</p>
       <h2 class="t-heading section-head__title">Ready to apply?</h2>
     </div>
-    <div class="hero-actions justify-center mt-16">
-      <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener">Apply on employer's site</a>
+    <div class="hero-actions mt-16">
+      <a class="pill pill--primary" href="{{ vacancy.apply_url }}" target="_blank" rel="noopener noreferrer">Apply on employer's site <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>
     </div>
-    <p class="t-list-copy hero-note text-center mt-16">{{ legal.licence_only }}</p>
+    <p class="t-list-copy results-note mt-16">{{ legal.licence_only }}</p>
   </div>
 </section>
 

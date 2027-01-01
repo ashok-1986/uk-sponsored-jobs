@@ -1,13 +1,14 @@
 {% extends "base.html" %}
-{% block title %}{{ heading }} · UK Sponsorship Portal{% endblock %}
+{% block title %}{{ heading }} · Bridgenauts{% endblock %}
+{% block head_extra %}{% load static %}<script type="module" src="{% static 'js/password-toggle.js' %}"></script>{% endblock %}
 {% block content %}
 <div class="container">
-  <section class="panel">
+  <section class="panel panel--centred">
     <p class="eyebrow">{{ eyebrow }}</p>
     <h1 class="t-heading">{{ heading }}</h1>
     {% if intro %}<p class="t-body">{{ intro }}</p>{% endif %}
     {% if form %}
-    <form method="post" class="form">
+    <form method="post" class="form"{% if post_to %} action="{{ post_to }}"{% endif %}>
       {% csrf_token %}
       {% if form.mode %}
       {{ form.non_field_errors }}

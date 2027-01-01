@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ occupation.title }} · UK Sponsorship Portal{% endblock %}
+{% block title %}{{ occupation.title }} · Bridgenauts{% endblock %}
 {% load static %}
 {% block content %}
 
@@ -10,10 +10,9 @@
       <h1 class="t-display">{{ occupation.code }} · {{ occupation.title }}</h1>
       <p class="t-lead hero-lead">SOC 2020 occupation code. These are the degree subjects and skills we link to it, with a reason for each.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'disciplines:index' %}">All disciplines</a>
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}?route=Skilled Worker">Search sponsors</a>
+        <a class="text-link t-list-copy" href="{% url 'disciplines:index' %}">All disciplines</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}?route=Skilled Worker">Search sponsors</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
@@ -69,13 +68,16 @@
 {% if not degree_maps and not skill_maps %}
 <section class="chapter chapter--closing">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">No mappings yet</p>
       <h2 class="t-heading section-head__title">This occupation has no degree or skill mappings</h2>
     </div>
     <p class="t-body">Mappings are added as we identify the degree subjects and skills relevant to each sponsor-register occupation.</p>
+    <a class="text-link t-list-copy" href="{% url 'disciplines:index' %}">Browse degrees and skills</a>
   </div>
 </section>
 {% endif %}
+
+{% include "includes/licence_note.html" %}
 
 {% endblock %}

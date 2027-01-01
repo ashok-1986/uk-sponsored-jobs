@@ -26,7 +26,10 @@ def message(request, heading, *paragraphs, eyebrow="One more step", action=None,
 @login_not_required
 @require_http_methods(["GET", "POST"])
 def register(request):
-    form = RegisterForm(request.POST if request.method == "POST" else None)
+    # An invite link fills the field in. The code is only checked on submit, under the rate limit, so opening
+    # links cannot be used to guess it. The form posts to the bare path, keeping the code out of later addresses.
+    invite = request.GET.get("invite", "")[:64]
+    form = RegisterForm(request.POST if request.method == "POST" else None, initial={"invite_code": invite})
     if request.method == "POST":
         if over_limit(("register:ip", client_ip(request), 5, HOUR)):
             return rate_limited(request)
@@ -65,8 +68,10 @@ def register(request):
     return render(request, "accounts/form.html", {
         "form": form,
         "eyebrow": "Get started",
-        "heading": "Create your account",
-        "submit": "Create account",
+        "heading": "Create your free account",
+        "intro": "Takes 2 minutes. No card needed. We email you a link to confirm.",
+        "submit": "Create free account",
+        "post_to": request.path,
         "links": [(reverse("login"), "Already have an account? Log in")],
     })
 
@@ -112,7 +117,8 @@ def verify_email(request, token):
 @login_required
 @require_http_methods(["GET", "POST"])
 def account(request):
-    profile = request.user.profile  # always the signed-in user's own record; no ids in URLs
+    # Always the signed-in user's own record; no ids in URLs. Accounts made outside registration have none yet.
+    profile, _ = Profile.objects.get_or_create(user=request.user, defaults={"mode": Profile.Mode.FULL_TIME})
     visa_end = profile.visa_end_date  # the saved date: validation below writes into the instance
     form = ProfileForm(request.POST if request.method == "POST" else None, instance=profile)
     if request.method == "POST" and form.is_valid():

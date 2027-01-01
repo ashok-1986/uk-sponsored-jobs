@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Profile, User
-from reference.models import SocOccupation
+from reference.models import LaunchRole, SocOccupation, SocSicMap
 
 SKETCHES = settings.BASE_DIR / "static" / "images" / "sketches"
 
@@ -46,7 +46,7 @@ class SketchIncludeTests(SimpleTestCase):
 
 class SketchStateTests(TestCase):
     def assert_one_sketch(self, html, lazy):
-        images = re.findall(r"<img [^>]*>", html)
+        images = [tag for tag in re.findall(r"<img [^>]*>", html) if "/sketches/" in tag]  # not the header logo
         self.assertEqual(len(images), 1)
         for part in (' alt="', " width=", " height="):
             self.assertIn(part, images[0])
@@ -62,6 +62,10 @@ class SketchStateTests(TestCase):
     def test_empty_results_show_one_line_and_one_button(self):
         self.signed_in()
         SocOccupation.objects.create(code="2134", title="Programmers")
+        SocSicMap.objects.create(soc_id="2134", sic_code="62090", reason="Fake reason for tests")
+        LaunchRole.objects.create(
+            slug="fake", title="Fake", main_soc_id="2134", sponsor_status="sponsorable", review_status="reviewed"
+        )
         for url, line in (
             (reverse("jobs:shortlist") + "?role_code=2134", "No results. A missing name is not a no."),
             (reverse("jobs:search") + "?q=zzzzzzzz", "No results. A missing name is not a no."),
@@ -72,6 +76,14 @@ class SketchStateTests(TestCase):
                 html = self.client.get(url).content.decode()
                 self.assertIn(line, html)
                 self.assert_one_sketch(html, lazy=True)
+
+    def test_no_matching_role_has_a_heading_and_advice_for_what_was_typed(self):
+        self.signed_in()
+        url = reverse("jobs:role_discover")
+        html = self.client.get(url + "?skills=zzzzzzzz").content.decode()
+        self.assertIn('<h2 class="eyebrow">No matches</h2>', html)
+        self.assertIn("Try adding more skills.", html)
+        self.assertNotIn("broader degree", html)
 
     def test_role_start_and_cv_pages_carry_their_sketch(self):
         self.signed_in()
@@ -87,7 +99,7 @@ class SketchStateTests(TestCase):
         response = self.client.get("/no-such-page/")
         html = response.content.decode()
         self.assertEqual(response.status_code, 404)
-        self.assert_one_sketch(html[html.index("<main>") :], lazy=False)
+        self.assert_one_sketch(html[html.index("<main ") :], lazy=False)
 
 
 class ServerErrorPageTests(SimpleTestCase):  # SimpleTestCase fails on any database query

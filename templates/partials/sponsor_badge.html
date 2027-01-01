@@ -1,0 +1,3 @@
+{# Words, never colour alone. "status" comes from reference.role_status.public_status. #}
+<span class="sponsor-badge">{% if status == "sponsorable" %}Sponsorable{% elif status == "shortage_list_only" %}Sponsorable only via shortage list{% elif status == "not_sponsorable" %}Not sponsorable{% else %}Not checked{% endif %}</span>
+{% if status == "shortage_list_only" %}<span class="t-list-copy">This list can change.</span>{% elif status == "not_checked" %}<span class="t-list-copy">We have not reviewed this role yet.</span>{% endif %}
