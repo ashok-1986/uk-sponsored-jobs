@@ -81,6 +81,11 @@ class CvAiTests(TestCase):
                 self.assertContains(response, "We removed the AI draft")
                 self.assertNotContains(response, draft)
 
+    def test_a_numbered_list_and_a_degree_in_other_words_are_kept(self):
+        self.create.return_value = reply("1. Master's student.\n2. Used Python in 2026.")
+        response = self.upload("MSc student, 2026. Used Python and SQL.")
+        self.assertNotContains(response, "We removed the AI draft")
+
     def test_the_daily_cap(self):
         self.create.return_value = reply("Python.")
         for _ in range(15):
