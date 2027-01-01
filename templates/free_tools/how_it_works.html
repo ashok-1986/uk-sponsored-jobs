@@ -1,39 +1,74 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}How the UK visa sponsor list works · Bridgenauts{% endblock %}
 {% block description %}What the gov.uk sponsor register tells you, what it does not, and how we match its names to Companies House records.{% endblock %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/orbit-hero.css' %}">
+  <script type="module" src="{% static 'js/orbit-hero.js' %}"></script>
+{% endblock %}
 {% block content %}
 
-<section class="hero-screen" id="top">
-  <div class="container">
-    <div class="hero-split">
-    <div class="hero">
-      <p class="eyebrow">Our method</p>
-      <h1 class="t-display t-hero">How the UK visa sponsor list works</h1>
-      <p class="t-lead hero-lead measure">The Home Office publishes a list of organisations licensed to sponsor workers. If a name is not on it, we cannot confirm a licence. Check the employer's legal name.</p>
-      <div class="hero-actions">
-        {% if user.is_authenticated %}<a class="pill pill--primary" href="{% url 'jobs:search' %}">Search sponsors</a>{% else %}<a class="pill pill--primary pill--solid" href="{% url 'register' %}">Create free account</a>{% endif %}
+<section class="oh" id="top" data-orbit-hero>
+  <div class="oh-frame">
+    <div class="oh-stage">
+      <div class="oh-copy">
+        <h1 class="abs h1"><span class="l1">How the UK visa</span><span class="l2">sponsor list works</span></h1>
+        <p class="abs sub">The Home Office lists organisations licensed to sponsor workers. <br>If a name is not on it, we cannot confirm a licence.</p>
+        <div class="copy-actions">
+          {% if user.is_authenticated %}<a class="abs btn go" data-cta="hero" href="{% url 'jobs:search' %}">Search sponsors <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h9M7 2.5L10.5 6 7 9.5"/></svg></a>{% else %}<a class="abs btn go" data-cta="hero" href="{% url 'register' %}">Create free account <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h9M7 2.5L10.5 6 7 9.5"/></svg></a>{% endif %}
+          <a class="abs btn watch" href="#register"><i><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M4 1v6M1.5 4.6L4 7l2.5-2.4" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>What it shows</a>
+        </div>
       </div>
+      <div class="oh-art" aria-hidden="true"><div class="oh-art-inner">
+        <svg class="abs lines" viewBox="0 0 1440 981">
+          <path class="base a" d="M219 446C219 520 262 598 420 612"/>
+          <path class="base b" d="M1216 548C1214 604 1176 646 1016 662"/>
+          <path class="pulse" d="M219 446C219 520 262 598 420 612"/>
+          <path class="pulse r" d="M1216 548C1214 604 1176 646 1016 662"/>
+        </svg>
+        <div class="abs scene"><div class="world">
+          <img class="man" src="{% static 'images/founder-arch-340.webp' %}" srcset="{% static 'images/founder-arch-340.webp' %} 340w, {% static 'images/founder-arch-680.webp' %} 680w" sizes="340px" width="340" height="340" alt="">
+          <div class="ringwrap"><div class="orb"><div class="spin" data-orbit-spin></div></div></div>
+        </div></div>
+
+        <div class="card cardL"><div class="float card">
+          <span class="wave"><b></b><b></b><b></b><b></b><b></b></span>
+          <h4>A licence is not<br>a job offer.</h4>
+          <p>Check the name,<br>then apply.</p>
+        </div></div>
+        <div class="card cardR"><div class="float card">
+          <span class="stack"><i class="dot-a"></i><i class="dot-b"></i><i class="dot-c"></i><i class="plus">+</i></span>
+          <h4>Licence, route,<br>rating, town.</h4>
+          <p>Four things the<br>register shows.</p>
+        </div></div>
+
+        <div class="abs badge">
+          <svg class="orb" viewBox="0 0 90 90"><defs><path id="oh-circ" d="M45 45m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0"/></defs><text><textPath href="#oh-circ" startOffset="0" textLength="222">A LICENCE IS NOT A JOB OFFER •</textPath></text></svg>
+          <svg class="star" viewBox="-15 -15 30 30"><path d="M0-15C1-4 3-1.6 13 0C3 1.6 1 4 0 15C-1 4-3 1.6-13 0C-3-1.6-1-4 0-15Z" fill="currentColor"/></svg>
+        </div>
+
+        <span class="abs tl-line corner"></span>
+        <p class="abs trusted corner">Built from the public<br>gov.uk register.</p>
+        <div class="abs avs"><i class="dot-a"></i><i class="dot-b"></i><i class="dot-c"></i><i class="dot-d"></i><i class="plus">+</i></div>
+
+        <svg class="abs br-star" viewBox="-11 -12 22 24"><path d="M0-12C.8-3.2 2.4-1.2 10 0C2.4 1.2.8 3.2 0 12C-.8 3.2-2.4 1.2-10 0C-2.4-1.2-.8-3.2 0-12Z" fill="currentColor"/></svg>
+        <span class="abs br-line corner"></span>
+        <p class="abs calm corner">Check the name.<br>Then apply.</p>
+      </div></div>
     </div>
-    <div class="orbit-scene" aria-hidden="true">
-      <span class="orbit-scene__ring"></span>
-      <span class="orbit-scene__ring orbit-scene__ring--two"></span>
-      <span class="orbit-scene__orb"></span>
-      <p class="orbit-card orbit-card--a"><strong>Licence</strong>Holds one, or not</p>
-      <p class="orbit-card orbit-card--b"><strong>Routes</strong>Skilled Worker and more</p>
-      <p class="orbit-card orbit-card--c"><strong>Rating</strong>A or B</p>
-    </div>
-    </div>
-    {% if facts %}
+  </div>
+  {% if facts %}
+  <div class="container hero-facts-wrap">
     <ul class="hero-figures">
       <li><span class="hero-figures__value">{{ facts.unique_entries_label }}</span>organisations on the register published {{ facts.register_published_on_long }}</li>
       <li><span class="hero-figures__value">{{ facts.live_companies_label }}</span>live companies we checked their names against</li>
       <li><span class="hero-figures__value">{{ facts.clean_percent }}%</span>matched cleanly to a company, on {{ facts.ran_on_long }}</li>
     </ul>
-    {% endif %}
   </div>
+  {% endif %}
 </section>
 
-<section class="chapter">
+<section class="chapter" id="register">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Four things you can learn</p>

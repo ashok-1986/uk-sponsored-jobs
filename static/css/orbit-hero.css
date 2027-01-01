@@ -1,0 +1,168 @@
+/* How it works hero: the 21st.dev "Orbit Hero" (@floodesign), ported to plain HTML, CSS and JS.
+   The owner asked for it exactly, so this one file is exempt from the house rules on shadows, weight 600,
+   scaling and lifting (see StylesheetRuleTests). The design is a fixed 1440 x 981 stage scaled to the
+   page width by static/js/orbit-hero.js. Brand rule: fonts and colours are always ours (tokens.css); only the layout and motion come from the design. */
+
+:where(.oh *){box-sizing:border-box;margin:0;padding:0}
+.oh{position:relative;width:100%;overflow:hidden;background:var(--color-canvas);--oh-muted:color-mix(in srgb,var(--color-ink) 62%,transparent);--oh-pink-soft:color-mix(in srgb,var(--color-pink) 35%,var(--color-white));--oh-blue-soft:color-mix(in srgb,var(--color-blue) 35%,var(--color-white));--oh-marker-soft:color-mix(in srgb,var(--color-marker) 40%,var(--color-white))}
+.oh .oh-frame{position:relative;width:100%;height:calc(981px * var(--oh-s,.75));overflow:hidden}
+.oh .oh-stage{position:absolute;left:0;top:0;width:1440px;height:981px;scale:var(--oh-s,.75);transform-origin:0 0;font-family:var(--font-body);color:var(--color-ink);-webkit-font-smoothing:antialiased;line-height:normal;letter-spacing:normal;text-align:left;font-weight:400}
+.oh a{color:inherit;text-decoration:none}
+.oh .abs{position:absolute}
+
+/* nav */
+
+/* headline */
+.oh .h1{left:0;right:0;top:131px;text-align:center;font-family:var(--font-sans);color:var(--color-ink)}
+.oh .h1 .l1{display:block;font-weight:400;font-size:112px;line-height:92px;letter-spacing:-.02em}
+.oh .h1 .l2{display:block;font-weight:400;font-size:112px;line-height:92px;letter-spacing:-.02em}
+.oh .sub{left:0;right:0;top:325px;text-align:center;font-size:16.5px;line-height:21.5px;color:var(--oh-muted);letter-spacing:-.01em}
+.oh .btn{top:392px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15.5px;font-weight:500;letter-spacing:-.015em;cursor:pointer}
+.oh .btn svg{width:12px;height:12px;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.oh .go{left:541px;width:180px;background:var(--color-ink);color:var(--color-white);box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
+.oh .go:hover svg{transform:translateX(3px)}
+.oh .watch{left:736px;width:160px;background:var(--color-white);box-shadow:inset 0 0 0 1px var(--color-rule),0 6px 18px -12px rgba(0,0,0,.18)}
+.oh .watch i{width:21px;height:21px;border-radius:50%;background:var(--color-ink);display:grid;place-items:center}
+.oh .watch i svg{width:8px;height:8px;margin-left:1.5px}
+
+/* centre: the head in its orbit of cards */
+.oh .scene{left:0;top:0;width:1440px;height:981px;perspective:1980px;perspective-origin:907px 747px;pointer-events:none}
+.oh .world{position:absolute;inset:0;transform-style:preserve-3d}
+.oh .man{position:absolute;left:359px;top:462px;width:720px;height:537px;max-width:none;transform:translateZ(0)}
+.oh .ringwrap{position:absolute;left:729px;top:689px;width:0;height:0;transform-style:preserve-3d}
+.oh .orb{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(15.7deg) rotateZ(-2.8deg)}
+.oh .spin,.oh .pnl{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.oh .path{position:absolute;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(30,30,30,.15);clip-path:inset(0 0 50% 0)}
+.oh .st{position:absolute;overflow:hidden;transition:opacity .5s}
+.oh .pn{position:absolute;left:0;top:0;border-radius:14px;overflow:hidden}
+.oh .pn.glass{background:linear-gradient(100deg,var(--color-mist),var(--color-white) 42%,var(--color-canvas));box-shadow:inset 0 0 0 1px var(--color-white),inset 0 -14px 24px rgba(0,0,0,.04)}
+.oh .pn.tile{background:var(--color-mist) center/cover no-repeat;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.oh .pn.drk{background:linear-gradient(90deg,var(--color-ink),var(--oh-muted) 65%,var(--color-mist))}
+.oh .pn .ct{position:absolute;inset:0;transition:opacity .35s}
+.oh .bk .pn .ct{opacity:0}
+.oh .bk .pn,.oh .bk .pn.tile,.oh .bk .pn.drk{background:var(--color-mist)!important;box-shadow:none}
+.oh .pn i{position:absolute;left:20px;top:50%;width:27px;height:27px;margin-top:-13.5px;border-radius:8px;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.oh .pn i svg{width:13px;height:13px}
+.oh .pn b{position:absolute;left:58px;font-size:19.5px;font-weight:500;letter-spacing:-.025em;color:var(--color-ink);line-height:20px}
+.oh .pn small{position:absolute;left:58px;font-size:10.4px;color:var(--oh-muted);letter-spacing:-.005em;white-space:nowrap}
+.oh .ic-g,.oh .ic-b{background:linear-gradient(150deg,var(--oh-marker-soft),var(--color-marker))}.oh .ic-p,.oh .ic-k{background:linear-gradient(150deg,var(--oh-pink-soft),var(--color-pink))}.oh .ic-o,.oh .ic-t{background:linear-gradient(150deg,var(--oh-blue-soft),var(--color-blue))}
+.oh .lines{left:0;top:0;width:1440px;height:981px;pointer-events:none;overflow:visible}
+.oh .lines .base.a{--len:240}
+.oh .lines .base.b{--len:230}
+.oh .lines path{fill:none;stroke:var(--color-orbit);stroke-width:1.1}
+.oh .lines .pulse{stroke:var(--oh-muted);stroke-width:1.4;stroke-linecap:round;stroke-dasharray:26 600;animation:oh-pulse 5.5s cubic-bezier(.45,0,.3,1) 2.6s infinite both}
+.oh .lines .pulse.r{animation-delay:4.4s}
+
+/* floating cards */
+.oh .card{position:absolute;border-radius:24px;background:var(--color-white);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 0 0 1px rgba(0,0,0,.035),0 22px 40px -22px rgba(40,35,25,.28)}
+.oh .cardL{left:110px;top:264px;width:201px;height:197px;transform:rotate(-6deg)}
+.oh .cardR{left:1137px;top:366px;width:187px;height:185px;transform:rotate(8deg);border-radius:22px}
+.oh .cardL .wave{position:absolute;left:30px;top:31px;width:33px;height:33px;border-radius:50%;background:var(--color-mist);display:flex;align-items:center;justify-content:center;gap:2.4px}
+.oh .wave b{width:2px;border-radius:2px;background:var(--color-ink);animation:oh-eq 1.2s ease-in-out infinite}
+.oh .wave b:nth-child(1){height:5px;animation-delay:-.2s}.oh .wave b:nth-child(2){height:11px;animation-delay:-.5s}.oh .wave b:nth-child(3){height:16px;animation-delay:-.1s}.oh .wave b:nth-child(4){height:11px;animation-delay:-.7s}.oh .wave b:nth-child(5){height:5px;animation-delay:-.35s}
+.oh .card h4{position:absolute;font-size:17px;line-height:20px;font-weight:500;letter-spacing:-.025em;color:var(--color-ink)}
+.oh .card p{position:absolute;font-size:13.5px;line-height:17px;color:var(--oh-muted);letter-spacing:-.01em}
+.oh .cardL h4{left:31px;top:83px;font-size:17.5px;line-height:20.5px}.oh .cardL p{left:31px;top:128px}
+.oh .cardR h4{left:27px;top:81px;font-size:17.5px;line-height:20.5px}.oh .cardR p{left:25px;top:129px}
+.oh .stack{position:absolute;left:30px;top:26px;display:flex}
+.oh .stack i{width:30px;height:30px;border-radius:50%;background:var(--color-mist) center/cover;box-shadow:0 0 0 2px var(--color-white);margin-right:-8px;filter:grayscale(.25)}
+.oh .stack i.plus{background:var(--color-white);display:grid;place-items:center;font-style:normal;font-size:17px;font-weight:300;color:var(--color-ink);box-shadow:0 4px 12px -4px rgba(0,0,0,.18),0 0 0 2px var(--color-white);filter:none}
+
+/* badge */
+.oh .badge{left:1265px;top:165px;width:90px;height:90px}
+.oh .badge .orb{width:90px;height:90px;animation:oh-spin 22s linear infinite}
+.oh .badge .star,.oh .br-star{color:var(--color-ink)}
+.oh .badge text{font-family:var(--font-body);font-size:8.6px;font-weight:600;letter-spacing:.2em;fill:var(--color-ink)}
+.oh .badge .star{position:absolute;left:30.5px;top:30.5px;width:29px;height:29px}
+
+/* corners */
+.oh .tl-line{left:84px;top:731px;width:29px;height:2px;background:var(--color-orbit);border-radius:1px}
+.oh .trusted{left:84px;top:747px;font-size:15.5px;line-height:19.5px;color:var(--oh-muted);letter-spacing:-.01em}
+.oh .avs{left:84px;top:803px;display:flex}
+.oh .avs i{width:32px;height:32px;border-radius:50%;background:var(--color-mist) center/cover;box-shadow:0 0 0 2.5px var(--color-canvas);margin-right:-8px;filter:grayscale(.2)}
+.oh .avs i.plus{background:var(--color-white);display:grid;place-items:center;font-style:normal;font-size:20px;font-weight:300;color:var(--color-ink);box-shadow:0 6px 16px -6px rgba(0,0,0,.22),0 0 0 2.5px var(--color-canvas);filter:none}
+.oh .br-star{left:1271px;top:771px;width:22px;height:24px}
+.oh .br-line{left:1224px;top:814px;width:28px;height:2px;background:var(--color-orbit);border-radius:1px}
+.oh .calm{left:1270px;top:810px;font-size:16.2px;line-height:18.5px;color:var(--oh-muted);letter-spacing:-.01em}
+
+/* motion */
+@keyframes oh-rise{from{opacity:0;translate:0 18px;filter:blur(12px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes oh-drop{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes oh-head{from{opacity:0;transform:translateY(70px) scale(.96);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
+@keyframes oh-popL{from{opacity:0;transform:rotate(-16deg) translate(-30px,20px) scale(.86);filter:blur(8px)}to{opacity:1;transform:rotate(-6deg);filter:none}}
+@keyframes oh-popR{from{opacity:0;transform:rotate(18deg) translate(30px,20px) scale(.86);filter:blur(8px)}to{opacity:1;transform:rotate(8deg);filter:none}}
+@keyframes oh-floatA{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -9px;rotate:-1.2deg}}
+@keyframes oh-floatB{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -8px;rotate:1.4deg}}
+@keyframes oh-draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes oh-pulse{0%{stroke-dashoffset:26;opacity:0}8%{opacity:1}55%{opacity:1}70%,100%{stroke-dashoffset:-330;opacity:0}}
+@keyframes oh-spin{to{transform:rotate(360deg)}}
+@keyframes oh-twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.78) rotate(45deg)}}
+@keyframes oh-eq{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+@keyframes oh-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes oh-ringin{from{transform:translateY(60px) scale(.72)}to{transform:none}}
+@keyframes oh-facein{from{opacity:0}to{opacity:1}}
+
+.oh .h1 .l1{animation:oh-rise 1s cubic-bezier(.2,.8,.2,1) .25s both}
+.oh .h1 .l2{animation:oh-rise 1s cubic-bezier(.2,.8,.2,1) .42s both}
+.oh .sub{animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) .62s both}
+.oh .go{animation:oh-rise .8s cubic-bezier(.2,.8,.2,1) .78s both}
+.oh .watch{animation:oh-rise .8s cubic-bezier(.2,.8,.2,1) .86s both}
+.oh .man{animation:oh-head 1.5s cubic-bezier(.2,.8,.2,1) .45s both}
+.oh .ringwrap{animation:oh-ringin 1.8s cubic-bezier(.2,.8,.2,1) .7s both}
+.oh .st,.oh .path{animation:oh-facein 1.2s ease .9s both}
+.oh .cardL{animation:oh-popL 1.1s cubic-bezier(.2,1.25,.35,1) 1.05s both}
+.oh .cardR{animation:oh-popR 1.1s cubic-bezier(.2,1.25,.35,1) 1.2s both}
+.oh .cardL .float{animation:oh-floatA 6s ease-in-out 2.2s infinite}
+.oh .cardR .float{animation:oh-floatB 6.8s ease-in-out 2.6s infinite}
+.oh .float{position:absolute;inset:0;border-radius:inherit}
+.oh .lines .base{stroke-dasharray:var(--len);animation:oh-draw 1.3s cubic-bezier(.5,0,.2,1) 1.5s both}
+.oh .badge{animation:oh-pop .9s cubic-bezier(.2,1.3,.4,1) 1s both}
+.oh .badge .star,.oh .br-star{animation:oh-twinkle 4s ease-in-out 2s infinite}
+.oh .corner{animation:oh-rise 1s cubic-bezier(.2,.8,.2,1) 1.25s both}
+.oh .avs i{animation:oh-pop .6s cubic-bezier(.2,1.4,.4,1) both}
+.oh .avs i:nth-child(1){animation-delay:1.4s}.oh .avs i:nth-child(2){animation-delay:1.48s}.oh .avs i:nth-child(3){animation-delay:1.56s}.oh .avs i:nth-child(4){animation-delay:1.64s}.oh .avs i:nth-child(5){animation-delay:1.74s}
+
+/* screenshots and ?still: show the settled design */
+.oh.still *,.oh.still *::before{animation:none!important}
+.oh.still .lines .pulse{display:none}
+
+/* --- Our changes to the original ------------------------------------------------------------ */
+.oh .man{left:549px;top:462px;width:340px;height:340px;object-fit:cover;border-radius:170px 170px 0 0;max-width:none;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.oh .oh-copy,.oh .oh-art,.oh .oh-art-inner{display:contents}
+.oh .go{left:518px;width:212px}
+.oh .watch{left:745px;width:176px}
+.oh .watch i svg{margin-left:0}
+.oh .pn.tile{background-image:none}
+.oh .tile-a{background:linear-gradient(150deg,var(--oh-pink-soft),var(--color-pink))!important}
+.oh .tile-b{background:linear-gradient(150deg,var(--oh-blue-soft),var(--color-blue))!important}
+.oh .tile-c{background:linear-gradient(150deg,var(--oh-marker-soft),var(--color-marker))!important}
+.oh .pn.glass.haze{background:linear-gradient(90deg,var(--color-white) 38%,var(--color-mist))}
+.oh .stack i.dot-a,.oh .avs i.dot-a{background:linear-gradient(150deg,var(--oh-pink-soft),var(--color-pink))}
+.oh .stack i.dot-b,.oh .avs i.dot-b{background:linear-gradient(150deg,var(--oh-blue-soft),var(--color-blue))}
+.oh .stack i.dot-c,.oh .avs i.dot-c{background:linear-gradient(150deg,var(--oh-marker-soft),var(--color-marker))}
+.oh .avs i.dot-d{background:linear-gradient(150deg,var(--color-white),var(--color-orbit))}
+.oh .hero-facts-wrap{background:var(--color-canvas)}
+.oh .badge .star,.oh .br-star{color:var(--color-ink)}
+.oh .badge text{font-weight:500}
+@media (prefers-reduced-motion:reduce){.oh *,.oh *::before{animation:none!important}.oh .lines .pulse{display:none}}
+
+/* Phones: the text is too small when the whole stage is shrunk, so the words sit in normal flow and only
+   the head and the ring of cards (cropped to the middle of the stage) are scaled. */
+@media (max-width:899px){
+  .oh{--oh-m:calc(var(--oh-s,.27) * 1.846)}
+  .oh .oh-frame{height:auto;overflow:visible}
+  .oh .oh-stage{position:relative;width:auto;height:auto;scale:none;display:flex;flex-direction:column;align-items:center;padding:56px 20px 0}
+  .oh .oh-copy{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+  .oh .abs{position:static}
+  .oh .h1{width:100%}
+  .oh .h1 .l1,.oh .h1 .l2{font-size:clamp(44px,13vw,72px);line-height:.95;letter-spacing:-.02em}
+  .oh .sub{margin-top:20px;font-size:16px;line-height:1.4;max-width:34ch}
+  .oh .sub br{display:none}
+  .oh .copy-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+  .oh .btn{position:static;width:auto;padding:0 22px;height:48px}
+  .oh .oh-art{display:block;position:relative;width:100vw;max-width:100%;height:calc(560px * var(--oh-m));overflow:hidden;margin-top:8px}
+  .oh .oh-art-inner{display:block;position:absolute;left:calc(-330px * var(--oh-m));top:calc(-440px * var(--oh-m));width:1440px;height:981px;scale:var(--oh-m);transform-origin:0 0}
+  .oh .oh-art-inner .abs,.oh .oh-art-inner .card{position:absolute}
+  .oh .cardL,.oh .cardR,.oh .badge,.oh .lines,.oh .corner,.oh .avs,.oh .trusted,.oh .tl-line,.oh .br-star,.oh .br-line,.oh .calm{display:none}
+}
+@media (min-width:900px){.oh .copy-actions{display:contents}}
