@@ -5,6 +5,8 @@
 
 <section class="hero-screen hero-screen--short" id="top">
   <div class="container">
+      {% url 'jobs:role_discover' as crumb_url %}
+      {% include "includes/breadcrumb.html" with section="Your roles" section_url=crumb_url page="Part-time roles" %}
     <div class="hero">
       <p class="eyebrow">Part-time while you study</p>
       <h1 class="t-display">Find part-time roles that fit your degree.</h1>
