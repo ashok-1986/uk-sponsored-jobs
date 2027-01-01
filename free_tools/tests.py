@@ -36,7 +36,7 @@ class HowItWorksSignUpTests(TestCase):
         url = reverse("free_tools:how_it_works")
         # The hero button and the closing offer; the header and menu add their own buttons.
         response = self.client.get(url)
-        self.assertContains(response, "pill--solid", count=1)
+        self.assertContains(response, 'data-cta="hero"', count=1)
         self.assertContains(response, "Already have one? Log in", count=1)
         member = MemberClient()
         self.assertNotContains(member.get(url), "Create free account")
