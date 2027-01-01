@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% capture page_title %}{% block title %}UK Sponsorship Portal{% endblock %}{% endcapture %}
+  {% capture page_title %}{% block title %}Bridgenauts{% endblock %}{% endcapture %}
   {% capture page_description %}{% block description %}For international students in the UK: find realistic roles, check licensed sponsors and search part-time work.{% endblock %}{% endcapture %}
   <title>{{ page_title }}</title>
   <meta name="description" content="{{ page_description }}">
@@ -19,20 +19,22 @@
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
   <link rel="stylesheet" href="{% static 'css/sketch.css' %}">
+  <link rel="stylesheet" href="{% static 'css/sections.css' %}">
   {% block head_extra %}{% endblock %}
   <script type="module" src="{% static 'js/motion.js' %}"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="masthead-bar">
     <div class="masthead container">
-      <a class="wordmark" href="{% url 'home' %}">UK Sponsorship Portal</a>
+      <a class="wordmark" href="{% url 'home' %}" aria-label="Bridgenauts home"><img src="{% static 'images/logo.webp' %}" alt="Bridgenauts" width="178" height="40"></a>
       <nav class="masthead-nav" aria-label="Primary">{% include "partials/account_links.html" with variant="masthead" %}</nav>
       <div class="masthead-action">
         {% if user.is_authenticated %}
         <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>
         {% else %}
         <a class="masthead-link masthead-login" href="{% url 'login' %}"{% if request.resolver_match.view_name == 'login' %} aria-current="page"{% endif %}>Log in</a>
-        <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+        <a class="pill pill--primary" href="{% url 'register' %}">Create free account</a>
         {% endif %}
         <button class="pill pill--secondary masthead-menu" type="button" popovertarget="account-sheet" aria-controls="account-sheet">Menu</button>
       </div>
@@ -45,17 +47,21 @@
     <nav class="sheet-nav" aria-label="Primary">{% include "partials/account_links.html" with variant="sections" %}{% include "partials/account_links.html" with variant="sheet" %}</nav>
   </div>
   <div class="sheet-scrim" hidden></div>
-  <main>
+  <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
   <footer class="footer">
     <div class="container footer-container">
       <div class="footer-row">
-        <p class="wordmark">UK Sponsorship Portal</p>
         <nav class="footer-links" aria-label="Footer">{% include "partials/account_links.html" with variant="footer" %}</nav>
         <p class="t-utility footer-copyright">© {% now "Y" %} Alchemetryx Consulting</p>
       </div>
       <p class="t-list-copy footer-note">{{ legal.not_advice }}</p>
+      {# The logo again, large, rising off a floor line with its reflection. CSS only. #}
+      <div class="footer-mark">
+        <div class="footer-mark__floor"><img src="{% static 'images/logo.webp' %}" alt="Bridgenauts" width="588" height="132" loading="lazy"></div>
+        <div class="footer-mark__reflection" aria-hidden="true"><img src="{% static 'images/logo.webp' %}" alt="" width="588" height="132" loading="lazy"></div>
+      </div>
     </div>
   </footer>
 </body>

@@ -1,11 +1,10 @@
 """URLs for free tools."""
-from django.contrib.auth.decorators import login_not_required
 from django.urls import path
 from django.views.generic import RedirectView
 
 from free_tools import views
 
-moved = login_not_required(RedirectView.as_view(pattern_name="free_tools:how_it_works", permanent=True))
+moved = RedirectView.as_view(pattern_name="free_tools:how_it_works", permanent=True)
 
 app_name = "free_tools"
 urlpatterns = [

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import List, Optional
 from django.db.models import Q, Case, When, IntegerField
 from django.db.models.functions import MD5, Concat, Upper
-from reference.models import SocOccupation, SocSicMap
+from reference.models import SocSicMap
 from sponsors.models import CompaniesHouseMatch, Sponsor
 
 
@@ -120,11 +120,10 @@ class ShortlistService:
             ingest__status="active", route="Skilled Worker", type_rating__startswith="Worker (A"
         )
 
-        soc_codes = []
-        if role_codes:
-            soc_codes = list(SocOccupation.objects.filter(code__in=role_codes).values_list("code", flat=True))
-        if soc_codes:
-            sponsors = self._filter_by_role(sponsors, soc_codes)
+        # Always filtered. The register has no occupation data, so the link is data/soc/sic_map.csv (editorial,
+        # unreviewed). No role, or a role with no industry code there, matches nobody: never the whole register.
+        # Sponsors with no Companies House match, or no industry code on it, drop out.
+        sponsors = sponsors.filter(ch_match__sic_codes__overlap=self._sic_codes(role_codes))
 
         location = location.strip()
         if location:
@@ -133,14 +132,6 @@ class ShortlistService:
         if band:
             sponsors = sponsors.filter(ch_match__band=band)
         return sponsors
-
-    def _filter_by_role(self, sponsors, soc_codes: List[str]):
-        """Keep sponsors whose Companies House industry codes include one linked to these occupations.
-
-        The register has no occupation data, so the link is data/soc/sic_map.csv (editorial, unreviewed).
-        Sponsors with no Companies House match, or no industry code on it, drop out.
-        """
-        return sponsors.filter(ch_match__sic_codes__overlap=self._sic_codes(soc_codes))
 
     def _sic_codes(self, soc_codes: List[str]) -> List[str]:
         return list(SocSicMap.objects.filter(soc_id__in=soc_codes).values_list("sic_code", flat=True).distinct())

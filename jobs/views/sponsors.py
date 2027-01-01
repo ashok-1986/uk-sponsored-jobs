@@ -1,5 +1,4 @@
 """Sponsor search, company pages and the employer name check."""
-from django.contrib.auth.decorators import login_not_required
 from django.db.models import Count, Q, Case, When, IntegerField
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
@@ -12,7 +11,6 @@ from accounts.security import client_ip, over_limit, rate_limited
 CHECKS_PER_10_MIN = 60  # per IP; generous because students can share one campus address
 
 
-@login_not_required
 @require_GET
 def job_search(request):
     """Search sponsors with filters: query, route, band, town."""
@@ -55,6 +53,9 @@ def job_search(request):
         "selected_route": route,
         "selected_band": band,
         "selected_town": town,
+        "any_companies": CHCompany.objects.filter(
+            company_number__in=CompaniesHouseMatch.objects.values("company_number")
+        ).exists(),
         "routes": [r for r in routes if r],
         "bands": CompaniesHouseMatch.Band.choices,
         "towns": [t for t in towns if t],
@@ -62,7 +63,6 @@ def job_search(request):
     return render(request, "jobs/search.html", context)
 
 
-@login_not_required
 @require_GET
 def employer_check(request):
     """Is this employer on the register? One legal name, or one per line (up to MAX_BATCH)."""
@@ -79,12 +79,12 @@ def employer_check(request):
         "query": text,
         "verdicts": verdicts,
         "too_short": too_short,
+        "blank": "q" in request.GET and not names and not too_short,
         "summary": batch_summary(verdicts) if len(verdicts) > 1 else None,
         "register_date": register_date(),
     })
 
 
-@login_not_required
 @require_GET
 def company_detail(request, company_number):
     """Company profile with all sponsor routes and match details."""
@@ -114,7 +114,6 @@ def company_detail(request, company_number):
     return render(request, "jobs/company_detail.html", context)
 
 
-@login_not_required
 @require_GET
 def company_index(request):
     """List of all companies with sponsor matches, paginated."""

@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.emails import VERIFY_SALT
-from accounts.models import AuditLog, Profile, User
+from accounts.models import Feedback, AuditLog, Profile, User
 from accounts.security import private_hash
 
 PASSWORD = "plum-orbit-ladder-42"  # fake; every address below is @example.test
@@ -113,6 +113,16 @@ class RegisterTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context["form"].errors["password"])
         self.assertFalse(User.objects.exists())
+
+
+class AccountWithoutProfileTests(TestCase):
+    """createsuperuser and the admin make accounts that never went through registration."""
+
+    def test_the_account_page_opens_and_gives_the_account_a_profile(self):
+        user = User.objects.create_user("admin@example.test", PASSWORD)
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(reverse("account")).status_code, 200)
+        self.assertEqual(Profile.objects.get(user=user).mode, Profile.Mode.FULL_TIME)
 
 
 class VerifyEmailTests(TestCase):
@@ -260,7 +270,7 @@ class AccessTests(TestCase):
         for mode, page in ((Profile.Mode.FULL_TIME, "account"), (Profile.Mode.PART_TIME, "jobs:part_time")):
             with self.subTest(mode=mode):
                 self.client.force_login(make_user(f"{mode}@example.test", mode=mode))
-                self.assertContains(self.client.get(reverse(page)), f'href="{reverse("jobs:cv_pack")}"')
+                self.assertNotContains(self.client.get(reverse(page)), f'href="{reverse("jobs:cv_pack")}"')
                 self.assertEqual(self.client.get(reverse("jobs:cv_pack")).status_code, 200)
 
     def test_part_time_user_on_the_cv_page_is_not_sent_to_the_shortlist(self):
@@ -475,3 +485,76 @@ class ProfileTests(TestCase):
         response = self.client.get(reverse("legal:privacy"))
         for words in ("degree subject", "key skills", "city", "visa end date", "role families"):
             self.assertContains(response, words)
+
+
+@override_settings(INVITE_CODE="open-sesame-42")
+class InviteLinkTests(TestCase):
+    url = reverse("register")
+
+    def field(self, response):
+        return response.context["form"]["invite_code"].value()
+
+    def post(self, code):
+        return self.client.post(self.url + "?invite=" + code, {
+            "invite_code": code, "mode": "full_time", "email": "new@example.test", "password": "plum-orbit-ladder-42",
+        })
+
+    def test_the_link_fills_the_visible_field(self):
+        response = self.client.get(self.url, {"invite": "open-sesame-42"})
+        self.assertEqual(self.field(response), "open-sesame-42")
+        self.assertContains(response, 'type="text" name="invite_code"')
+        self.assertContains(response, f'action="{self.url}"')  # the post drops the code from the address
+        self.assertEqual(response.headers["Referrer-Policy"], "same-origin")
+
+    def test_no_code_leaves_the_field_empty(self):
+        self.assertFalse(self.field(self.client.get(self.url)))
+
+    def test_a_wrong_code_still_fails_and_a_right_one_redirects_without_it(self):
+        self.assertContains(self.post("wrong"), "That invite code is not right.")
+        self.assertFalse(User.objects.filter(email="new@example.test").exists())
+        response = self.post("open-sesame-42")
+        self.assertEqual(response.headers["Location"], reverse("check_email"))
+
+    @override_settings(INVITE_CODE="")
+    def test_open_sign_up_ignores_the_link(self):
+        self.assertNotContains(self.client.get(self.url, {"invite": "anything"}), "invite_code")
+
+
+class FeedbackTests(TestCase):
+    def setUp(self):
+        self.user = make_user()
+        self.client.force_login(self.user)
+
+    def give(self, page="pricing", **data):
+        return self.client.post(reverse("feedback", args=[page]), data)
+
+    def test_an_answer_is_saved_once_and_then_the_question_goes(self):
+        self.assertContains(self.client.get(reverse("pricing")), "Would you pay £9.99 for this?")
+        self.assertRedirects(self.give(answer="maybe"), reverse("pricing"), fetch_redirect_response=False)
+        self.assertContains(self.client.get(reverse("pricing")), "Thanks, we have saved your answer.")
+        self.assertNotContains(self.client.get(reverse("pricing")), "Would you pay")
+        self.give(answer="no")
+        self.assertEqual(list(Feedback.objects.values_list("user", "page", "answer")), [(self.user.pk, "pricing", "no")])
+
+    def test_the_optional_line_is_kept_as_one_short_line(self):
+        self.give("shortlist", answer="no", text="  too\nfew  " + "x" * 300)
+        text = Feedback.objects.get().text
+        self.assertTrue(text.startswith("too few x"))
+        self.assertEqual(len(text), 200)
+
+    def test_bad_answers_pages_and_guests_save_nothing(self):
+        self.assertEqual(self.give(answer="perhaps").status_code, 400)
+        self.assertEqual(self.give("shortlist", answer="maybe").status_code, 400)
+        self.assertEqual(self.give("home", answer="yes").status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.give(answer="yes").status_code, 302)
+        self.assertNotContains(self.client.get(reverse("pricing")), "Would you pay")
+        self.assertFalse(Feedback.objects.exists())
+
+    def test_staff_see_the_answers_in_admin_and_cannot_edit_them(self):
+        self.give("shortlist", answer="yes", text="found two employers")
+        url = reverse("admin:accounts_feedback_changelist")
+        self.assertEqual(self.client.get(url).status_code, 302)  # not staff
+        self.client.force_login(User.objects.create(email="staff@example.test", is_staff=True))
+        self.assertContains(self.client.get(url), "found two employers")
+        self.assertEqual(self.client.get(reverse("admin:accounts_feedback_add")).status_code, 403)

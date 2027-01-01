@@ -84,8 +84,8 @@ PARTIALS = [
 ]
 
 
-def css_text() -> str:
-    return "\n".join(path.read_text(encoding="utf-8") for path in sorted(CSS_DIR.glob("*.css")))
+def css_text(skip=()) -> str:
+    return "\n".join(path.read_text(encoding="utf-8") for path in sorted(CSS_DIR.glob("*.css")) if path.name not in skip)
 
 
 def strip_comments(text: str) -> str:
@@ -202,7 +202,9 @@ class PartialMarkupTests(SimpleTestCase):
 
 class StylesheetRuleTests(SimpleTestCase):
     def setUp(self):
-        self.styles = css_text()
+        # The one exception, asked for by the owner ("make the hero exactly like the one I shared"): the How it
+        # works hero is a port of a third-party design that uses shadows, weight 600, scaling and timed motion.
+        self.styles = css_text(skip=("orbit-hero.css",))
         self.code = strip_comments(self.styles)
 
     def test_no_shadows_or_frosted_panels(self):

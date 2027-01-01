@@ -1,45 +1,29 @@
 {% extends "base.html" %}
-{% block title %}Sponsor companies · UK Sponsorship Portal{% endblock %}
+{% block title %}Sponsor companies · Bridgenauts{% endblock %}
 {% load static %}
-{% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
-{% endblock %}
 {% block content %}
 
 <section class="hero-screen" id="top">
   <div class="container">
     <div class="hero">
       <p class="eyebrow">Browse companies</p>
-      <h1 class="t-display">Companies with sponsor licences <span class="marker">matched to Companies House</span>.</h1>
+      <h1 class="t-display">Companies with <span class="marker">sponsor licences</span>.</h1>
       <p class="t-lead hero-lead">Each company shows how many sponsor routes it holds and how well the name matched.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Search sponsors</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
 
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="Companies"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
-
+{% if not total and not query %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    {% url 'jobs:search' as search_url %}
+    {% include "includes/empty.html" with line="No company pages yet. You can still search the sponsor register." href=search_url button="Search sponsors" %}
+  </div>
+</section>
+{% else %}
 <section class="chapter">
   <div class="container">
     <form class="search-form" method="get" action="{% url 'jobs:company_index' %}">
@@ -48,7 +32,7 @@
         <input type="search" class="search-form__input" id="id_q" name="q" value="{{ query }}" placeholder="e.g. Barclays, NHS" aria-label="Company name">
         <button type="submit" class="pill pill--primary">Search</button>
         {% if query %}
-        <a href="{% url 'jobs:company_index' %}" class="pill pill--secondary">Clear</a>
+        <a href="{% url 'jobs:company_index' %}" class="text-link t-list-copy">Clear</a>
         {% endif %}
       </div>
     </form>
@@ -94,5 +78,8 @@
     {% endif %}
   </div>
 </section>
+{% endif %}
+
+{% include "includes/licence_note.html" %}
 
 {% endblock %}

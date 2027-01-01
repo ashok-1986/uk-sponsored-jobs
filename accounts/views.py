@@ -9,7 +9,7 @@ from django.http import HttpResponseBadRequest
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
-from accounts.forms import LoginForm, ProfileForm, RegisterForm
+from accounts.forms import LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
 from accounts.models import Profile, User
 from accounts.security import audit, client_ip, over_limit, private_hash, rate_limited
 from free_tools.views import SOON_DAYS, days_until
@@ -18,15 +18,18 @@ from reference.models import SocOccupation
 HOUR, QUARTER_HOUR = 60 * 60, 15 * 60  # rate-limit windows, PLAN.md A6
 
 
-def message(request, heading, *paragraphs, action=None, status=200):
-    context = {"heading": heading, "paragraphs": paragraphs, "action": action}
+def message(request, heading, *paragraphs, eyebrow="One more step", action=None, status=200):
+    context = {"eyebrow": eyebrow, "heading": heading, "paragraphs": paragraphs, "action": action}
     return render(request, "accounts/message.html", context, status=status)
 
 
 @login_not_required
 @require_http_methods(["GET", "POST"])
 def register(request):
-    form = RegisterForm(request.POST if request.method == "POST" else None)
+    # An invite link fills the field in. The code is only checked on submit, under the rate limit, so opening
+    # links cannot be used to guess it. The form posts to the bare path, keeping the code out of later addresses.
+    invite = request.GET.get("invite", "")[:64]
+    form = RegisterForm(request.POST if request.method == "POST" else None, initial={"invite_code": invite})
     if request.method == "POST":
         if over_limit(("register:ip", client_ip(request), 5, HOUR)):
             return rate_limited(request)
@@ -64,8 +67,11 @@ def register(request):
             return redirect("check_email")
     return render(request, "accounts/form.html", {
         "form": form,
-        "heading": "Create your account",
-        "submit": "Create account",
+        "eyebrow": "Get started",
+        "heading": "Create your free account",
+        "intro": "Takes 2 minutes. No card needed. We email you a link to confirm.",
+        "submit": "Create free account",
+        "post_to": request.path,
         "links": [(reverse("login"), "Already have an account? Log in")],
     })
 
@@ -111,7 +117,8 @@ def verify_email(request, token):
 @login_required
 @require_http_methods(["GET", "POST"])
 def account(request):
-    profile = request.user.profile  # always the signed-in user's own record; no ids in URLs
+    # Always the signed-in user's own record; no ids in URLs. Accounts made outside registration have none yet.
+    profile, _ = Profile.objects.get_or_create(user=request.user, defaults={"mode": Profile.Mode.FULL_TIME})
     visa_end = profile.visa_end_date  # the saved date: validation below writes into the instance
     form = ProfileForm(request.POST if request.method == "POST" else None, instance=profile)
     if request.method == "POST" and form.is_valid():
@@ -152,6 +159,7 @@ class LoginView(auth_views.LoginView):
     template_name = "accounts/form.html"
     redirect_authenticated_user = True
     extra_context = {
+        "eyebrow": "Welcome back",
         "heading": "Log in",
         "submit": "Log in",
         "links": [
@@ -171,11 +179,13 @@ class LoginView(auth_views.LoginView):
 
 
 class PasswordResetView(auth_views.PasswordResetView):
+    form_class = ResetForm
     template_name = "accounts/form.html"
     email_template_name = "accounts/email/password_reset.txt"
     subject_template_name = "accounts/email/password_reset_subject.txt"
     success_url = reverse_lazy("password_reset_done")
     extra_context = {
+        "eyebrow": "Password",
         "heading": "Reset your password",
         "intro": "Enter your email address and we will send you a link to choose a new password.",
         "submit": "Send reset link",
@@ -189,9 +199,11 @@ class PasswordResetView(auth_views.PasswordResetView):
 
 
 class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
+    form_class = NewPasswordForm
     template_name = "accounts/form.html"
     success_url = reverse_lazy("password_reset_complete")
     extra_context = {
+        "eyebrow": "Password",
         "heading": "Choose a new password",
         "submit": "Save password",
         "invalid": "This reset link has expired or has already been used. Ask for a new one.",
@@ -210,6 +222,7 @@ def password_reset_done(request):
         request, "Check your email",
         "If that address has an account, we have sent a link to choose a new password.",
         "The link works for one hour.",
+        eyebrow="Password",
     )
 
 
@@ -217,6 +230,6 @@ def password_reset_done(request):
 @require_GET
 def password_reset_complete(request):
     return message(
-        request, "Password changed", "You can now log in with your new password.",
+        request, "Password changed", "You can now log in with your new password.", eyebrow="Password",
         action=(reverse("login"), "Log in"),
     )

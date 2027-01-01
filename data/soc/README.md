@@ -26,6 +26,15 @@ intended title has no exact SOC 2020 equivalent were taken out rather than guess
 Most are SOC 2010 groups that SOC 2020 split or renamed, such as "Medical practitioners" or "Nurses".
 Choosing the right new code for each one needs the adviser.
 
+On 31 Dec 2026, 7 degree rows and 9 skill rows were added so that common degrees and skills find roles.
+They are also editorial and not reviewed.
+
+## degree_aliases.csv and skill_aliases.csv: other ways to type the same thing
+
+`alias,canonical`. The canonical value must be a subject or skill in the map, or `load_soc` rejects the file.
+`reference/matching.py` reads them; they are not loaded into a table. Matching ignores case, punctuation and
+filler words such as "BSc" or "in". A degree with no matching row may borrow from a shared main word.
+
 ## sic_codes.csv: official
 
 All 731 SIC 2007 classes in the
@@ -39,11 +48,12 @@ Links each occupation to the industries that employ it. The register has no occu
 only way the shortlist can filter employers by role (`ShortlistService._filter_by_role` looks for the
 occupation's industries among the sponsor's Companies House `sic_codes`). One row per occupation and SIC
 prefix, with a one-line reason. A prefix of 2 to 5 digits stands for every official class that starts with it:
-`62` is a division, `7112` a group, `74902` a single class. The loader expands the 170 rows into 1,137 rows
+`62` is a division, `7112` a group, `74902` a single class. The loader expands the 177 rows into 1,161 rows
 of `soc_sic_map`, and rejects a prefix that matches no official class.
 
 Drafted on 2026-12-06 without a cited source. It is not the adviser's data and has not been reviewed.
-It covers all 54 occupations that role discovery can return, and a test keeps it that way. Known limits:
+It covers the occupations role discovery can return, except 3554 and 7211. Those were added without
+industry links until a person has checked them, so their shortlist says "not checked". A test names them. Known limits:
 
 - Occupations found in every industry (HR, finance, sales) are linked only to the industries where they are
   the core business.

@@ -26,7 +26,7 @@ From `uv run scripts/word_count.py` (test database, fixed match-run figures). Vi
 | File in `static/images/` | Used on | Note |
 | --- | --- | --- |
 | `sketch-town.webp` | Homepage, under the three pillars | Has text in it ("Where you live", "Walk from station", "Sponsor on the register", "Street elevation") and dotted walking routes |
-| `sketch-high-street.webp` | Part-time page | Has text ("20 hours a week", shop signs) and people |
+| `sketch-high-street.webp` | Part-time page | Replaced on 31 December 2026 by the three `street-*` layers |
 | `sketch-records.webp` | Stories index | Has text ("Register", "Name match", "Your shortlist") and a person |
 | `hero-companies.svg`, `hero-disciplines.svg`, `hero-jobs.svg`, `thumb-matching.svg`, `thumb-register.svg` | Not checked | |
 

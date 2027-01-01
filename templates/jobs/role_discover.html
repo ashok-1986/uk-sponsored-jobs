@@ -1,9 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Find your roles · UK Sponsorship Portal{% endblock %}
+{% block title %}Find your roles · Bridgenauts{% endblock %}
 {% load static %}
 {% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
   <script type="module" src="{% static 'js/finding.js' %}"></script>
 {% endblock %}
 {% block content %}
@@ -11,69 +9,76 @@
 <section class="hero-screen" id="top">
   <div class="container">
     <div class="hero">
-      <p class="eyebrow">Role discovery</p>
-      <h1 class="t-display">Find the roles your degree and skills point to.</h1>
-      <p class="t-lead hero-lead">Tell us your degree and your skills.</p>
+      <p class="eyebrow">Step 1 of 3</p>
+      <h1 class="t-display">Tell us your degree or skills. We show the roles that fit.</h1>
+      <p class="t-lead hero-lead">Tell us your degree and your skills. It takes about 2 minutes, and you can change it later.</p>
       <form class="search-form" method="get" action="{% url 'jobs:role_discover' %}" data-finding>
         <div class="search-form__row">
           <label class="search-form__label" for="id_degree">Degree subject</label>
           <input type="text" class="search-form__input" id="id_degree" name="degree" value="{{ degree }}" placeholder="e.g. Computer Science" aria-label="Degree subject">
+          <div data-chips hidden>
+            <div class="search-form__actions" role="group" aria-label="Example degrees">
+              <button type="button" class="pill pill--secondary">Business</button>
+              <button type="button" class="pill pill--secondary">Data</button>
+              <button type="button" class="pill pill--secondary">Marketing</button>
+            </div>
+          </div>
         </div>
         <div class="search-form__row">
           <label class="search-form__label" for="id_skills">Key skills (comma-separated)</label>
           <input type="text" class="search-form__input" id="id_skills" name="skills" value="{{ skills }}" placeholder="e.g. Python, AWS, CAD" aria-label="Key skills">
         </div>
         <div class="search-form__actions">
-          <button type="submit" class="pill pill--primary">Discover roles</button>
+          <button type="submit" class="pill pill--primary">Show my roles</button>
           {% if degree or skills %}
-          <a href="{% url 'jobs:role_discover' %}" class="pill pill--secondary">Clear</a>
+          <a href="{% url 'jobs:role_discover' %}?degree=&amp;skills=" class="pill pill--secondary">Clear</a>
           {% endif %}
-          <a href="{% url 'disciplines:index' %}" class="pill pill--secondary">Browse degrees and skills</a>
+          <a href="{% url 'disciplines:index' %}" class="text-link t-list-copy">Browse degrees and skills</a>
         </div>
         <div class="finding" role="status">
           <p class="finding__label t-list-copy"></p>
           <div class="finding__track" aria-hidden="true"></div>
         </div>
       </form>
+      {% if prefilled %}
+      <p class="t-list-copy hero-note">Filled from your profile</p>
+      {% endif %}
+      {% if offer_save %}
+      <form method="post" action="{% url 'jobs:save_degree' %}" class="form-actions">
+        {% csrf_token %}
+        <input type="hidden" name="degree" value="{{ degree }}">
+        <input type="hidden" name="skills" value="{{ skills }}">
+        <button type="submit" class="pill pill--secondary">Save this degree to your profile</button>
+      </form>
+      {% endif %}
     </div>
   </div>
 </section>
-
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="Discover roles"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
 
 {% if role_families %}
 <section class="chapter">
   <div class="container">
     <div class="section-head section-head--center">
-      <p class="eyebrow">Your role families</p>
-      <h2 class="t-heading section-head__title">{{ role_families|length }} role famil{{ role_families|pluralize:"y,ies" }} matched</h2>
-      <p class="section-head__support">Each role family shows the SOC code, title, and the reasoning from your degree and skills.</p>
+      <p class="eyebrow">Step 2 of 3</p>
+      <h2 class="t-heading section-head__title">{{ role_families|length }} role{{ role_families|length|pluralize }} that fit{{ role_families|length|pluralize:"s," }} you</h2>
+      <p class="section-head__support">Each role says why it fits, and whether it can lead to sponsorship.</p>
+      {% if mode != "part_time" and role_families|length < 3 %}
+      <p class="section-head__support">We found {{ role_families|length }} role{{ role_families|length|pluralize }} for this. Try a wider degree name, or add skills. <a href="{% url 'disciplines:index' %}" class="text-link">Browse degrees and skills</a></p>
+      {% endif %}
     </div>
 
     <ul class="occupation-mapped-list">
       {% for family in role_families %}
       <li class="occupation-mapped-item">
+        {% if family.shows_employers %}
         <a href="{% url 'jobs:shortlist' %}?role_code={{ family.code }}" class="occupation-mapped-item__link">
+        {% else %}
+        <div class="occupation-mapped-item__link occupation-mapped-item__link--closed">
+        {% endif %}
           <div class="occupation-mapped-item__main">
             <span class="occupation-mapped-item__code t-eyebrow">{{ family.code }}</span>
             <h3 class="occupation-mapped-item__title t-body">{{ family.title }}</h3>
+            {% include "partials/sponsor_badge.html" with status=family.status %}
           </div>
           <div class="occupation-mapped-item__reason t-list-copy">
             {% if family.degree_reasons %}
@@ -93,34 +98,45 @@
             </ul>
             {% endif %}
           </div>
+        {% if family.shows_employers %}
         </a>
+        {% else %}
+          {% if family.status == "not_sponsorable" %}
+          <p class="t-list-copy">This role cannot be sponsored as an entry role. <a class="text-link" href="{% url 'jobs:part_time' %}">Find part-time work</a></p>
+          {% endif %}
+        </div>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>
 
-    {% if role_families %}
+    {% if open_codes %}
     <div class="section-head section-head--center mt-48">
-      <p class="eyebrow">Next step</p>
-      <h2 class="t-heading section-head__title">Build your shortlist</h2>
-      <p class="section-head__support">Select one or more role families to see ranked employers near you.</p>
+      <p class="eyebrow">Step 3 of 3</p>
+      <h2 class="t-heading section-head__title">See employers for these roles</h2>
+      <p class="section-head__support">We show licensed employers for the roles that can lead to sponsorship. Open one role to see its employers, or see them all together.</p>
     </div>
     <div class="form-actions">
       <form method="get" action="{% url 'jobs:shortlist' %}">
-        {% for family in role_families %}
-        <input type="hidden" name="role_code" value="{{ family.code }}">
+        {% for code in open_codes %}
+        <input type="hidden" name="role_code" value="{{ code }}">
         {% endfor %}
-        <button type="submit" class="pill pill--primary">Build my shortlist</button>
+        <button type="submit" class="pill pill--primary">See employers for all these roles</button>
       </form>
     </div>
     {% endif %}
   </div>
 </section>
-{% elif degree or skills %}
+{% elif searched %}
 <section class="chapter chapter--closing">
   <div class="container">
-    <p class="eyebrow">No matches</p>
+    <h2 class="eyebrow">No matches</h2>
     {% url 'jobs:role_discover' as start_url %}
-    {% include "includes/empty.html" with line="No role families found. Try a broader degree." href=start_url button="Start again" %}
+    {% if degree %}
+    {% include "includes/empty.html" with line="No role families found. Try a broader degree." href=start_url|add:"?degree=&skills=" button="Start again" %}
+    {% else %}
+    {% include "includes/empty.html" with line="No role families found. Try adding more skills." href=start_url|add:"?degree=&skills=" button="Start again" %}
+    {% endif %}
   </div>
 </section>
 {% else %}

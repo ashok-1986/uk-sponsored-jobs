@@ -1,10 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Visa runway calculator · UK Sponsorship Portal{% endblock %}
+{% block title %}Visa runway calculator · Bridgenauts{% endblock %}
 {% load static %}
-{% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
-{% endblock %}
 {% block content %}
 
 <section class="hero-screen" id="top">
@@ -14,6 +10,7 @@
       <h1 class="t-display">Visa Runway Calculator</h1>
       <p class="t-lead hero-lead">Calculate how long you can stay and work in the UK, from your visa expiry date or the date you apply for a Graduate visa.</p>
       <form method="get" action="{% url 'free_tools:visa_runway' %}" class="search-form">
+        {% if result.filled %}<input type="hidden" name="filled" value="{{ result.filled }}">{% endif %}
         <div class="search-form__row">
           <label class="search-form__label" for="id_visa_type">Visa type</label>
           <select class="search-form__select" id="id_visa_type" name="visa_type" aria-label="Visa type">
@@ -39,32 +36,16 @@
   </div>
 </section>
 
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="Visa Runway"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
-
 {% if result.days_left is not None %}
 <section class="chapter">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Your runway</p>
       <h2 class="t-heading section-head__title">{{ result.days_left }} days remaining</h2>
       <p class="section-head__support">{{ result.months_left }} months (approx.)</p>
+      {% if result.expiry_date and result.visa_end_date %}
+      <p class="section-head__support">Days left are counted to your expiry date, {{ result.expiry_date }}. The Graduate end date below is an estimate from your application date.</p>
+      {% endif %}
     </div>
 
     <ul class="sic-list sic-list--inline mt-32">
@@ -77,7 +58,7 @@
       <li class="sic-item sic-item--warning">30-day warning in: {{ result.warning_30_in_days }} days</li>
       {% endif %}
       {% if result.visa_end_date %}
-      <li class="sic-item">Visa ends: {{ result.visa_end_date }}</li>
+      <li class="sic-item">Graduate visa ends: {{ result.visa_end_date }}</li>
       {% endif %}
     </ul>
 
@@ -86,10 +67,10 @@
     {% endif %}
 
     {% if result.advice %}
-    <div class="section-head section-head--center mt-48">
+    <div class="section-head mt-48">
       <h2 class="t-heading section-head__title">Advice</h2>
     </div>
-    <p class="t-body text-center max-w-700 mx-auto mt-16">{{ result.advice }}</p>
+    <p class="t-body max-w-700 mt-16">{{ result.advice }}</p>
     {% endif %}
 
     {% if result.sponsor_search_url %}
@@ -102,7 +83,7 @@
 {% elif result.error %}
 <section class="chapter chapter--closing">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Error</p>
       <h2 class="t-heading section-head__title error-text" role="alert">{{ result.error }}</h2>
     </div>
@@ -111,7 +92,7 @@
 {% else %}
 <section class="chapter chapter--closing">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Calculate your visa runway</p>
       <h2 class="t-heading section-head__title">Enter your visa details above</h2>
     </div>

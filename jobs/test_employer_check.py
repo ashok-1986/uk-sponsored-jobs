@@ -10,6 +10,7 @@ from django.urls import reverse
 from sponsors.models import Sponsor, SponsorIngest
 from sponsors.normalise import normalise_name
 from sponsors.verdict import candidate_rows, check_employer
+from config.member_client import MemberClient
 
 AS_OF = datetime.date(2026, 12, 4)
 ROWS = [
@@ -22,7 +23,9 @@ ROWS = [
 FORBIDDEN = ("not a sponsor", "does not sponsor", "cannot sponsor", "not a licensed sponsor", "no sponsors match")
 
 
-class EmployerCheckViewTests(SimpleTestCase):
+class EmployerCheckViewTests(TestCase):
+    client_class = MemberClient
+
     def get(self, q):
         with mock.patch("sponsors.verdict.candidate_rows", return_value=ROWS), \
                 mock.patch("jobs.views.sponsors.register_date", return_value=AS_OF), \
@@ -83,6 +86,8 @@ class EmployerCheckViewTests(SimpleTestCase):
 
 
 class CheckRateLimitTests(TestCase):
+    client_class = MemberClient
+
     def check(self, q="Siemens"):
         return self.client.get(reverse("jobs:employer_check"), {"q": q})
 

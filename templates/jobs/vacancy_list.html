@@ -1,10 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Open roles · UK Sponsorship Portal{% endblock %}
-{% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
-{% endblock %}
+{% block title %}Open roles · Bridgenauts{% endblock %}
 {% block content %}
 
 <section class="hero-screen" id="top">
@@ -14,33 +10,14 @@
       <h1 class="t-display">Open roles from employer job boards.</h1>
       <p class="t-lead hero-lead">Roles that some employers publish on their own public job boards. Each one shows what we can confirm about the employer’s licence.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
-        <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Discover roles</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Search sponsors</a>
+        <a class="text-link t-list-copy" href="{% url 'jobs:role_discover' %}">Discover roles</a>
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
 
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="Vacancies"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
-
+{% if any_live %}
 <section class="chapter">
   <div class="container">
     <form class="search-form" method="get" action="{% url 'jobs:vacancy_list' %}">
@@ -82,14 +59,22 @@
       <div class="search-form__actions">
         <button type="submit" class="pill pill--primary">Filter</button>
         {% if query or selected_location or selected_employment_type or selected_remote_type or selected_source %}
-        <a href="{% url 'jobs:vacancy_list' %}" class="pill pill--secondary">Clear filters</a>
+        <a href="{% url 'jobs:vacancy_list' %}" class="text-link t-list-copy">Clear filters</a>
         {% endif %}
       </div>
     </form>
   </div>
 </section>
+{% endif %}
 
-{% if page_obj %}
+{% if not any_live %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    {% url 'jobs:role_discover' as roles_url %}
+    {% include "includes/empty.html" with line="No open roles yet. We are adding employers." href=roles_url button="Your roles" %}
+  </div>
+</section>
+{% elif page_obj %}
 <section class="chapter">
   <div class="container">
     <div class="section-head">
@@ -148,9 +133,11 @@
 <section class="chapter chapter--closing">
   <div class="container">
     {% url 'jobs:search' as search_url %}
-    {% include "includes/empty.html" with line="No open roles found for this employer. Not every employer is listed here." href=search_url button="Search sponsors" %}
+    {% include "includes/empty.html" with line="No open roles found. Not every employer is listed here." href=search_url button="Search sponsors" %}
   </div>
 </section>
 {% endif %}
+
+{% include "includes/licence_note.html" %}
 
 {% endblock %}
