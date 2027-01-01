@@ -18,7 +18,8 @@ def normalise_name(name):
     return " ".join(words)
 
 
-_STREET = re.compile(r"(?<![\w-])(road|street|lane|way|avenue|house)(?![\w-])", re.IGNORECASE)  # Chester-le-Street is a town
+_STREET = re.compile(r"(?<![\w-])(road|street|lane|way|avenue|house)(?![\w-])", re.IGNORECASE)
+_STREET_TOWNS = {"street", "chester-le-street"}  # real towns the street check would drop
 _SMALL_WORDS = {"on", "upon", "under", "le", "in", "de", "and", "of", "the"}
 
 
@@ -26,7 +27,9 @@ def clean_city(raw):
     """A city name from the register's free-text town column, or "" when it is not one (a street address)."""
     parts = (part.strip(" .,;:'\"-()") for part in " ".join(raw.split()).split(","))
     text = next((part for part in parts if part), "")  # ",London" and "London, UK" both read London
-    if not text or re.search(r"\d", text) or _STREET.search(text):
+    if text.lower() == "chester le street":
+        text = "chester-le-street"
+    if not text or re.search(r"\d", text) or (_STREET.search(text) and text.lower() not in _STREET_TOWNS):
         return ""
 
     def case(match):

@@ -562,8 +562,7 @@ main { display: block; }
   text-align: left;
 }
 .hero > * { margin: 0; }
-.hero h1 { max-width: 15ch; }
-.hero-screen .hero h1 { max-width: 32ch; }
+.hero h1 { max-width: 32ch; }
 .hero-lead { max-width: 46ch; color: var(--color-copy); }
 .hero-actions {
   display: flex;
@@ -1390,7 +1389,6 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
     linear-gradient(var(--color-panel), var(--color-panel));
 }
 .hero--orbit { align-items: flex-start; text-align: left; }
-.hero.hero--orbit h1 { width: 100%; max-width: none; }
 .orbit-line { display: block; }
 .orbit-line--end { text-align: right; }
 .hero--orbit .orbit-line + .orbit-line { margin-top: clamp(24px, 9vh, 112px); margin-top: clamp(24px, 9svh, 112px); }
@@ -1499,7 +1497,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 .pathway__inner { position: relative; width: 100%; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-40); padding-block: var(--space-56) var(--space-48); }
 .pathway__top, .pathway__bottom { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-16); text-align: left; }
 .pathway__top > *, .pathway__bottom > * { margin: 0; }
-.pathway__title { max-width: none; font-size: clamp(2.25rem, 4.6vw, 4.5rem); }
+.pathway__title { max-width: none; }
 .pathway .hero-actions { justify-content: flex-start; flex-wrap: nowrap; }
 .pathway .hero-lead { max-width: 34ch; }
 .pathway .hero-note { margin-top: var(--space-8); }
@@ -1530,7 +1528,6 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 @media (max-width: 40rem) and (max-height: 720px) {
   .pathway__band { height: 6rem; }
   .pathway__inner { gap: var(--space-12); padding-block: var(--space-16) var(--space-24); }
-  .pathway__title { font-size: 2rem; }
   .pathway .hero-lead { font-size: 1rem; }
   .pathway .pill { min-height: 44px; }
 }
@@ -1540,11 +1537,11 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 .legal-content h3 { margin: var(--space-20) 0 var(--space-4); font: var(--type-lead); letter-spacing: var(--track-lead); }
 
 /* One size per heading level: 48/32/24px on desktop, 32/24/20px on phones. `:root` outranks the
-   type classes, so no page sets its own size. The home page opts in to the large sizes with .t-hero. */
-:root h1 { font-size: clamp(2rem, 3.334vw, 3rem); line-height: 1.05; overflow-wrap: break-word; }
+   type classes, so no page sets its own size. H1 sizes live in tokens.css. The home sections opt in to large h2/h3 with .t-hero. */
+:root h1 { font-size: var(--h1-size); line-height: 1.05; overflow-wrap: break-word; text-wrap: balance; }
+:root h1.pathway__title { font-size: var(--h1-size-home); }
 :root h2 { font-size: clamp(1.5rem, 2.223vw, 2rem); line-height: 1.15; overflow-wrap: break-word; }
 :root h3 { font-size: clamp(1.25rem, 1.667vw, 1.5rem); line-height: 1.2; overflow-wrap: break-word; }
-:root h1.t-hero { font-size: clamp(3rem, 9.375vw, 7.5rem); line-height: 1; }
 :root h2.t-hero { font-size: clamp(2rem, 4.375vw, 3.5rem); line-height: 1.1; }
 :root h2.t-chapter { font-size: clamp(1.5rem, 3.334vw, 3rem); line-height: 1.1; } /* How it works: chapters that hold their own under the large headline */
 :root h3.t-hero { font-size: clamp(1.5rem, 2.5vw, 2rem); }
@@ -1564,7 +1561,6 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 .hero-screen .hero-lead.measure, .measure, .ruled-list p, .results-note { max-width: 50ch; }
 .evidence-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-24); margin: 0 0 var(--space-8); padding: var(--space-16) 0 0; list-style: none; border-top: 1px solid var(--color-ink); }
 /* How it works: the recorded figures under the headline, and a bar per match band. */
-.hero-screen h1.t-hero { text-wrap: balance; }
 .hero-figures { display: grid; gap: var(--space-24); margin: var(--space-48) 0 0; padding: 0; list-style: none; color: var(--color-copy); }
 .hero-figures li { padding-top: var(--space-16); border-top: 1px solid var(--color-ink); }
 .hero-figures__value { display: block; font: var(--type-display); font-size: clamp(2.5rem, 5.5vw, 4.5rem); line-height: 1.1; color: var(--color-ink); font-variant-numeric: tabular-nums; }
@@ -1575,7 +1571,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
   .ruled-list li { grid-template-columns: 1fr 2fr; gap: var(--space-24); }
   .hero-figures { grid-template-columns: repeat(3, 1fr); }
 }
-h2, h3 { text-wrap: balance; } /* not h1: the home headline swaps words and would re-wrap */
+h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 ::selection { background-color: var(--color-ink); color: var(--color-panel); }
 .dated-table { font-variant-numeric: tabular-nums; }
