@@ -14,18 +14,13 @@
         {% if user.is_authenticated %}<a class="pill pill--primary" href="{% url 'jobs:search' %}">Search sponsors</a>{% else %}<a class="pill pill--primary pill--solid" href="{% url 'register' %}">Create free account</a>{% endif %}
       </div>
     </div>
-    <div class="regring">
-      <!-- Decoration: the "Four things you can learn" section below says all of this. -->
-      <div class="regring-ring" aria-hidden="true">
-        <svg class="regring-path" viewBox="0 0 440 340" focusable="false"><ellipse cx="220" cy="170" rx="135" ry="99" pathLength="1"/></svg>
-        <ul class="regring-stage">
-          <li class="regring-card"><p class="eyebrow">Licence</p><p class="t-card-copy">Who can sponsor</p></li>
-          <li class="regring-card"><p class="eyebrow">Route</p><p class="t-card-copy">Skilled Worker and more</p></li>
-          <li class="regring-card"><p class="eyebrow">Rating</p><p class="t-card-copy">A or B</p></li>
-          <li class="regring-card"><p class="eyebrow">Location</p><p class="t-card-copy">Registered address</p></li>
-        </ul>
-      </div>
-      <label class="regring-pause t-eyebrow"><input type="checkbox"> Pause the animation</label>
+    <div class="orbit-scene" aria-hidden="true">
+      <span class="orbit-scene__ring"></span>
+      <span class="orbit-scene__ring orbit-scene__ring--two"></span>
+      <span class="orbit-scene__orb"></span>
+      <p class="orbit-card orbit-card--a"><strong>Licence</strong>Holds one, or not</p>
+      <p class="orbit-card orbit-card--b"><strong>Routes</strong>Skilled Worker and more</p>
+      <p class="orbit-card orbit-card--c"><strong>Rating</strong>A or B</p>
     </div>
     </div>
     {% if facts %}
