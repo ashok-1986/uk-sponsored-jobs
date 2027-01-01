@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}How the UK visa sponsor list works · Bridgenauts{% endblock %}
 {% block description %}What the gov.uk sponsor register tells you, what it does not, and how we match its names to Companies House records.{% endblock %}
 {% block content %}
@@ -17,7 +18,7 @@
     <div class="orbit-scene" aria-hidden="true">
       <span class="orbit-scene__ring"></span>
       <span class="orbit-scene__ring orbit-scene__ring--two"></span>
-      <span class="orbit-scene__orb"></span>
+      <img class="orbit-scene__photo" src="{% static 'images/founder-600.webp' %}" srcset="{% static 'images/founder-300.webp' %} 300w, {% static 'images/founder-600.webp' %} 600w" sizes="250px" width="600" height="600" alt="" loading="eager">
       <p class="orbit-card orbit-card--a"><strong>Licence</strong>Holds one, or not</p>
       <p class="orbit-card orbit-card--b"><strong>Routes</strong>Skilled Worker and more</p>
       <p class="orbit-card orbit-card--c"><strong>Rating</strong>A or B</p>
