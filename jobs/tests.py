@@ -4,7 +4,6 @@ import zipfile
 from datetime import date, timedelta
 from unittest import mock
 
-from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -163,8 +162,8 @@ class CvUploadTests(TestCase):
     def test_a_readable_cv_gets_a_result(self):
         self.assertTemplateUsed(self.upload(tiny_pdf("Python and SQL"), "cv.pdf"), "jobs/cv_pack_result.html")
 
+    @override_settings(GEMINI_API_KEY="")
     def test_without_a_provider_key_the_cv_stays_on_the_keyword_logic(self):
-        self.assertFalse(getattr(settings, "GEMINI_API_KEY", None))
         with mock.patch("socket.socket.connect") as connect:
             response = self.upload(b"Python and SQL", "cv.txt")
         self.assertEqual(sorted(response.context["matched_skills"]), ["python", "sql"])
