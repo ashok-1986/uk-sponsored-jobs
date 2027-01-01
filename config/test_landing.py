@@ -127,7 +127,7 @@ class LandingPageTestCase(TestCase):
         for part in ("How the names were matched", f"<td>{CLEAN_MIN} or more</td>", f"<td>{QUESTIONABLE_MIN} to {CLEAN_MIN - 1}</td>",
                      "Download the list", "dated-table", "evidence-line", "Find your roles", "Search sponsors"):
             self.assertIn(part, html)
-        self.assertEqual(html.split("<main ")[1].count("pill--primary"), 1)
+        self.assertEqual(html.split("<main ")[1].count('data-cta="hero"'), 1)  # the one hero button
         for tag in ("p", "h2", "h3", "div", "li"):
             self.assertEqual(len(re.findall(rf"<{tag}[ >]", html)), html.count(f"</{tag}>"), tag)
 
