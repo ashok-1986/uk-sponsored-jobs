@@ -113,8 +113,9 @@
   </div>
 </section>
 
-<section class="chapter" id="proof">
+<section class="chapter" id="proof" aria-labelledby="proof-title">
   <div class="container">
+    <h2 class="visually-hidden" id="proof-title">Dated evidence</h2>
     {% if proof_items %}
     <ul class="evidence-line t-list-copy">
       {% for item in proof_items|slice:":3" %}
