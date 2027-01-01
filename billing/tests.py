@@ -7,7 +7,7 @@ from unittest import mock
 from urllib.parse import urlencode
 
 from django.core.management import call_command
-from django.test import SimpleTestCase, TestCase
+from django.test import override_settings, SimpleTestCase, TestCase
 from django.urls import resolve, reverse
 from django.utils import timezone
 
@@ -231,12 +231,28 @@ class PricingPageTests(TestCase):
     def test_the_browser_may_follow_the_buy_button_to_sumup(self):
         self.assertIn("form-action 'self' https://checkout.sumup.com", self.client.get("/")["Content-Security-Policy"])
 
-    def test_a_visitor_sees_two_tiers_and_the_draft_refund_line(self):
+    def test_a_visitor_sees_free_and_three_paid_plans_and_no_buy_button(self):
         response = self.client.get(reverse("pricing"))
-        for text in ("£9.99", "3 employers", "Up to 50 employers", "needs solicitor review"):
+        for text in ("£9.99", "£16.99", "£19.99", "3 employers", "Up to 50 employers", "needs solicitor review",
+                     "Beta students get everything free.", "Outreach email drafts (coming)"):
             self.assertContains(response, text)
-        for text in ("16.99", "19.99", "Direction", "Conversion"):
-            self.assertNotContains(response, text)
+        self.assertContains(response, "After the beta", count=2)
+        self.assertNotContains(response, "checkout/")
+
+    def test_only_entry_can_be_bought_and_not_twice(self):
+        user = make_user()
+        self.client.force_login(user)
+        response = self.client.get(reverse("pricing"))
+        self.assertContains(response, reverse("billing:checkout_start", args=[Tier.ENTRY]))
+        self.assertContains(response, "checkout/", count=1)
+        Entitlement.objects.create(user=user, tier=Tier.CONVERSION, source="beta")
+        response = self.client.get(reverse("pricing"))
+        self.assertNotContains(response, "checkout/")
+        self.assertContains(response, "You have this")
+
+    @override_settings(BETA_GRANTS=False)
+    def test_the_beta_line_goes_with_the_beta(self):
+        self.assertNotContains(self.client.get(reverse("pricing")), "Beta students")
 
     def test_the_menu_footer_and_terms(self):
         self.assertContains(self.client.get("/"), f'href="{reverse("pricing")}"')
