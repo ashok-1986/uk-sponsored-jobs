@@ -30,7 +30,7 @@
       <h2 class="t-heading t-chapter section-head__title">What does the sponsor register tell you?</h2>
     </div>
 
-    <ul class="numbered-cards">
+    <ul class="numbered-cards numbered-cards--level">
       <li class="numbered-card">
         <div class="numbered-card__body">
           <p class="numbered-card__index t-eyebrow">01</p>
@@ -81,7 +81,7 @@
       </li>
       <li>
         <h3 class="t-card-heading">Not real-time</h3>
-        <p class="t-card-copy">The Home Office updates the register often, sometimes daily.{% if facts %} Our copy is dated {{ facts.register_published_on_long }}.{% endif %} An employer's licence status can change between updates. Always verify on <a href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers" target="_blank" rel="noopener">gov.uk</a> before applying.</p>
+        <p class="t-card-copy">The Home Office updates the register often, sometimes daily.{% if facts %} Our copy is dated {{ facts.register_published_on_long }}.{% endif %} An employer's licence status can change between updates. Always verify on <a href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers" target="_blank" rel="noopener noreferrer">gov.uk <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a> before applying.</p>
       </li>
     </ul>
   </div>
@@ -121,7 +121,7 @@
       {% for item in proof_items|slice:":3" %}
       <li>{{ item.title }} <time datetime="{{ item.iso }}">{{ item.date }}</time></li>
       {% endfor %}
-      <li><a class="text-link" href="{{ facts.register_source_url }}">Register on gov.uk</a></li>
+      <li><a class="text-link" href="{{ facts.register_source_url }}">Download the register from gov.uk (CSV)</a></li>
     </ul>
     {% endif %}
     <p class="t-list-copy measure">{{ legal.not_complete }}</p>

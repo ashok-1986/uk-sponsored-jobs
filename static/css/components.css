@@ -96,7 +96,7 @@ main { display: block; }
   top: 0;
   z-index: 10;
   background-color: var(--color-canvas);
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .masthead {
@@ -348,6 +348,9 @@ main { display: block; }
 .numbered-card__title { margin: 0; }
 .numbered-card__copy { margin: 0; color: var(--color-copy); }
 .numbered-card__body { display: flex; flex-direction: column; gap: var(--space-16); } /* a tight title and description */
+/* Cards in a row share their rows, so the copy starts level when one title wraps. */
+.numbered-cards--level .numbered-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--space-16); }
+.numbered-cards--level .numbered-card__body { display: contents; }
 
 /* Capability row: an action and its result, beside documentary media. */
 .capability-list {
