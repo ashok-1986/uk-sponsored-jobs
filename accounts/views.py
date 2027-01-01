@@ -68,8 +68,9 @@ def register(request):
     return render(request, "accounts/form.html", {
         "form": form,
         "eyebrow": "Get started",
-        "heading": "Create your account",
-        "submit": "Create account",
+        "heading": "Create your free account",
+        "intro": "Takes 2 minutes. No card needed. We email you a link to confirm.",
+        "submit": "Create free account",
         "post_to": request.path,
         "links": [(reverse("login"), "Already have an account? Log in")],
     })
