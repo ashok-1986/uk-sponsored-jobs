@@ -15,6 +15,7 @@ from django.utils import timezone
 
 from accounts.emails import VERIFY_SALT
 from accounts.models import Feedback, AuditLog, Profile, User
+from sponsors.models import Sponsor, SponsorIngest
 from accounts.security import private_hash
 
 PASSWORD = "plum-orbit-ladder-42"  # fake; every address below is @example.test
@@ -264,7 +265,7 @@ class AccessTests(TestCase):
         self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
         response = self.client.get(reverse("account"))
         self.assertContains(response, f'<a class="pill pill--primary" href="{reverse("jobs:part_time")}">See part-time roles</a>')
-        self.assertContains(response, "Your details")
+        self.assertContains(response, "Your profile")
 
     def test_both_doors_link_to_cv_help(self):
         for mode, page in ((Profile.Mode.FULL_TIME, "account"), (Profile.Mode.PART_TIME, "jobs:part_time")):
@@ -456,10 +457,26 @@ class ProfileTests(TestCase):
         self.client.force_login(self.user)
 
     def save(self, **data):
-        return self.client.post(reverse("account"), data)
+        return self.client.post(reverse("profile"), data)
+
+    def test_log_out_button_is_on_the_account_page_and_works(self):
+        response = self.client.get(reverse("account"))
+        self.assertContains(response, f'action="{reverse("logout")}"')
+        self.assertContains(response, ">Log out</button>")
+        self.assertContains(response, "Complete your profile")
+        self.client.post(reverse("logout"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_the_nudge_goes_once_city_and_degree_are_set(self):
+        Profile.objects.filter(user=self.user).update(city="Leeds", degree="Business")
+        self.assertNotContains(self.client.get(reverse("account")), "Complete your profile")
 
     def test_details_save_and_past_visa_dates_are_allowed(self):
-        response = self.save(degree="Business", skills="Excel, SQL", city="Leeds", visa_end_date="2020-01-31")
+        ingest = SponsorIngest.objects.create(source_url="x", sha256="a", status="active")
+        for i in range(5):
+            Sponsor.objects.create(ingest=ingest, organisation_name=f"F{i}", normalised_name=f"F{i}", city="Leeds")
+        response = self.save(degree="Business", skills="Excel, SQL", city="Leeds", experience="student",
+                             visa_end_date="2020-01-31")
         self.assertRedirects(response, reverse("account"))
         profile = Profile.objects.get(user=self.user)
         self.assertEqual((profile.degree, profile.city, str(profile.visa_end_date)), ("Business", "Leeds", "2020-01-31"))
@@ -483,7 +500,7 @@ class ProfileTests(TestCase):
 
     def test_privacy_page_names_each_field(self):
         response = self.client.get(reverse("legal:privacy"))
-        for words in ("degree subject", "key skills", "city", "visa end date", "role families"):
+        for words in ("degree subject", "key skills", "city", "experience level", "visa end date", "role families"):
             self.assertContains(response, words)
 
 

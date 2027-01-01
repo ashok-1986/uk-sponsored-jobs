@@ -3,6 +3,8 @@ from django.db.models import Count, Q, Case, When, IntegerField
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 from jobs.models import Vacancy
+from accounts.models import Profile
+from sponsors.cities import city_options
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 from sponsors.normalise import clean_city
 from sponsors.verdict import MAX_BATCH, MIN_KEY, batch_summary, check_employer, register_date, search_key
@@ -10,16 +12,6 @@ from accounts.security import client_ip, over_limit, rate_limited
 
 
 CHECKS_PER_10_MIN = 60  # per IP; generous because students can share one campus address
-CITY_MIN_SPONSORS = 5
-MAX_CITIES = 80
-
-
-def city_options():
-    """Cities with enough sponsors to be worth a filter, busiest first."""
-    rows = (Sponsor.objects.filter(ingest__status="active").exclude(city="").values("city")
-            .annotate(n=Count("normalised_name", distinct=True)).filter(n__gte=CITY_MIN_SPONSORS)
-            .order_by("-n", "city")[:MAX_CITIES])
-    return [row["city"] for row in rows]
 
 
 @require_GET
@@ -31,6 +23,11 @@ def job_search(request):
     # Old links carry ?town=; it means the same city.
     town = request.GET.get("town", "").strip()
     city = request.GET.get("city", "").strip() or clean_city(town)
+    # A fresh visit starts on the student's own city. Any value in the URL wins, even an empty one.
+    prefilled = False
+    if not request.GET:
+        city = clean_city(Profile.objects.filter(user=request.user).values_list("city", flat=True).first() or "")
+        prefilled = bool(city)
     if city and not clean_city(city):  # the form sends an old ?town= value back as city
         town, city = city, ""
 
@@ -77,6 +74,7 @@ def job_search(request):
         "routes": [r for r in routes if r],
         "bands": CompaniesHouseMatch.Band.choices,
         "cities": cities,
+        "prefilled": prefilled,
     }
     return render(request, "jobs/search.html", context)
 

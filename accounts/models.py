@@ -46,6 +46,13 @@ class Profile(models.Model):
     degree = models.CharField("degree subject", max_length=200, blank=True)
     skills = models.CharField("key skills (comma-separated)", max_length=500, blank=True)
     city = models.CharField(max_length=60, blank=True)
+
+    class Experience(models.TextChoices):
+        STUDENT = "student", "Student"
+        GRADUATE = "graduate", "Recent graduate"
+        EXPERIENCED = "experienced", "Experienced"
+
+    experience = models.CharField("experience level", max_length=12, choices=Experience, blank=True, default="", db_default="")
     visa_end_date = models.DateField(null=True, blank=True)
     role_codes = models.JSONField(default=list, blank=True)  # SOC 2020 codes the student chose
     # The work-style quiz: six scores and when it was taken. The answers themselves are never stored.

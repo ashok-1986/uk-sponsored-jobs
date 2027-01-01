@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Your profile · Bridgenauts{% endblock %}
+{% block content %}
+<div class="container">
+  <section class="panel">
+    <p class="eyebrow">Your account</p>
+    <h1 class="t-heading">Your profile</h1>
+    <p class="t-body">All optional. We use it to fill in your searches. <a href="{% url 'legal:privacy' %}">What we keep and why</a></p>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {{ form }}
+      <button class="pill pill--primary" type="submit">Save profile</button>
+    </form>
+    <p class="t-list-copy"><a class="text-link" href="{% url 'account' %}">Back to your account</a></p>
+  </section>
+</div>
+{% endblock %}
