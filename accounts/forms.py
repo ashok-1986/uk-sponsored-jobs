@@ -70,6 +70,7 @@ class ProfileForm(NoColon, forms.ModelForm):
         saved = self.instance.city
         if saved and saved not in cities:  # never drop what the student already typed
             cities = [saved, *cities]
+        self.fields["experience"].choices = [("", "Not set"), *Profile.Experience.choices]
         self.fields["city"].choices = [("", "Not set"), *((city, city) for city in cities)]
 
 

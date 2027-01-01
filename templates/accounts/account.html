@@ -52,7 +52,7 @@
     <ul class="pillars dashboard">
       {% for role in saved_roles %}<li class="pillar"><p class="t-body">{{ role.title }}</p></li>{% endfor %}
     </ul>
-    <a class="pill pill--secondary" href="{% url 'jobs:shortlist' %}">Open your shortlist</a>
+    <div class="form-actions form-actions--start"><a class="pill pill--secondary" href="{% url 'jobs:shortlist' %}">Open your shortlist</a></div>
   </div>
 </section>
 {% endif %}
@@ -68,7 +68,7 @@
       <li><h3 class="t-lead">Experience level</h3><p>{{ profile.get_experience_display|default:"Not set" }}</p></li>
       <li><h3 class="t-lead">Visa end date</h3><p>{{ profile.visa_end_date|date:"j F Y"|default:"Not set" }}</p></li>
     </ul>
-    <a class="pill pill--secondary" href="{% url 'profile' %}">Edit profile</a>
+    <div class="form-actions form-actions--start"><a class="pill pill--secondary" href="{% url 'profile' %}">Edit profile</a></div>
   </div>
 </section>
 
