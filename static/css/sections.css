@@ -1,0 +1,36 @@
+/* Section breaks, one shared rule for every page.
+   Full-width sections alternate between the page canvas and the white,
+   and every white band is closed by a hairline above and below. So the end of one
+   section and the start of the next can be seen without reading a word.
+   The first screen (hero) stays on the canvas. Nothing here is per page: a new page
+   gets the same rhythm by using <section class="chapter"> inside <main>. */
+
+main { --section-rule: rgba(29, 29, 29, 0.16); }
+
+main > section:is(.chapter, .task-section):nth-of-type(even) {
+  background-color: var(--color-white);
+  border-block: 1px solid var(--section-rule);
+}
+
+/* A banded section straight after the hero needs full top padding, not the tight one. */
+main > .hero-screen + .chapter:nth-of-type(even) { padding-top: var(--space-40); }
+
+@media (min-width: 768px) {
+  main > .hero-screen + .chapter:nth-of-type(even) { padding-top: var(--space-56); }
+}
+
+/* Pages built from cards rather than full-width sections (account, settings):
+   when a page has more than one panel, each becomes a white card so the
+   boundary between them is clear. A lone panel, like sign in, stays plain. */
+.panel:has(+ .panel),
+.panel + .panel {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-32);
+  background-color: var(--color-white);
+  border: 1px solid var(--section-rule);
+  border-radius: 20px;
+}
+@media (max-width: 767px) {
+  .panel:has(+ .panel), .panel + .panel { padding: var(--space-24) var(--space-20); }
+}
