@@ -5,6 +5,7 @@
 
 <section class="hero-screen" id="top">
   <div class="container">
+    <div class="hero-split">
     <div class="hero">
       <p class="eyebrow">Our method</p>
       <h1 class="t-display t-hero">How the UK visa sponsor list works</h1>
@@ -12,6 +13,15 @@
       <div class="hero-actions">
         {% if user.is_authenticated %}<a class="pill pill--primary" href="{% url 'jobs:search' %}">Search sponsors</a>{% else %}<a class="pill pill--primary pill--solid" href="{% url 'register' %}">Create free account</a>{% endif %}
       </div>
+    </div>
+    <div class="orbit-scene" aria-hidden="true">
+      <span class="orbit-scene__ring"></span>
+      <span class="orbit-scene__ring orbit-scene__ring--two"></span>
+      <span class="orbit-scene__orb"></span>
+      <p class="orbit-card orbit-card--a"><strong>Licence</strong>Holds one, or not</p>
+      <p class="orbit-card orbit-card--b"><strong>Routes</strong>Skilled Worker and more</p>
+      <p class="orbit-card orbit-card--c"><strong>Rating</strong>A or B</p>
+    </div>
     </div>
     {% if facts %}
     <ul class="hero-figures">
