@@ -9,9 +9,9 @@
 <section class="hero-screen" id="top">
   <div class="container">
     <div class="hero">
-      <p class="eyebrow">Role discovery</p>
-      <h1 class="t-display">Find the roles your degree and skills point to.</h1>
-      <p class="t-lead hero-lead">Tell us your degree and your skills.</p>
+      <p class="eyebrow">Step 1 of 3</p>
+      <h1 class="t-display">Tell us your degree or skills. We show the roles that fit.</h1>
+      <p class="t-lead hero-lead">Tell us your degree and your skills. It takes about 2 minutes, and you can change it later.</p>
       <form class="search-form" method="get" action="{% url 'jobs:role_discover' %}" data-finding>
         <div class="search-form__row">
           <label class="search-form__label" for="id_degree">Degree subject</label>
@@ -29,7 +29,7 @@
           <input type="text" class="search-form__input" id="id_skills" name="skills" value="{{ skills }}" placeholder="e.g. Python, AWS, CAD" aria-label="Key skills">
         </div>
         <div class="search-form__actions">
-          <button type="submit" class="pill pill--primary">Discover roles</button>
+          <button type="submit" class="pill pill--primary">Show my roles</button>
           {% if degree or skills %}
           <a href="{% url 'jobs:role_discover' %}?degree=&amp;skills=" class="pill pill--secondary">Clear</a>
           {% endif %}
@@ -59,9 +59,9 @@
 <section class="chapter">
   <div class="container">
     <div class="section-head section-head--center">
-      <p class="eyebrow">Your role families</p>
-      <h2 class="t-heading section-head__title">{{ role_families|length }} role famil{{ role_families|pluralize:"y,ies" }} matched</h2>
-      <p class="section-head__support">Each role family shows the SOC code, title, and the reasoning from your degree and skills.</p>
+      <p class="eyebrow">Step 2 of 3</p>
+      <h2 class="t-heading section-head__title">{{ role_families|length }} role{{ role_families|length|pluralize }} that fit{{ role_families|length|pluralize:"s," }} you</h2>
+      <p class="section-head__support">Each role says why it fits, and whether it can lead to sponsorship.</p>
       {% if mode != "part_time" and role_families|length < 3 %}
       <p class="section-head__support">We found {{ role_families|length }} role{{ role_families|length|pluralize }} for this. Try a wider degree name, or add skills. <a href="{% url 'disciplines:index' %}" class="text-link">Browse degrees and skills</a></p>
       {% endif %}
@@ -112,16 +112,16 @@
 
     {% if open_codes %}
     <div class="section-head section-head--center mt-48">
-      <p class="eyebrow">Next step</p>
-      <h2 class="t-heading section-head__title">Build your shortlist</h2>
-      <p class="section-head__support">Select one or more role families to see ranked employers near you.</p>
+      <p class="eyebrow">Step 3 of 3</p>
+      <h2 class="t-heading section-head__title">See employers for these roles</h2>
+      <p class="section-head__support">We show licensed employers for the roles that can lead to sponsorship. Open one role to see its employers, or see them all together.</p>
     </div>
     <div class="form-actions">
       <form method="get" action="{% url 'jobs:shortlist' %}">
         {% for code in open_codes %}
         <input type="hidden" name="role_code" value="{{ code }}">
         {% endfor %}
-        <button type="submit" class="pill pill--primary">Build my shortlist</button>
+        <button type="submit" class="pill pill--primary">See employers for all these roles</button>
       </form>
     </div>
     {% endif %}

@@ -7,7 +7,7 @@
     <div class="hero">
       <p class="eyebrow">Pricing</p>
       <h1 class="t-display">Free, or one payment of {{ entry_price }}.</h1>
-      <p class="t-lead hero-lead">One payment, no subscription.</p>
+      <p class="t-lead hero-lead">Start free and see your roles first. Pay once only if you want the longer employer list. No subscription.</p>
       <div class="hero-actions">
         {% if user.is_authenticated %}
         <a class="pill pill--primary" href="{% url 'jobs:shortlist' %}">Go to your shortlist</a>
@@ -20,6 +20,9 @@
 </section>
 
 <section class="chapter">
+  <div class="container sketch-single">
+    {% include "includes/sketch.html" with name="pricing-gate" alt="A quiet row of terraced houses with one garden gate marked in yellow: the free plan is open, the longer employer list is behind the gate" %}
+  </div>
   <div class="container">
     <ul class="pillars pillars--two">
       <li class="pillar">
