@@ -206,14 +206,10 @@ class GeminiTests(TestCase):
                     extract_skills(FAKE_CV, self.user, client=client)
         self.assertEqual(client.payloads, [])
 
-    def test_no_openai_import_or_dependency_is_left(self):
-        root = Path(settings.BASE_DIR)
-        found = [
-            str(path) for path in root.glob("*/*.py")
-            if re.search(r"^\s*(import|from)\s+openai\b", path.read_text(encoding="utf-8"), re.M)
-        ]
-        self.assertEqual(found, [])
-        self.assertNotIn("openai", (root / "pyproject.toml").read_text(encoding="utf-8").lower())
+    def test_the_gemini_helper_does_not_use_the_openai_library(self):
+        # Only this helper is checked: jobs/llm.py on main uses the openai client for Together AI.
+        source = (Path(settings.BASE_DIR) / "jobs" / "gemini.py").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"^\s*(import|from)\s+openai\b", source, re.M))
 
 
 @override_settings(
