@@ -52,5 +52,5 @@ def over_limit(*limits):
 
 def rate_limited(request):
     audit(request, "rate_limited", path=request.path)
-    context = {"heading": "Too many attempts", "paragraphs": ["Please wait a few minutes, then try again."]}
+    context = {"eyebrow": "Please wait", "heading": "Too many attempts", "paragraphs": ["Please wait a few minutes, then try again."]}
     return render(request, "accounts/message.html", context, status=429)

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Your life path number · Bridgenauts{% endblock %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="t-lead hero-lead"><strong>Entertainment only. Not career advice. It does not affect your roles or your quiz result.</strong></p>
+      <h1 class="t-display">Your life path number</h1>
+      {% if number %}
+      <div role="status">
+        <h2 class="t-heading">{{ number }}</h2>
+        <p class="t-body">{{ blurb }}</p>
+      </div>
+      {% endif %}
+      <form method="post" action="{% url 'numerology' %}" class="search-form search-form--stack">
+        {% csrf_token %}
+        <div class="search-form__row">
+          <label class="search-form__label" for="id_birth_date">Date of birth</label>
+          <input type="date" class="search-form__input" id="id_birth_date" name="birth_date" min="1900-01-01" max="{{ today }}" required autocomplete="off"{% if error %} aria-invalid="true" aria-describedby="id_birth_date_error"{% endif %}>
+          {% if error %}<p class="error-text" id="id_birth_date_error" role="alert">{{ error }}</p>{% endif %}
+        </div>
+        <div class="search-form__actions">
+          <button type="submit" class="pill pill--primary">Show my number</button>
+        </div>
+      </form>
+      <p class="t-list-copy hero-note">We work out the number and do not save your date of birth.</p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

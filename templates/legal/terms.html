@@ -1,10 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Terms of Service · UK Sponsorship Portal{% endblock %}
+{% block title %}Terms of Service · Bridgenauts{% endblock %}
 {% load static %}
-{% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
-{% endblock %}
 {% block content %}
 
 <section class="hero-screen" id="top">
@@ -12,38 +8,19 @@
     <div class="hero">
       <p class="eyebrow">Legal</p>
       <h1 class="t-display">Terms of Service</h1>
-      <p class="t-lead hero-lead">The rules for using the UK Sponsorship Portal. Please read them carefully.</p>
+      <p class="t-lead hero-lead">The rules for using Bridgenauts. Please read them carefully.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'legal:privacy' %}">Privacy Policy</a>
+        <a class="text-link t-list-copy" href="{% url 'legal:privacy' %}">Privacy Policy</a>
       </div>
     </div>
   </div>
 </section>
 
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="Terms"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
-
 <section class="chapter">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Last updated</p>
-      <h2 class="t-heading section-head__title">2026-12-05</h2>
+      <h2 class="t-heading section-head__title">2027-01-01</h2>
     </div>
   </div>
 </section>
@@ -53,7 +30,7 @@
     <div class="legal-content">
       
       <h2>1. Agreement</h2>
-      <p>By accessing or using the UK Sponsorship Portal ("the Portal", "the Service"), you agree to these Terms. If you do not agree, do not use the Service.</p>
+      <p>By accessing or using Bridgenauts ("the Portal", "the Service"), you agree to these Terms. If you do not agree, do not use the Service.</p>
 
       <h2>2. What the Portal does</h2>
       <p>The Portal matches the Home Office's public <strong>Register of Licensed Sponsors</strong> against <strong>Companies House</strong> records. It shows you how well each sponsor's name matches a live company, so you can assess the reliability of a sponsor entry before you apply.</p>
@@ -122,7 +99,10 @@
       <h2>14. Governing law</h2>
       <p>These Terms are governed by the laws of England and Wales. Disputes shall be resolved in the courts of England and Wales.</p>
 
-      <h2>15. Contact</h2>
+      <h2>15. Refunds</h2>
+      <p>{{ legal.refund_draft }}</p>
+
+      <h2>16. Contact</h2>
       <p>Alchemetryx Consulting<br>
       Email: <a href="mailto:legal@alchemetryx.com">legal@alchemetryx.com</a></p>
 
