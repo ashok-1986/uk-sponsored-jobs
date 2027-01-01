@@ -7,8 +7,8 @@
   <div class="container">
     <div class="hero">
       <p class="eyebrow">Your shortlist</p>
-      <h1 class="t-display">Ranked employers for your role families.</h1>
-      <p class="t-lead hero-lead">All are A-rated Skilled Worker sponsors. Clean matches whose main business fits your role come first; within a group the order is mixed, and it does not show who is hiring. Questionable matches need verification.</p>
+      <h1 class="t-display">Licensed employers for your roles.</h1>
+      <p class="t-lead hero-lead">All are A-rated Skilled Worker sponsors. Clean matches whose main business fits your role come first. The order does not show who is hiring. Questionable matches need checking, and a licence is not a job offer.</p>
       <div class="hero-actions">
         {% if selected_roles %}
         <form method="get" action="{% url 'jobs:shortlist' %}" class="form-actions">
@@ -20,7 +20,7 @@
           <button type="submit" class="pill pill--primary">Update shortlist</button>
         </form>
         {% endif %}
-        <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Change role families</a>
+        <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Change roles</a>
         {% if has_vacancies %}<a class="pill pill--secondary" href="{% url 'jobs:vacancy_list' %}">Open roles</a>{% endif %}
       </div>
       <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
@@ -92,8 +92,8 @@
 <section class="chapter">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Selected role families</p>
-      <h2 class="t-heading section-head__title">{{ selected_roles|length }} role famil{{ selected_roles|pluralize:"y,ies" }} selected</h2>
+      <p class="eyebrow">Your roles</p>
+      <h2 class="t-heading section-head__title">{{ selected_roles|length }} role{{ selected_roles|pluralize }} selected</h2>
     </div>
 
     <ul class="discipline-list">
@@ -117,7 +117,7 @@
       <h2 class="t-heading section-head__title">{{ total|floatformat:"g" }} matching employer{{ total|pluralize }}</h2>
       {% if selected_roles or selected_location or selected_band %}
       <p class="section-head__support">
-        {% if selected_roles %}Role families: {% for role in selected_roles %}{{ role.title }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+        {% if selected_roles %}Roles: {% for role in selected_roles %}{{ role.title }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
         {% if selected_location %}{% if selected_roles %} · {% endif %}Location: {{ selected_location }}{% endif %}
         {% if selected_band %}{% if selected_roles or selected_location %} · {% endif %}Band: {{ selected_band|title }}{% endif %}
       </p>

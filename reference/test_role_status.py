@@ -181,7 +181,7 @@ class PageTests(Loaded):
         self.assertContains(response, "Not checked")
         self.assertContains(response, "We have not reviewed this role yet.")
         self.assertNotContains(response, "?role_code=")
-        self.assertNotContains(response, "Build my shortlist")
+        self.assertNotContains(response, "See employers for all these roles")
 
         review("business-analyst")
         response = self.discover()
