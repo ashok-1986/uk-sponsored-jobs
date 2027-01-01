@@ -86,15 +86,13 @@ class LandingPageTestCase(TestCase):
         self.assertIn("142,600", html)
         self.assertIn("126,959", html)
         self.assertIn("5,696,300", html)
-        self.assertIn("108,310", html)
-        self.assertIn("6,311", html)
-        self.assertIn("12,338", html)
-        # The organisation bands, with their shares.
+        # The organisation bands, as shares.
         self.assertIn("85.3%", html)
         self.assertIn("5.0%", html)
         self.assertIn("9.7%", html)
         # The dates, so every figure is dated.
-        self.assertIn("2026-12-04", html)
+        self.assertIn("4 December 2026", html)
+        self.assertNotIn(">2026-12-04<", html)
         self.assertEqual(run.ingest.published_on.isoformat(), "2026-12-04")
 
     def test_the_home_page_dates_the_register_and_the_guide_links_to_it(self):
@@ -128,7 +126,7 @@ class LandingPageTestCase(TestCase):
         self.make_run()
         html = self.get_guide()
         for part in ("How the names were matched", f"<td>{CLEAN_MIN} or more</td>", f"<td>{QUESTIONABLE_MIN} to {CLEAN_MIN - 1}</td>",
-                     "How the match works", "dated-table", "proof-ledger", "Find your roles", "Search sponsors"):
+                     "Download the list", "dated-table", "proof-ledger", "Find your roles", "Search sponsors"):
             self.assertIn(part, html)
         self.assertEqual(html.split("<main ")[1].count("pill--primary"), 1)
         for tag in ("p", "h2", "h3", "div", "li"):
