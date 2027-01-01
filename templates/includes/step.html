@@ -1,0 +1,12 @@
+{% load static %}<li class="tile" data-reveal>
+  <div class="tile__shell">
+    <div class="tile__art">
+      <img src="{% static 'images/sketches/'|add:name|add:'-480.webp' %}"
+           srcset="{% static 'images/sketches/'|add:name|add:'-480.webp' %} 480w, {% static 'images/sketches/'|add:name|add:'-960.webp' %} 960w"
+           sizes="(min-width: 900px) 30vw, 90vw" width="480" height="360" alt="{{ alt }}" loading="lazy" decoding="async">
+    </div>
+    <p class="step__number t-utility">Step {{ number }}</p>
+    <h3 class="t-role-tile-heading t-hero">{{ heading }}</h3>
+    <p class="t-role-tile-copy">{{ line }}</p>
+  </div>
+</li>
