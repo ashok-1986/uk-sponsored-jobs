@@ -34,6 +34,6 @@ class GraduateVisaLengthTests(TestCase):
 class HowItWorksSignUpTests(TestCase):
     def test_a_visitor_is_offered_an_account_twice_and_a_student_is_not(self):
         url = reverse("free_tools:how_it_works")
-        self.assertContains(self.client.get(url), "Create free account", count=3)  # the hero and both offers
+        self.assertContains(self.client.get(url), "Create free account", count=2)  # the hero and the closing offer
         member = MemberClient()
         self.assertNotContains(member.get(url), "Create free account")
