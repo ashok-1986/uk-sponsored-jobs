@@ -11,3 +11,5 @@ reports
 staticfiles
 node_modules
 **/__pycache__
+# Sketch masters are only read by scripts/build_sketches.py.
+static/images/sketches/src

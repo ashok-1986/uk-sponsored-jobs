@@ -1,44 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Find sponsors · UK Sponsorship Portal{% endblock %}
+{% block title %}Find sponsors · Bridgenauts{% endblock %}
 {% load static %}
-{% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
-{% endblock %}
 {% block content %}
 
 <section class="hero-screen" id="top">
   <div class="container">
     <div class="hero">
-      <p class="eyebrow">Search the sponsor register</p>
+      <p class="eyebrow"><span>Search the sponsor register<span class="eyebrow__dot"> · </span><a class="eyebrow__more" href="{% url 'free_tools:how_it_works' %}">What is this?</a></span></p>
       <h1 class="t-display">Find employers who can sponsor <span class="marker">your role</span>.</h1>
       <p class="t-lead hero-lead">Search by name, route, match quality, or location. Every result shows how well we matched the sponsor to a live Companies House record.</p>
-      <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'jobs:company_index' %}">Browse all companies</a>
-      </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
     </div>
   </div>
 </section>
-
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="Search sponsors"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
 
 <section class="chapter">
   <div class="container">
@@ -77,7 +50,7 @@
       <div class="search-form__actions">
         <button type="submit" class="pill pill--primary">Search</button>
         {% if query or selected_route or selected_band or selected_town %}
-        <a href="{% url 'jobs:search' %}" class="pill pill--secondary">Clear filters</a>
+        <a href="{% url 'jobs:search' %}" class="text-link t-list-copy">Clear filters</a>
         {% endif %}
       </div>
     </form>
@@ -89,7 +62,7 @@
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Results</p>
-      <h2 class="t-heading section-head__title">{{ total }} sponsor{{ total|pluralize }} found</h2>
+      <h2 class="t-heading section-head__title">{{ total|floatformat:"g" }} sponsor{{ total|pluralize }} found</h2>
       {% if query %}<p class="section-head__support">Search: &ldquo;{{ query }}&rdquo;{% endif %}
       {% if selected_route %}{% if query %} · {% endif %}Route: {{ selected_route }}{% endif %}
       {% if selected_band %}{% if query or selected_route %} · {% endif %}Band: {{ selected_band|title }}{% endif %}
@@ -115,12 +88,12 @@
         {% if match %}
         <div class="result-item__band">
           <span class="band-badge band-badge--{{ match.band }} t-eyebrow">{{ match.band|title }}</span>
-          {% if match.company_number %}
+          {% if match.company_number and any_companies %}
           <a href="{% url 'jobs:company_detail' match.company_number %}" class="result-item__company t-body">
             {{ match.company_name }}
           </a>
           {% else %}
-          <span class="result-item__company t-body">No Companies House match</span>
+          <span class="result-item__company t-body">{% if match.company_number %}{{ match.company_name }}{% else %}No Companies House match{% endif %}</span>
           {% endif %}
         </div>
         {% else %}
@@ -133,16 +106,19 @@
       </li>
       {% empty %}
       <li class="result-item result-item--empty">
-        <p class="t-body">No results for these filters. A name that is missing is not a no: the register lists legal company names. Try the legal name, or <a href="{% url 'jobs:employer_check' %}">check an employer by name</a>.</p>
+        {% url 'jobs:employer_check' as check_url %}
+        {% include "includes/empty.html" with line="No results. A missing name is not a no." href=check_url button="Check by name" %}
       </li>
       {% endfor %}
     </ul>
 
     {% if total > 50 %}
-    <p class="t-list-copy results-note">Showing first 50 results. Pagination coming in next iteration.</p>
+    <p class="t-list-copy results-note">Showing first 50 of {{ total|floatformat:"g" }} results. Pagination coming in next iteration.</p>
     {% endif %}
   </div>
 </section>
 {% endif %}
+
+{% include "includes/licence_note.html" %}
 
 {% endblock %}

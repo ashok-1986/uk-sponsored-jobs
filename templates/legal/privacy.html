@@ -1,10 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Privacy Policy · UK Sponsorship Portal{% endblock %}
+{% block title %}Privacy Policy · Bridgenauts{% endblock %}
 {% load static %}
-{% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
-{% endblock %}
 {% block content %}
 
 <section class="hero-screen" id="top">
@@ -12,38 +8,19 @@
     <div class="hero">
       <p class="eyebrow">Legal</p>
       <h1 class="t-display">Privacy Policy</h1>
-      <p class="t-lead hero-lead">How we collect, use, and protect your personal data when you use the UK Sponsorship Portal.</p>
+      <p class="t-lead hero-lead">How we collect, use, and protect your personal data when you use Bridgenauts.</p>
       <div class="hero-actions">
-        <a class="pill pill--secondary" href="{% url 'legal:terms' %}">Terms of Service</a>
+        <a class="text-link t-list-copy" href="{% url 'legal:terms' %}">Terms of Service</a>
       </div>
     </div>
   </div>
 </section>
 
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="Privacy"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
-
 <section class="chapter">
   <div class="container">
-    <div class="section-head section-head--center">
+    <div class="section-head">
       <p class="eyebrow">Last updated</p>
-      <h2 class="t-heading section-head__title">2026-12-11</h2>
+      <h2 class="t-heading section-head__title">2027-01-01</h2>
     </div>
   </div>
 </section>
@@ -53,11 +30,17 @@
     <div class="legal-content">
       
       <h2>1. Who we are</h2>
-      <p>The UK Sponsorship Portal is operated by Alchemetryx Consulting ("we", "us", "our"). We are a UK-registered consulting firm helping candidates navigate the UK sponsor licence register.</p>
+      <p>Bridgenauts is operated by Alchemetryx Consulting ("we", "us", "our"). We are a UK-registered consulting firm helping candidates navigate the UK sponsor licence register.</p>
 
       <h2>2. Data we collect</h2>
       <h3>Account data</h3>
       <p>When you create an account, we collect your email address and a securely hashed password. We do not store your password in plain text.</p>
+
+      <h3>Your details and saved roles</h3>
+      <p>{{ legal.profile_data }}</p>
+      <p>{{ legal.quiz_data }}</p>
+      <p>{{ legal.feedback_data }}</p>
+      <p>{{ legal.staff_data }}</p>
 
       <h3>Security log</h3>
       <p>We do not log the pages you visit or the searches you make. We keep a security log of account events: registration, sign-in, failed sign-in, sign-out, email verification and rate limiting. Each entry records the time and your IP address. A failed sign-in records a keyed hash of the email address entered, not the address itself.</p>
@@ -75,6 +58,7 @@
       <ul>
         <li>To authenticate you and keep your account secure</li>
         <li>To remember your preferences (e.g., full-time or part-time mode)</li>
+        <li>To show your saved roles, your shortlist and the days left on your visa</li>
         <li>To take payment and unlock the tier you bought</li>
         <li>To send you service-related emails (account confirmation, password resets)</li>
         <li>To detect and block abuse, such as repeated failed sign-ins</li>
@@ -82,8 +66,8 @@
 
       <h2>4. Data we do <strong>not</strong> collect</h2>
       <ul>
-        <li>Your name, address, phone number, or immigration status</li>
-        <li>Passport, visa, or biometric data</li>
+        <li>Your name, street address, phone number, or visa type</li>
+        <li>Passport or visa documents or numbers, or biometric data</li>
         <li>Card details: you pay on SumUp's page, and we never see or store your card number</li>
         <li>Data from third-party trackers or advertising networks</li>
       </ul>
@@ -91,7 +75,7 @@
       <h2>5. Data sources</h2>
       <p>The sponsor register data on this site comes from two public sources:</p>
       <ul>
-        <li><strong>Gov.uk Register of Licensed Sponsors</strong> — published monthly by the Home Office</li>
+        <li><strong>Gov.uk Register of Licensed Sponsors</strong> — published by the Home Office and updated often</li>
         <li><strong>Companies House</strong> — the UK registrar of companies</li>
       </ul>
       <p>We match these datasets and publish the results. No private or proprietary data is used.</p>

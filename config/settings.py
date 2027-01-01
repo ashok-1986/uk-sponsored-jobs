@@ -31,41 +31,53 @@ if PROD and DEBUG:
     raise ImproperlyConfigured("DEBUG must be off in prod")
 
 SECRET_KEY = env("SECRET_KEY", "insecure-dev-key-never-use-in-prod")
-INVITE_CODE = env("INVITE_CODE", "")  # empty (dev and test only) leaves sign-up open
+INVITE_CODE = os.environ.get("INVITE_CODE", "").strip()  # optional in every environment: empty leaves sign-up open
+# Off until a person has reviewed the roles. Off means no quiz pages and no links to them.
+QUIZ_ENABLED = os.environ.get("QUIZ_ENABLED", "").strip().lower() in {"1", "true", "yes"}
+# For fun only, and off unless switched on.
+NUMEROLOGY_ENABLED = os.environ.get("NUMEROLOGY_ENABLED", "").strip().lower() in {"1", "true", "yes"}
 ALLOWED_HOSTS = env("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 # Render sets this to the service's own *.onrender.com host, handy for a smoke test before DNS.
 if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
     ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
 
 INSTALLED_APPS = [
+    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
+    "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.postgres",
     "accounts",
     "sponsors",
-    "stories",
     "jobs",
     "disciplines",
     "legal",
     "reference",
     "billing",
     "free_tools",
+    "quiz",
 ]
+
+MAX_REQUEST_BYTES = 6 * 1024 * 1024  # a CV is capped at 5 MB in jobs/views/cv.py; the rest is form overhead
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     *(["whitenoise.middleware.WhiteNoiseMiddleware"] if PROD else []),
+    # The header layers wrap the limiter, so even its 413 carries them.
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
+    "config.middleware.permissions_policy",
+    # Before anything parses the request body (CsrfViewMiddleware does).
+    "config.middleware.limit_request_size",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     # Deny by default: a page is public only if its view says @login_not_required.
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
-    "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "django.middleware.csp.ContentSecurityPolicyMiddleware",
-    "config.middleware.permissions_policy",
+    "django.contrib.messages.middleware.MessageMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -77,9 +89,11 @@ TEMPLATES = [
         "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
+            "builtins": ["config.templatetags"],
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
                 "reference.legal.context",
             ],
         },
@@ -91,7 +105,7 @@ TEMPLATES = [
 # Without DATABASE_URL the DB_* variables below point at a local Postgres.
 _WORKER_COMMANDS = {
     "migrate", "makemigrations", "test", "createsuperuser",
-    "ingest_register", "match_companies_house", "load_soc",
+    "ingest_register", "match_companies_house", "load_soc", "load_roles",
 }
 _db_url = os.environ.get("DATABASE_URL")
 if sys.argv[1:2] and sys.argv[1] in _WORKER_COMMANDS and os.environ.get("DIRECT_DATABASE_URL"):
@@ -169,7 +183,8 @@ SECURE_CSP = {
     "style-src": [CSP.SELF],
     "font-src": [CSP.SELF],  # fonts are our own files in static/fonts
     "img-src": [CSP.SELF],
-    "form-action": [CSP.SELF],
+    # The buy button posts here, then follows our redirect to SumUp; the browser checks that hop too.
+    "form-action": [CSP.SELF, "https://checkout.sumup.com"],
     "frame-ancestors": [CSP.NONE],
     "base-uri": [CSP.NONE],
 }
@@ -202,6 +217,14 @@ else:
 # Worker downloads and reports (gitignored).
 DATA_DIR = BASE_DIR / "var"
 REPORTS_DIR = BASE_DIR / "reports"
+
+# Employers whose public job boards are read weekly (jobs/management/commands/ingest_vacancies.py).
+# "board" is the name in the board's public URL; "name" is the employer's legal name; "company_number"
+# is optional and links roles to the company page. Example:
+#   "greenhouse": [{"board": "examplecorp", "name": "Example Corp Ltd", "company_number": "01234567"}],
+# An RSS or Atom feed also needs its "url"; "board" is then any short label:
+#   "rss": [{"board": "example", "url": "https://example.com/jobs.xml", "name": "Example Ltd"}],
+VACANCY_FEEDS = {"greenhouse": [], "lever": [], "ashby": [], "rss": []}
 
 # SumUp (merchant of record)
 SUMUP_API_KEY = env("SUMUP_API_KEY", "")

@@ -84,8 +84,8 @@ PARTIALS = [
 ]
 
 
-def css_text() -> str:
-    return "\n".join(path.read_text(encoding="utf-8") for path in sorted(CSS_DIR.glob("*.css")))
+def css_text(skip=()) -> str:
+    return "\n".join(path.read_text(encoding="utf-8") for path in sorted(CSS_DIR.glob("*.css")) if path.name not in skip)
 
 
 def strip_comments(text: str) -> str:
@@ -202,7 +202,9 @@ class PartialMarkupTests(SimpleTestCase):
 
 class StylesheetRuleTests(SimpleTestCase):
     def setUp(self):
-        self.styles = css_text()
+        # The one exception, asked for by the owner ("make the hero exactly like the one I shared"): the How it
+        # works hero is a port of a third-party design that uses shadows, weight 600, scaling and timed motion.
+        self.styles = css_text(skip=("orbit-hero.css",))
         self.code = strip_comments(self.styles)
 
     def test_no_shadows_or_frosted_panels(self):
@@ -214,15 +216,35 @@ class StylesheetRuleTests(SimpleTestCase):
         self.assertNotIn("100vw", self.code)
 
     def test_weight_stays_at_500(self):
-        self.assertNotRegex(self.code, r"font-weight:\s*(600|700|800|900|bold)")
-        self.assertNotRegex(self.code, r"font:\s*[^;}]*\b(600|700|800|900|bold)\b")
+        # The one exception, asked for by the owner: error messages are bold red so a failure is obvious.
+        errors = re.compile(r"\.errorlist, p\.error-text, h2\.error-text\s*\{[^}]*\}")
+        rule = errors.search(self.code)
+        self.assertIn("var(--color-error)", rule.group())
+        self.assertIn("font-weight: 600", rule.group())
+        code = errors.sub("", self.code)
+        self.assertNotRegex(code, r"font-weight:\s*(600|700|800|900|bold)")
+        self.assertNotRegex(code, r"font:\s*[^;}]*\b(600|700|800|900|bold)\b")
+
+    def without_home_tiles(self):
+        # The one exception, asked for by the owner: the homepage tiles lift, press and fade in.
+        # A rule is exempt only if every selector in it is a tile's, so nothing else can hide beside one.
+        tile = re.compile(r"\.(?:licence-tile|tile(?:__\w+)?)(?![\w-])")
+        return re.sub(r"([^{}]+)\{[^{}]*\}",
+                      lambda rule: "" if all(map(tile.search, rule[1].split(","))) else rule[0], self.code)
 
     def test_nothing_scales_or_lifts(self):
-        self.assertNotRegex(self.code, r"transform:\s*scale")
-        self.assertNotRegex(self.code, r"translateY\(\s*-\d")
+        self.assertNotRegex(self.without_home_tiles(), r"transform:\s*scale")
+        self.assertNotRegex(self.without_home_tiles(), r"translateY\(\s*-\d")
+
+    def test_hover_rules_apply_only_to_a_mouse_or_trackpad(self):
+        unguarded = re.sub(r"@media \(hover: hover\) and \(pointer: fine\) \{(?:[^{}]*\{[^{}]*\})+\s*\}", "", self.code)
+        for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", unguarded):
+            # The reduced-motion block may name :hover only to cancel movement.
+            if ":hover" in selectors and body.strip() != "transform: none;":
+                self.fail(f"unguarded hover rule: {selectors.strip()}")
 
     def test_motion_is_only_a_change_of_fill_or_ink(self):
-        declarations = re.findall(r"transition:\s*([^;}]+)", self.code)
+        declarations = re.findall(r"transition:\s*([^;}]+)", self.without_home_tiles())
         self.assertTrue(declarations, "the stylesheets should declare their transitions")
         for declaration in declarations:
             for part in declaration.split(","):

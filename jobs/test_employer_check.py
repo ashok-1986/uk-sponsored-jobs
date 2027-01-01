@@ -10,6 +10,7 @@ from django.urls import reverse
 from sponsors.models import Sponsor, SponsorIngest
 from sponsors.normalise import normalise_name
 from sponsors.verdict import candidate_rows, check_employer
+from config.member_client import MemberClient
 
 AS_OF = datetime.date(2026, 12, 4)
 ROWS = [
@@ -22,11 +23,13 @@ ROWS = [
 FORBIDDEN = ("not a sponsor", "does not sponsor", "cannot sponsor", "not a licensed sponsor", "no sponsors match")
 
 
-class EmployerCheckViewTests(SimpleTestCase):
+class EmployerCheckViewTests(TestCase):
+    client_class = MemberClient
+
     def get(self, q):
         with mock.patch("sponsors.verdict.candidate_rows", return_value=ROWS), \
-                mock.patch("jobs.views.register_date", return_value=AS_OF), \
-                mock.patch("jobs.views.over_limit", return_value=False):
+                mock.patch("jobs.views.sponsors.register_date", return_value=AS_OF), \
+                mock.patch("jobs.views.sponsors.over_limit", return_value=False):
             return self.client.get(reverse("jobs:employer_check"), {"q": q})
 
     def test_licensed_on_skilled_worker(self):
@@ -69,7 +72,7 @@ class EmployerCheckViewTests(SimpleTestCase):
         self.assertContains(response, "Checked 20 employers")
 
     def test_empty_page_has_no_verdict(self):
-        with mock.patch("jobs.views.register_date", return_value=AS_OF):
+        with mock.patch("jobs.views.sponsors.register_date", return_value=AS_OF):
             response = self.client.get(reverse("jobs:employer_check"))
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "unconfirmed")
@@ -83,6 +86,8 @@ class EmployerCheckViewTests(SimpleTestCase):
 
 
 class CheckRateLimitTests(TestCase):
+    client_class = MemberClient
+
     def check(self, q="Siemens"):
         return self.client.get(reverse("jobs:employer_check"), {"q": q})
 

@@ -1,0 +1,12 @@
+<fieldset class="doors">
+  {{ field.legend_tag }}
+  {{ field.errors }}
+  <div class="doors__row">
+    {% for choice in field %}
+    <label class="door" for="{{ choice.id_for_label }}">
+      {{ choice.tag }}
+      <span class="door__line">{% if choice.data.value == "full_time" %}Full-time job with sponsorship{% else %}Part-time work now{% endif %}</span>
+    </label>
+    {% endfor %}
+  </div>
+</fieldset>

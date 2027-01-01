@@ -1,6 +1,6 @@
-{% autoescape off %}Hello,
+{% autoescape off %}Welcome to Bridgenauts.
 
-Please confirm your email address for the UK Sponsorship Portal by opening this link:
+Activate my account:
 
 {{ link }}
 

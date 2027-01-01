@@ -1,17 +1,19 @@
 """Payment flow. SumUp is mocked; the rule under test is that only SumUp's own checkout status unlocks a tier."""
 from datetime import timedelta
+from importlib import import_module
 from io import StringIO
 from types import SimpleNamespace
 from unittest import mock
+from urllib.parse import urlencode
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import resolve, reverse
 from django.utils import timezone
 
 from accounts.tests import make_user
 from billing.models import Entitlement, Order, Tier
-from jobs.services import EntitlementService
+from billing.tiers import TIERS, EntitlementService
 
 
 def sumup_reporting(status="PAID"):
@@ -36,6 +38,11 @@ class TierPriceTests(TestCase):
         self.assertEqual(prices[Tier.CONVERSION], 1999)
         self.assertLessEqual(max(prices.values()), 1999)
 
+    def test_no_tier_is_above_19_99_and_only_entry_is_on_sale(self):
+        for tier, spec in TIERS.items():
+            self.assertLessEqual(spec.price_pence or 0, 1999, tier)
+        self.assertEqual([tier for tier, spec in TIERS.items() if spec.buyable], [Tier.ENTRY])
+
     def test_every_tier_has_features_and_old_tiers_match_their_successors(self):
         for tier in Tier:
             self.assertIn(tier, EntitlementService.TIER_FEATURES, tier)
@@ -56,7 +63,8 @@ class CheckoutStartTests(TestCase):
         self.url = reverse("billing:checkout_start", args=[Tier.ENTRY])
 
     def test_a_get_creates_nothing(self):
-        self.assertEqual(self.client.get(self.url).status_code, 405)
+        # Login sends a timed-out click back here as a GET.
+        self.assertRedirects(self.client.get(self.url), reverse("jobs:shortlist"), fetch_redirect_response=False)
         self.assertFalse(Order.objects.exists())
 
     def test_tiers_that_are_not_built_yet_cannot_be_bought(self):
@@ -173,9 +181,117 @@ class CheckoutSuccessTests(TestCase):
         self.assertFalse(Entitlement.objects.exists())
 
 
+class CheckoutCancelTests(TestCase):
+    """The cancel page is a GET, so a link or image tag can load it. It must not change an order."""
+
+    def setUp(self):
+        self.user = make_user()
+        self.order = pending_order(self.user)
+        self.client.force_login(self.user)
+
+    def test_loading_the_cancel_page_leaves_the_order_pending_so_a_later_payment_still_unlocks(self):
+        response = self.client.get(reverse("billing:checkout_cancel"), {"order_id": self.order.id})
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PENDING)
+        with sumup_reporting("PAID"):
+            self.client.get(f"{reverse('billing:checkout_success')}?order={self.order.id}")
+        self.assertTrue(Entitlement.objects.filter(user=self.user, tier=Tier.DIRECTION).exists())
+
+    def test_a_non_numeric_order_id_is_not_a_server_error(self):
+        response = self.client.get(reverse("billing:checkout_cancel"), {"order_id": "abc"})
+        self.assertEqual(response.status_code, 200)
+
+
 class RescanShortlistsTests(TestCase):
     def test_nothing_is_reported_updated_because_no_shortlist_is_built_yet(self):
         Entitlement.objects.create(user=make_user(), tier=Tier.CONVERSION)
         out = StringIO()
         call_command("rescan_shortlists", stdout=out)
         self.assertIn("Processed 1 users, 0 shortlists updated", out.getvalue())
+
+
+class DropGuardTests(SimpleTestCase):
+    def test_a_table_with_rows_is_never_dropped(self):
+        for name in (
+            "billing.migrations.0005_remove_application_application_user_id_4cfcce_idx_and_more",
+            "jobs.migrations.0002_delete_savedrole",
+        ):
+            apps = mock.Mock()
+            exists = apps.get_model.return_value.objects.using.return_value.exists
+            exists.return_value = True
+            with self.assertRaises(RuntimeError):
+                import_module(name).refuse_if_rows(apps, mock.Mock())
+            exists.return_value = False
+            import_module(name).refuse_if_rows(apps, mock.Mock())
+
+
+
+class PricingPageTests(TestCase):
+    def test_the_browser_may_follow_the_buy_button_to_sumup(self):
+        self.assertIn("form-action 'self' https://checkout.sumup.com", self.client.get("/")["Content-Security-Policy"])
+
+    def test_a_visitor_sees_two_tiers_and_the_draft_refund_line(self):
+        response = self.client.get(reverse("pricing"))
+        for text in ("£9.99", "3 employers", "Up to 50 employers", "needs solicitor review"):
+            self.assertContains(response, text)
+        for text in ("16.99", "19.99", "Direction", "Conversion"):
+            self.assertNotContains(response, text)
+
+    def test_the_menu_footer_and_terms(self):
+        self.assertContains(self.client.get("/"), f'href="{reverse("pricing")}"')
+        self.assertContains(self.client.get(reverse("legal:terms")), "email us within 14 days")
+
+    def test_shortlist_filters_survive_the_trip_to_sumup_and_back(self):
+        user = make_user()
+        self.client.force_login(user)
+        with sumup_reporting("PAID") as get_client:
+            self.client.post(reverse("billing:checkout_start", args=[Tier.ENTRY]), {"location": "Leeds & York", "band": "clean"})
+            back = get_client.return_value.checkouts.create.call_args.kwargs["redirect_url"]
+            response = self.client.get(back.removeprefix("http://testserver"))
+        self.assertContains(response, f'href="{reverse("jobs:shortlist")}?location=Leeds+%26+York&amp;band=clean"')
+
+    def test_only_a_signed_in_student_can_start_a_checkout(self):
+        url = reverse("billing:checkout_start", args=[Tier.ENTRY])
+        with sumup_reporting() as get_client:
+            self.assertRedirects(self.client.post(url), f"{reverse('login')}?next={url}", fetch_redirect_response=False)
+        get_client.assert_not_called()
+
+    def test_an_outage_says_nothing_was_charged(self):
+        self.client.force_login(make_user())
+        with mock.patch("billing.views.get_sumup_client", side_effect=None) as get_client:
+            get_client.return_value.checkouts.create.side_effect = RuntimeError("down")
+            response = self.client.post(reverse("billing:checkout_start", args=[Tier.ENTRY]))
+        self.assertContains(response, "nothing was charged", status_code=503)
+
+    def test_success_and_cancel_say_what_happened(self):
+        user = make_user()
+        self.client.force_login(user)
+        order = pending_order(user, Tier.ENTRY)
+        with sumup_reporting("PAID"):
+            response = self.client.get(f"{reverse('billing:checkout_success')}?order={order.id}")
+        self.assertContains(response, "shortlist is unlocked")
+        self.assertContains(self.client.get(reverse("billing:checkout_cancel")), "Nothing was charged")
+
+
+class MissedWebhookTests(TestCase):
+    """The webhook never arrives (the free host was asleep): the student's return must settle the order."""
+
+    def test_landing_on_success_settles_the_order_and_unlocks_entry(self):
+        user = make_user()
+        order = pending_order(user, Tier.ENTRY)
+        self.client.force_login(user)
+        url = f"{reverse('billing:checkout_success')}?order={order.id}"
+        with sumup_reporting("PAID"):
+            self.client.get(url)
+            self.client.get(url)  # a refresh must not grant it twice
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PAID)
+        self.assertEqual(list(Entitlement.objects.filter(user=user).values_list("tier", "order")), [(Tier.ENTRY, order.id)])
+        self.assertTrue(EntitlementService.can_access(EntitlementService.tier_for(user), "shortlist"))
+
+    def test_a_signed_out_return_asks_for_login_and_keeps_the_order(self):
+        url = f"{reverse('billing:checkout_success')}?order=1"
+        self.assertRedirects(
+            self.client.get(url), f"{reverse('login')}?{urlencode({'next': url}, safe='/')}", fetch_redirect_response=False
+        )

@@ -18,6 +18,7 @@ class User(AbstractBaseUser):
     is_active = models.BooleanField(default=True)
     date_joined = models.DateTimeField(default=timezone.now)
     email_verified_at = models.DateTimeField(null=True, blank=True)
+    is_staff = models.BooleanField(default=False, db_default=False)  # may use /admin/ to review roles; set by hand
 
     objects = UserManager()
     USERNAME_FIELD = "email"
@@ -25,6 +26,13 @@ class User(AbstractBaseUser):
 
     class Meta:
         db_table = "users"
+
+    # Django's admin asks these. Staff may do everything it offers; nobody else may do any of it.
+    def has_perm(self, perm, obj=None):
+        return self.is_active and self.is_staff
+
+    def has_module_perms(self, app_label):
+        return self.is_active and self.is_staff
 
 
 class Profile(models.Model):
@@ -34,11 +42,39 @@ class Profile(models.Model):
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     mode = models.CharField(max_length=10, choices=Mode)
+    # All optional. Listed on the privacy page; CV text is never stored here.
+    degree = models.CharField("degree subject", max_length=200, blank=True)
+    skills = models.CharField("key skills (comma-separated)", max_length=500, blank=True)
+    city = models.CharField(max_length=60, blank=True)
+    visa_end_date = models.DateField(null=True, blank=True)
+    role_codes = models.JSONField(default=list, blank=True)  # SOC 2020 codes the student chose
+    # The work-style quiz: six scores and when it was taken. The answers themselves are never stored.
+    interest_scores = models.JSONField(null=True, blank=True)
+    interest_taken_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = "profiles"
+
+
+class Feedback(models.Model):
+    """One answer per student per page. Answering again replaces it."""
+
+    ANSWERS = {
+        "shortlist": (("yes", "Yes"), ("no", "Not really")),
+        "pricing": (("yes", "Yes"), ("maybe", "Maybe"), ("no", "No")),
+    }
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="feedback")
+    page = models.CharField(max_length=20)
+    answer = models.CharField(max_length=10)
+    text = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now=True)  # when the latest answer was given
+
+    class Meta:
+        db_table = "feedback"
+        constraints = [models.UniqueConstraint(fields=["user", "page"], name="one_feedback_per_page")]
 
 
 class AuditLog(models.Model):

@@ -1,0 +1,8 @@
+{% load static %}<figure class="sketch sketch--set{% if wipe %} sketch--wipe{% endif %}">
+  <picture>
+    <img src="{% static 'images/sketches/'|add:name|add:'-480.webp' %}"
+         srcset="{% static 'images/sketches/'|add:name|add:'-480.webp' %} 480w, {% static 'images/sketches/'|add:name|add:'-960.webp' %} 960w"
+         sizes="240px" width="480" height="480" alt="{{ alt }}"{% if not eager %} loading="lazy" decoding="async"{% endif %}>
+  </picture>
+  {% if caption %}<figcaption class="t-eyebrow">{{ caption }}</figcaption>{% endif %}
+</figure>

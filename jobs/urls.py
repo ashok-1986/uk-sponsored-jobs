@@ -7,11 +7,13 @@ app_name = "jobs"
 urlpatterns = [
     path("", views.job_search, name="search"),
     path("discover/", views.role_discover, name="role_discover"),
+    path("discover/save-degree/", views.save_degree, name="save_degree"),
     path("check/", views.employer_check, name="employer_check"),
     path("part-time/", views.part_time, name="part_time"),
     path("shortlist/", views.shortlist, name="shortlist"),
     path("cv-pack/", views.cv_pack, name="cv_pack"),
     path("companies/", views.company_index, name="company_index"),
     path("companies/<str:company_number>/", views.company_detail, name="company_detail"),
+    path("vacancies/", views.vacancy_list, name="vacancy_list"),
     path("vacancy/<int:pk>/", views.vacancy_detail, name="vacancy_detail"),
 ]
