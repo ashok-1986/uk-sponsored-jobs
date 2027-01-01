@@ -9,7 +9,7 @@
       <p class="eyebrow">Part-time while you study</p>
       <h1 class="t-display">Find part-time roles that fit your degree.</h1>
       <p class="t-lead hero-lead">Pick a role, and add your town if you like, to open a part-time search on NHS Jobs. These are NHS roles only, so also check your university's jobs board. The employer does not need a sponsor licence for part-time work within your visa hours.</p>
-      <p class="t-body">Part-time work that does not need a sponsor includes campus jobs, vacation work and hourly roles, within your visa work-hour limit. Check your visa conditions and your university. We do not list or check jobs.</p>
+      <p class="t-body">Part-time work that does not need a sponsor includes campus jobs, vacation work and hourly roles. Your visa limits your hours, and the limit can differ between term time and vacations. Check your visa conditions and your university. We do not list or check jobs.</p>
       <form class="search-form search-form--single" method="get" action="{% url 'jobs:part_time' %}">
         {% if role %}<input type="hidden" name="role" value="{{ role.slug }}">{% endif %}
         <div class="search-form__row">
