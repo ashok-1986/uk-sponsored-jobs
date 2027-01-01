@@ -1633,3 +1633,27 @@ p { text-wrap: pretty; }
 .task-section .pill--primary:active, .chapter--closing .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
 @media (hover: hover) and (pointer: fine) { .task-section .pill--primary:hover, .chapter--closing .pill--primary:hover { background-color: var(--color-white); color: var(--color-ink); } }
 @media (max-width: 599px) { .landing-block > .pill, .steps + .pill { width: 100%; } }
+
+/* How it works opening: text on the left, a sphere in two dashed rings with three small cards on the right. Decorative only. */
+.hero-split { display: grid; gap: var(--space-32); align-items: center; }
+.orbit-scene { position: relative; min-height: 280px; overflow: clip; pointer-events: none; }
+.orbit-scene span { position: absolute; border-radius: 50%; }
+.orbit-scene__orb { inset: auto; top: 50%; left: 50%; width: min(52%, 280px); aspect-ratio: 1; translate: -50% -50%; background-image: radial-gradient(circle at 70% 20%, var(--color-white) 0, transparent 16%), radial-gradient(circle at 45% 55%, var(--color-white) 0, transparent 52%), radial-gradient(circle at 15% 35%, var(--color-pink), transparent 55%), radial-gradient(circle at 80% 10%, var(--color-marker), transparent 55%), radial-gradient(circle at 65% 95%, var(--color-blue), transparent 60%), linear-gradient(var(--color-panel), var(--color-panel)); }
+.orbit-scene__ring { inset: 6% 10%; border: 1px dashed var(--color-orbit); }
+.orbit-scene__ring--two { inset: 0 2%; }
+.orbit-card { position: absolute; margin: 0; padding: var(--space-12) var(--space-16); background-color: var(--color-white); border: 1px solid var(--color-rule); border-radius: 16px; font-size: 0.875rem; line-height: 1.3; }
+.orbit-card strong { display: block; font-weight: 500; }
+.orbit-card--a { top: 8%; left: 2%; }
+.orbit-card--b { top: 44%; right: 0; }
+.orbit-card--c { bottom: 6%; left: 14%; }
+@media (min-width: 900px) {
+  .hero-split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .orbit-scene { min-height: 420px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-scene__orb { animation: orb-drift 14s ease-in-out infinite alternate; }
+  .orbit-card--a { animation: orbit-float 7s ease-in-out infinite alternate; }
+  .orbit-card--b { animation: orbit-float 9s ease-in-out -3s infinite alternate; }
+  .orbit-card--c { animation: orbit-float 8s ease-in-out -5s infinite alternate; }
+}
+@keyframes orbit-float { to { translate: 0 -10px; } }
