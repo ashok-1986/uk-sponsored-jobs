@@ -59,6 +59,9 @@
   --role-tile-copy-track: 0.01em;
   --role-eyebrow: 400 0.75rem/1.4 var(--font-mono);
   --role-eyebrow-track: 0.06em;
+  /* The only two H1 sizes: every inner page, and the home headline. */
+  --h1-size: clamp(2rem, 3.334vw, 3rem);
+  --h1-size-home: clamp(2.5rem, 4.6vw, 4.5rem);
   --type-display: 400 clamp(2rem, 7.15vw, 4rem)/1 var(--font-sans);
   --track-display: normal;
   --type-statement: 400 clamp(2rem, 5.3vw, 4.76rem)/1 var(--font-sans);
