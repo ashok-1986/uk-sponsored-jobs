@@ -168,7 +168,7 @@
     </ul>
 
     {% if total > shortlist_items|length %}
-    <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}The free view is showing {{ shortlist_items|length }} of {{ total|floatformat:"g" }}. You can <a href="{% url 'jobs:employer_check' %}">check any employer by name</a> to see whether it holds a sponsor licence.{% endif %}</p>
+    <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}You are seeing {{ shortlist_items|length }} of {{ total|floatformat:"g" }} matching employers. The {{ entry_price }} plan shows up to {{ paid_employers }}. You can <a href="{% url 'jobs:employer_check' %}">check any employer by name</a> to see whether it holds a sponsor licence.{% endif %}</p>
     {% if not paid %}
     <form method="post" action="{% url 'billing:checkout_start' 'entry' %}" class="form-actions">
       {% csrf_token %}
