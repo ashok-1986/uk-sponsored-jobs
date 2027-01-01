@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import login, views as auth_views
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.core import signing
@@ -8,6 +9,8 @@ from django.utils import timezone
 from django.http import HttpResponseBadRequest
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from billing.models import Entitlement
+from billing.tiers import Tier
 from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
 from accounts.forms import LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
 from accounts.models import Profile, User
@@ -43,6 +46,8 @@ def register(request):
                     with transaction.atomic():
                         user = User.objects.create_user(email, password)
                         Profile.objects.create(user=user, mode=mode)
+                        if settings.INVITE_CODE and settings.BETA_GRANTS:  # the form has checked the code
+                            Entitlement.objects.create(user=user, tier=Tier.CONVERSION, source=Entitlement.Source.BETA)
                     sent = send_verification(request, user)
                     sign_in_for = user.pk
                     audit(request, "register", user=user)

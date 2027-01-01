@@ -129,7 +129,7 @@ def sync_order(order: Order) -> Order:
             days = EntitlementService.get_features(order.tier)["rescans_days"]
             expires_at = timezone.now() + timedelta(days=days) if days else None
             Entitlement.objects.update_or_create(
-                user=order.user, tier=order.tier, defaults={"order": order, "expires_at": expires_at}
+                user=order.user, tier=order.tier, defaults={"order": order, "expires_at": expires_at, "source": "purchase"}
             )
         elif status in ("FAILED", "EXPIRED"):
             order.status = Order.Status.FAILED

@@ -29,7 +29,7 @@ class DenyByDefaultTests(SimpleTestCase):
         "home", "health",
         "register", "login", "check_email", "verify_email",
         "password_reset", "password_reset_done", "password_reset_confirm", "password_reset_complete",
-        "free_tools:how_it_works", "pricing", "numerology", "legal:privacy", "legal:terms",
+        "free_tools:how_it_works", "free_tools:cv_check", "pricing", "numerology", "legal:privacy", "legal:terms",
         "billing:sumup_webhook",  # SumUp calls it with no session
         "admin:login",  # never reached: config.urls answers that address first (reference.test_role_status)
     }

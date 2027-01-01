@@ -4,7 +4,6 @@ import zipfile
 from datetime import date, timedelta
 from unittest import mock
 
-from asgiref.sync import async_to_sync
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
@@ -18,7 +17,7 @@ from accounts.models import Profile, User
 from accounts.tests import make_user
 from billing.models import Entitlement, Tier
 from config.test_landing import BANNED_PHRASES
-from jobs.cv_services import CVParser, SkillExtractor
+from jobs.cv_services import CVParser
 from jobs.models import Vacancy
 from jobs.part_time import ROLES, clean_town, nhs_url
 from jobs.services import EntitlementService, RoleDiscoveryService
@@ -164,15 +163,15 @@ class CvUploadTests(TestCase):
     def test_a_readable_cv_gets_a_result(self):
         self.assertTemplateUsed(self.upload(tiny_pdf("Python and SQL"), "cv.pdf"), "jobs/cv_pack_result.html")
 
-    def test_without_a_provider_key_the_cv_stays_on_the_keyword_logic(self):
-        self.assertFalse(getattr(settings, "OPENAI_API_KEY", None))
-        with mock.patch("jobs.cv_services.OpenAI") as provider, mock.patch("socket.socket.connect") as connect:
+    @override_settings(LLM_API_KEY="", LLM_MODEL="")
+    def test_without_a_key_the_keyword_logic_runs_and_the_page_says_ai_is_off(self):
+        with mock.patch("jobs.llm.OpenAI") as provider, mock.patch("socket.socket.connect") as connect:
             response = self.upload(b"Python and SQL", "cv.txt")
         self.assertEqual(sorted(response.context["matched_skills"]), ["python", "sql"])
-        with mock.patch("jobs.cv_services.OpenAI") as llm_provider:
-            self.assertEqual(async_to_sync(SkillExtractor.extract_with_llm)("Python and SQL"), ["python", "sql"])
-        for call in (provider, llm_provider, connect):
-            call.assert_not_called()
+        self.assertContains(response, "AI tips are off")
+        self.assertContains(self.client.get(reverse("jobs:cv_pack")), "AI tips are off")
+        provider.assert_not_called()
+        connect.assert_not_called()
 
     def test_oversized_file_is_refused(self):
         response = self.upload(b"a" * (5 * 1024 * 1024 + 1), "cv.txt")

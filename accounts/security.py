@@ -5,7 +5,7 @@ from django.db import connection
 from django.shortcuts import render
 from django.utils.crypto import salted_hmac
 
-from accounts.models import AuditLog
+from accounts.models import AuditLog, RateLimit
 
 
 def client_ip(request):
@@ -48,6 +48,13 @@ def over_limit(*limits):
     """Each limit is (name, value, max attempts, window seconds). Every counter is hit, then checked."""
     results = [_hit(f"{name}:{private_hash(value or '')}", most, window) for name, value, most, window in limits]
     return any(results)
+
+
+def used(name, value, window_seconds):
+    """How many attempts over_limit has counted in the current window."""
+    window_start = int(time.time()) // window_seconds * window_seconds
+    row = RateLimit.objects.filter(key=f"{name}:{private_hash(value or '')}", window_start=window_start).first()
+    return row.count if row else 0
 
 
 def rate_limited(request):

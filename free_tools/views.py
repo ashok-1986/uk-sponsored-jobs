@@ -133,3 +133,9 @@ def how_it_works(request):
     context = {"facts": facts, "proof_items": proof_items(facts, dates="long"),
                "free_employers": FREE_EMPLOYERS}
     return render(request, "free_tools/how_it_works.html", context)
+
+
+@login_not_required
+def cv_check(request):
+    """What the CV check does. The tool itself is behind login."""
+    return render(request, "free_tools/cv_check.html")
