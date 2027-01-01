@@ -1633,3 +1633,7 @@ p { text-wrap: pretty; }
 .task-section .pill--primary:active, .chapter--closing .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
 @media (hover: hover) and (pointer: fine) { .task-section .pill--primary:hover, .chapter--closing .pill--primary:hover { background-color: var(--color-white); color: var(--color-ink); } }
 @media (max-width: 599px) { .landing-block > .pill, .steps + .pill { width: 100%; } }
+
+/* Account dashboard cards: one gap between a card's heading, line and action. */
+.dashboard .pillar { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); }
+.dashboard .pillar p { margin: 0; }

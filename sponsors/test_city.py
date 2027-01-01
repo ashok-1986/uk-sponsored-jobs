@@ -6,7 +6,7 @@ from django.db import connection
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from accounts.models import User
+from accounts.models import Profile, User
 from sponsors.models import Sponsor, SponsorIngest
 from sponsors.normalise import clean_city
 
@@ -58,6 +58,12 @@ class SponsorPageTests(TestCase):
             with self.subTest(query=query):
                 total = self.client.get(f"{reverse('jobs:search')}?{query}").context["total"]
                 self.assertEqual(total, 0 if "London" in query else 5)
+
+    def test_profile_city_fills_a_fresh_search_only(self):
+        Profile.objects.create(user=self.user, mode="full_time", city="York")
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(reverse("jobs:search")).context["total"], 1)
+        self.assertEqual(self.client.get(reverse("jobs:search") + "?city=").context["total"], 6)
 
     def test_backfill_sets_city(self):
         Sponsor.objects.update(city="")

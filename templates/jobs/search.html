@@ -50,10 +50,11 @@
       <div class="search-form__actions">
         <button type="submit" class="pill pill--primary">Search</button>
         {% if query or selected_route or selected_band or selected_city %}
-        <a href="{% url 'jobs:search' %}" class="text-link t-list-copy">Clear filters</a>
+        <a href="{% url 'jobs:search' %}?city=" class="text-link t-list-copy">Clear filters</a>
         {% endif %}
       </div>
     </form>
+    {% if prefilled %}<p class="t-list-copy hero-note">City filled from your profile</p>{% endif %}
   </div>
 </section>
 
