@@ -67,6 +67,12 @@ def tips(cv_text, job_text):
 
 
 def invented(draft, cv_text, job_skills):
-    """True when the draft claims a skill or degree the CV does not show. Employers rest on the prompt alone."""
+    """True when the draft claims a number, skill or degree the CV does not show.
+
+    Employer names and job titles rest on the prompt alone.
+    """
+    numbers = r"\d+(?:[.,]\d+)*"  # dates, years, percentages, amounts
+    if set(re.findall(numbers, draft)) - set(re.findall(numbers, cv_text)):
+        return True
     claims = (ALL_SKILLS - _EVERYDAY) | {s.lower() for s in job_skills} | {d.lower() for d in _DEGREES}
     return any(mentions(term, draft) and not mentions(term, cv_text) for term in claims)
