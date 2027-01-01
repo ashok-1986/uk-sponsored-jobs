@@ -74,7 +74,7 @@ class CvAiTests(TestCase):
         self.assertContains(response, "&lt;script&gt;")
 
     def test_a_draft_that_adds_a_skill_or_degree_is_removed(self):
-        for draft in ("I know Power BI well.", "I hold an MSc.", "I run Kubernetes."):
+        for draft in ("I know Power BI well.", "I hold an MSc.", "I run Kubernetes.", "I cut costs by 40%."):
             with self.subTest(draft=draft):
                 self.create.return_value = reply(draft)
                 response = self.upload()
