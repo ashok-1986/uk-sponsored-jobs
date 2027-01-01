@@ -18,7 +18,7 @@ def normalise_name(name):
     return " ".join(words)
 
 
-_STREET = re.compile(r"\b(road|street|lane|way|avenue|house)\b", re.IGNORECASE)
+_STREET = re.compile(r"(?<![\w-])(road|street|lane|way|avenue|house)(?![\w-])", re.IGNORECASE)  # Chester-le-Street is a town
 _SMALL_WORDS = {"on", "upon", "under", "le", "in", "de", "and", "of", "the"}
 
 
