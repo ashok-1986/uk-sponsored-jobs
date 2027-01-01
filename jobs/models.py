@@ -1,8 +1,22 @@
 """
-Jobs models: Vacancies, Saved roles, etc.
+Jobs models: vacancies.
 """
-from django.conf import settings
+from datetime import timedelta
+
 from django.db import models
+from django.utils import timezone
+
+
+# The refresh runs weekly, so a role missing from the last run drops off within this long.
+STALE_AFTER = timedelta(days=10)
+
+
+class VacancyQuerySet(models.QuerySet):
+    def live(self):
+        now = timezone.now()
+        return self.filter(
+            models.Q(expires_at__isnull=True) | models.Q(expires_at__gte=now), updated_at__gte=now - STALE_AFTER
+        )
 
 
 class Vacancy(models.Model):
@@ -44,18 +58,15 @@ class Vacancy(models.Model):
     employment_type = models.CharField(max_length=20, choices=EmploymentType.choices, default=EmploymentType.FULL_TIME)
     remote_type = models.CharField(max_length=20, choices=RemoteType.choices, default=RemoteType.ONSITE)
 
-    posted_at = models.DateTimeField(null=True, blank=True)
-    expires_at = models.DateTimeField(null=True, blank=True)
-
-    apply_url = models.URLField()
-
-    source = models.CharField(max_length=20, choices=Source.choices)
+    apply_url = models.URLField(max_length=1000)
     raw_data = models.JSONField(default=dict, blank=True)
 
     posted_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = VacancyQuerySet.as_manager()
 
     class Meta:
         db_table = "vacancies"
@@ -69,23 +80,7 @@ class Vacancy(models.Model):
     def __str__(self):
         return f"{self.title} at {self.company_name}"
 
-
-class SavedRole(models.Model):
-    """User-saved roles from shortlist."""
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="saved_roles"
-    )
-    # Could link to Vacancy or just store role details
-    role_title = models.CharField(max_length=300)
-    soc_code = models.CharField(max_length=4, blank=True)
-    location = models.CharField(max_length=200, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        db_table = "saved_roles"
-        unique_together = ["user", "role_title", "location"]
-
-    def __str__(self):
-        return f"{self.user.email} → {self.role_title}"
+    def salary_text(self):
+        """Salaries are stored in pence; empty when the feed gave none."""
+        pounds = [f"£{value // 100:,}" for value in (self.salary_min, self.salary_max) if value]
+        return "–".join(pounds) + " per year" if pounds else ""

@@ -29,5 +29,5 @@ def nhs_url(role, town=""):
     return f"https://www.jobs.nhs.uk/candidate/search/results?{urlencode(query)}"
 
 
-def searches(town=""):
-    return [{"role": role, "nhs": nhs_url(role, town)} for role in ROLES]
+def searches(town="", roles=ROLES):
+    return [{"role": role, "nhs": nhs_url(role, town)} for role in roles]

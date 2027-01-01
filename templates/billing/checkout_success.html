@@ -1,10 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Payment complete · UK Sponsorship Portal{% endblock %}
+{% block title %}Payment complete · Bridgenauts{% endblock %}
 {% load static %}
-{% block head_extra %}
-  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
-  <script type="module" src="{% static 'js/TechText.js' %}"></script>
-{% endblock %}
 {% block content %}
 
 <section class="hero-screen" id="top">
@@ -12,32 +8,13 @@
     <div class="hero">
       <p class="eyebrow">Payment successful</p>
       <h1 class="t-display">Your <span class="marker">{{ tier }}</span> is active.</h1>
-      <p class="t-lead hero-lead">Your payment was processed successfully. {% if cv_pack %}You now have access to the shortlist and the CV Pack.{% else %}You now have access to the shortlist.{% endif %}</p>
+      <p class="t-lead hero-lead">You have paid and your shortlist is unlocked.{% if cv_pack %} You also have the CV Pack.{% endif %} Go to your shortlist to see the employers.</p>
       <div class="hero-actions">
-        <a class="pill pill--primary" href="{% url 'account' %}">Go to your account</a>
-        <a class="pill pill--secondary" href="{% url 'jobs:shortlist' %}">View shortlist</a>
+        <a class="pill pill--primary" href="{% url 'jobs:shortlist' %}{% if filters %}?{{ filters }}{% endif %}">Go to your shortlist</a>
+        <a class="pill pill--secondary" href="{% url 'account' %}">Your account</a>
       </div>
     </div>
   </div>
 </section>
-
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="Paid"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
 
 {% endblock %}

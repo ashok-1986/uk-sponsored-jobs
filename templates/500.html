@@ -7,32 +7,15 @@
     <div class="hero">
       <p class="eyebrow">Server error</p>
       <h1 class="t-display">500</h1>
-      <p class="t-lead hero-lead">Something went wrong on our end. We&rsquo;ve been notified and are working on it.</p>
-      <div class="hero-actions">
+      <div class="sketch-empty">
+        <figure class="sketch sketch--set">
+          <img src="/static/images/sketches/empty-street-480.webp" width="480" height="480" alt="">
+        </figure>
+        <p class="t-lead">Something went wrong on our side.</p>
         <a class="pill pill--primary" href="{% url 'home' %}">Back to home</a>
-        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
       </div>
     </div>
   </div>
 </section>
-
-<div class="tech-text-hero" data-tech-text
-     role="img"
-     aria-label="UK Sponsorship Portal"
-     data-text="500"
-     data-font-size="180"
-     data-font-weight="500"
-     data-color="#1d1d1d"
-     data-accent-color="#1d1d1d"
-     data-reveal="letter"
-     data-intro="type"
-     data-intro-duration="2.5"
-     data-specks="18"
-     data-click-kick="true"
-     data-guides="false"
-     data-sweep="true"
-     data-speed="0.8">
-  <canvas class="tech-text-canvas"></canvas>
-</div>
 
 {% endblock %}

@@ -1,0 +1,33 @@
+# Weekly read of the public job boards in VACANCY_FEEDS into Neon.
+# Needs the same repository secret as data-refresh.yml: NEON_DIRECT_DATABASE_URL.
+# Roles not seen for 10 days are hidden, so a skipped run empties the page rather than showing old roles.
+name: Refresh vacancies
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC, after the register refresh
+  workflow_dispatch:
+
+concurrency:
+  group: sponsor-data   # one writer to Neon at a time, shared with data-refresh.yml and ch-match.yml
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingest-vacancies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # setup-uv publishes no major-only tags after v7
+      - run: uv sync --frozen --no-dev
+      - name: Ingest vacancies
+        env:
+          APP_ENV: dev   # prod would demand web-only secrets this job never uses
+          DATABASE_URL: ${{ secrets.NEON_DIRECT_DATABASE_URL }}
+          DIRECT_DATABASE_URL: ${{ secrets.NEON_DIRECT_DATABASE_URL }}
+        run: |
+          uv run python manage.py migrate --noinput   # a no-op once the web service has deployed
+          uv run python manage.py ingest_vacancies

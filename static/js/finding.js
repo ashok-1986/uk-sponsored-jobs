@@ -14,3 +14,14 @@ if (form) {
     label.textContent = "";
   });
 }
+
+// Example degrees: a tap fills the box. Hidden without JavaScript, where they could do nothing.
+const chips = document.querySelector("[data-chips]");
+
+if (chips) {
+  chips.hidden = false;
+  chips.addEventListener("click", (event) => {
+    const chip = event.target.closest("button");
+    if (chip) document.getElementById("id_degree").value = chip.textContent;
+  });
+}

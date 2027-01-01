@@ -25,3 +25,9 @@ package-lock.json
 opencode.json
 .claude/
 server.log
+
+# Local databases and migration output: they can hold real data
+*.sqlite3
+migrate_*.txt
+*_output.txt
+sponsors_migrate.txt

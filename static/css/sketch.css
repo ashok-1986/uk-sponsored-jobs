@@ -1,0 +1,102 @@
+/* Homepage tiles. Scroll-in moves .tile, press moves .tile__shell, hover moves .tile__art, so they never fight. */
+.t-role-section-heading { margin: 0 0 var(--space-32); font: var(--role-section-heading); letter-spacing: var(--role-section-heading-track); text-wrap: balance; }
+.t-role-tile-heading { margin: 0; font: var(--role-tile-heading); letter-spacing: var(--role-tile-heading-track); text-wrap: balance; }
+.t-role-tile-copy { max-width: 32ch; margin: 0; font: var(--role-tile-copy); letter-spacing: var(--role-tile-copy-track); text-wrap: pretty; }
+.tiles { display: grid; grid-template-columns: 1fr; gap: var(--space-20); margin: 0; padding: 0; list-style: none; }
+.tile { display: grid; transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1), transform 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tile__shell, .licence-tile { border-radius: var(--radius-editorial); background: var(--color-mist); padding: var(--space-24); }
+.tile__shell { position: relative; display: grid; gap: var(--space-12); align-content: start; transition: background-color 140ms ease, transform 120ms ease-out; }
+.tile__shell:active { transform: scale(0.98); }
+.tile__art { mix-blend-mode: multiply; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tile__art img, .licence-tile img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.tile__link { text-decoration: none; }
+.tile__link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-editorial); } /* the whole tile is the link */
+.tile__link:focus-visible { outline: none; }
+.tile__link:focus-visible::after { outline: 2px solid var(--color-wine); outline-offset: 3px; } /* the ring goes round the tile */
+.tile__title { position: relative; display: inline-block; }
+.tile__title::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tile__arrow { transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tile__link:focus-visible .tile__title::after { transform: scaleX(1); transition: none; }
+.tile__link:focus-visible .tile__arrow { transform: translateX(4px); transition: none; }
+@media (hover: hover) and (pointer: fine) {
+  .tile__shell:hover { background: var(--color-rule); transition: background-color 150ms ease, transform 120ms ease-out; }
+  .tile__shell:hover .tile__art { transform: translateY(-4px) scale(1.02); transition-duration: 200ms; }
+  .tile__shell:hover .tile__title::after { transform: scaleX(1); transition-duration: 200ms; }
+  .tile__shell:hover .tile__arrow { transform: translateX(4px); transition-duration: 200ms; }
+}
+.licence-tile { display: grid; gap: var(--space-24); align-items: center; margin-top: var(--space-48); transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1), transform 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+.licence-tile img { mix-blend-mode: multiply; }
+.licence-tile h2, .licence-tile h3 { margin-bottom: var(--space-12); }
+.licence-tile p { max-width: 60ch; }
+.licence-tile p + p { margin-top: var(--space-12); }
+.tile.reveal-wait, .licence-tile.reveal-wait { opacity: 0; transform: translateY(8px); }
+@media print { /* a page printed before scrolling must not lose what is still waiting */
+  .tile.reveal-wait, .licence-tile.reveal-wait { opacity: 1; transform: none; transition: none; }
+}
+.tile:nth-child(2) { transition-delay: 60ms; }
+.tile:nth-child(3) { transition-delay: 120ms; }
+@media (min-width: 900px) {
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .licence-tile { grid-template-columns: 2fr 3fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile, .licence-tile, .tile__art, .tile__arrow, .tile__title::after { transition: none; }
+  .tile__shell { transition: background-color 150ms ease; }
+  .tile__shell:active, .tile__shell:hover .tile__art, .tile__shell:hover .tile__arrow, .tile__link:focus-visible .tile__arrow { transform: none; }
+}
+
+/* Sketches that stand in for text. White paper drops into any light surface by multiply. */
+.sketch--set { display: grid; gap: var(--space-12); justify-items: center; align-content: start; margin: 0; text-align: center; }
+/* 240px matches sizes= in includes/sketch.html: sharp on 2x from the 480px file, within the weight budget. */
+.sketch--set picture { display: flex; justify-content: center; width: 100%; }
+.sketch--set img { width: 100%; max-width: 240px; height: auto; mix-blend-mode: multiply; filter: none; }
+
+/* One left-to-right wipe as a lone sketch scrolls in. Browsers without scroll timelines show it complete. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sketch--wipe img { animation: sketch-wipe linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+}
+@keyframes sketch-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* A lone sketch, and the dated figures on the how-it-works page. */
+.sketch-single { max-width: 520px; }
+.dated-table { width: 100%; margin: var(--space-48) 0 0; border-collapse: collapse; font: var(--type-list-copy); letter-spacing: var(--track-list-copy); }
+.dated-table caption { padding-bottom: var(--space-12); text-align: left; }
+.dated-table th, .dated-table td { padding: var(--space-10) var(--space-8) var(--space-10) 0; border-top: 1px solid var(--color-ink); text-align: left; vertical-align: top; font-weight: 400; }
+/* Sign-up: two cards over the radios. The chosen one has a heavier border and a tick, not colour alone. */
+.form .doors > .doors__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-10); }
+.form .doors .door { position: relative; display: grid; gap: var(--space-8); align-content: start; margin: 0; padding: var(--space-16); border: 1px solid var(--color-rule); border-radius: var(--radius-media); background: var(--color-white); color: var(--color-ink); font: var(--type-card-copy); letter-spacing: var(--track-card-copy); text-align: left; text-transform: none; cursor: pointer; }
+.form .doors .door input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.form .doors .door:has(input:checked) { border-color: var(--color-ink); outline: 2px solid var(--color-ink); outline-offset: -3px; }
+.form .doors .door:has(input:checked) .door__line::before { content: "\2713\00a0"; }
+.form .doors .door:has(input:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+/* Empty and error states, and a picture beside a few short lines. */
+.sketch-note { margin-top: var(--space-16); text-align: center; }
+.sketch-empty { display: grid; gap: var(--space-16); justify-items: center; text-align: center; }
+.sketch-empty > p { margin: 0; }
+.sketch-empty .sketch--set { width: min(320px, 100%); }
+.sketch-aside { display: grid; gap: var(--space-24); align-items: center; justify-items: center; }
+.sketch-aside .sketch--set { width: min(280px, 100%); }
+.sketch-aside__lines { display: grid; gap: var(--space-12); margin: 0; padding: 0; list-style: none; text-align: left; }
+@media (min-width: 768px) {
+  .sketch-aside { grid-template-columns: auto auto; justify-content: center; }
+}
+.result-item--empty, .company-item--empty { padding-inline: var(--space-12); }
+.result-item--empty > .sketch-empty, .company-item--empty > .sketch-empty { width: 100%; }
+
+/* Part-time street: three layers in one box. Far ones lag the scroll, near ones lead it.
+   Without scroll timelines, or with reduced motion, it is one still picture. */
+.street { display: grid; margin-block: 0; view-timeline: --street block; }
+/* Positioned so the layers paint in page order, moving or not. */
+.street img { position: relative; grid-area: 1 / 1; width: 100%; height: auto; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .street__back { animation: street-back linear both; animation-timeline: --street; }
+    .street__front { animation: street-front linear both; animation-timeline: --street; }
+  }
+}
+/* Each layer travels 40px at most. */
+@keyframes street-back { from { translate: 0 max(-6%, -20px); } to { translate: 0 min(6%, 20px); } }
+/* Never above the shopfronts' ground line. */
+@keyframes street-front { from { translate: 0 min(10%, 40px); } to { translate: 0 0; } }
