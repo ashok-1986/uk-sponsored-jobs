@@ -1638,3 +1638,9 @@ p { text-wrap: pretty; }
 .plan-points { margin: 0; padding-inline-start: var(--space-20); }
 .plan-points li + li { margin-top: var(--space-8); }
 .dashboard + .dashboard { margin-top: var(--space-16); }
+
+/* Breadcrumbs: one wrapping line, 44px tap targets. */
+.breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.breadcrumb li { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; overflow-wrap: anywhere; }
+.breadcrumb li + li::before { content: ">"; margin-inline-end: var(--space-8); color: var(--color-copy); }
+.breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; }

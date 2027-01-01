@@ -18,6 +18,7 @@
     <a class="masthead-link" data-icon="building" href="{% url 'jobs:search' %}"{% if here == 'jobs:search' %} aria-current="page"{% endif %}>Sponsors</a>
     <a class="masthead-link" data-icon="search" href="{% url 'jobs:employer_check' %}"{% if here == 'jobs:employer_check' %} aria-current="page"{% endif %}>Check an employer</a>
   {% endif %}
+  <a class="masthead-link" data-icon="roles" href="{% url 'free_tools:how_it_works' %}"{% if here == 'free_tools:how_it_works' %} aria-current="page"{% endif %}>How it works</a>
   <a class="masthead-link" data-icon="search" href="{% url 'free_tools:cv_check' %}"{% if here == 'free_tools:cv_check' %} aria-current="page"{% endif %}>CV check</a>
   {% endwith %}
 {% elif variant == "footer" %}

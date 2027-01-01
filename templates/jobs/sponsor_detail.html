@@ -4,6 +4,8 @@
 
 <section class="hero-screen" id="top">
   <div class="container">
+      {% url 'jobs:search' as crumb_url %}
+      {% include "includes/breadcrumb.html" with section="Sponsors" section_url=crumb_url page=sponsor.organisation_name %}
     <div class="hero">
       <p class="eyebrow">Licensed sponsor</p>
       <h1 class="t-display">{{ sponsor.organisation_name }}</h1>
