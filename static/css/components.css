@@ -842,7 +842,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 
 /* Breakpoint: 768px — the desktop composition. */
 @media (min-width: 768px) {
-  .masthead { padding-block: var(--space-28); }
+  .masthead { padding-block: var(--space-16); }
   .chapter { padding-block: var(--space-56); }
   .contrast-band, .statement-band { padding-block: var(--space-112); }
   main > .container { padding-block: var(--space-32) var(--space-112); }
