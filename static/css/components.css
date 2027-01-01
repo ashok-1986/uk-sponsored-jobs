@@ -96,7 +96,7 @@ main { display: block; }
   top: 0;
   z-index: 10;
   background-color: var(--color-canvas);
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .masthead {
@@ -348,6 +348,9 @@ main { display: block; }
 .numbered-card__title { margin: 0; }
 .numbered-card__copy { margin: 0; color: var(--color-copy); }
 .numbered-card__body { display: flex; flex-direction: column; gap: var(--space-16); } /* a tight title and description */
+/* Cards in a row share their rows, so the copy starts level when one title wraps. */
+.numbered-cards--level .numbered-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--space-16); }
+.numbered-cards--level .numbered-card__body { display: contents; }
 
 /* Capability row: an action and its result, beside documentary media. */
 .capability-list {
@@ -1510,9 +1513,9 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 }
 
 /* The main action has to stick out of the scene: solid ink with light text (the marker yellow stays a small mark, per the style rules). */
-.pathway .pill--primary { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-white); }
-.pathway .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
-@media (hover: hover) and (pointer: fine) { .pathway .pill--primary:hover { background-color: var(--color-white); color: var(--color-ink); } }
+.pill--solid, .pathway .pill--primary { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-white); }
+.pill--solid:active, .pathway .pill--primary:active { background-color: var(--color-white); color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .pill--solid:hover, .pathway .pill--primary:hover { background-color: var(--color-white); color: var(--color-ink); } }
 /* Phones: the scene gets a clear band of its own between the headline and the small text.
    The band shrinks on short screens so "Create account" stays on the first screen. */
 .pathway__band { display: none; }
@@ -1543,6 +1546,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 :root h3 { font-size: clamp(1.25rem, 1.667vw, 1.5rem); line-height: 1.2; overflow-wrap: break-word; }
 :root h1.t-hero { font-size: clamp(3rem, 9.375vw, 7.5rem); line-height: 1; }
 :root h2.t-hero { font-size: clamp(2rem, 4.375vw, 3.5rem); line-height: 1.1; }
+:root h2.t-chapter { font-size: clamp(1.5rem, 3.334vw, 3rem); line-height: 1.1; } /* How it works: chapters that hold their own under the large headline */
 :root h3.t-hero { font-size: clamp(1.5rem, 2.5vw, 2rem); }
 
 /* One field above its button. */
@@ -1556,6 +1560,9 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 .ruled-list li { display: grid; gap: var(--space-8); padding-block: var(--space-16); border-top: 1px solid var(--color-ink); }
 .ruled-list h3, .ruled-list p { margin: 0; }
 .ruled-list p { color: var(--color-copy); }
+/* About 70 characters a line. */
+.hero-screen .hero-lead.measure, .measure, .ruled-list p, .results-note { max-width: 50ch; }
+.evidence-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-24); margin: 0 0 var(--space-8); padding: var(--space-16) 0 0; list-style: none; border-top: 1px solid var(--color-ink); }
 /* How it works: the recorded figures under the headline, and a bar per match band. */
 .hero-screen h1.t-hero { text-wrap: balance; }
 .hero-figures { display: grid; gap: var(--space-24); margin: var(--space-48) 0 0; padding: 0; list-style: none; color: var(--color-copy); }

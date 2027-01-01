@@ -26,7 +26,7 @@
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="masthead-bar">
     <div class="masthead container">
-      <a class="wordmark" href="{% url 'home' %}"><img src="{% static 'images/logo.webp' %}" alt="Bridgenauts" width="178" height="40"></a>
+      <a class="wordmark" href="{% url 'home' %}" aria-label="Bridgenauts home"><img src="{% static 'images/logo.webp' %}" alt="Bridgenauts" width="178" height="40"></a>
       <nav class="masthead-nav" aria-label="Primary">{% include "partials/account_links.html" with variant="masthead" %}</nav>
       <div class="masthead-action">
         {% if user.is_authenticated %}
