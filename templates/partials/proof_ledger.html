@@ -6,7 +6,7 @@ Context: items, a list of {"date", "title", "copy", "url" (optional),
 <ul class="proof-ledger">
   {% for item in items %}
   <li class="proof-cell">
-    <p class="proof-cell__date t-proof-date">{% if item.iso %}<time datetime="{{ item.iso }}">{{ item.date }}</time>{% else %}{{ item.date }}{% endif %}</p>
+    <p class="proof-cell__date t-proof-date">{{ item.date }}</p>
     <h3 class="t-proof-title proof-cell__title">{{ item.title }}</h3>
     <p class="t-proof-copy proof-cell__copy">{{ item.copy }}</p>
     {% if item.url %}

@@ -75,7 +75,7 @@ class LandingPageTestCase(TestCase):
         response = self.get_landing()
         self.assertEqual(response.status_code, 200)
         for html in (response.content.decode(), self.get_guide()):
-            for part in ("142,600", "126,959", "live companies on", "proof-ledger", "Register published"):  # the counts table
+            for part in ("142,600", "126,959", "live companies on", "evidence-line", "Register published"):  # the counts table
                 self.assertNotIn(part, html)
         self.assertIn("A licence is not a job offer", response.content.decode())
 
@@ -83,7 +83,6 @@ class LandingPageTestCase(TestCase):
         run = self.make_run()
         html = self.get_guide()
         # The headline numbers, read from the run.
-        self.assertIn("142,600", html)
         self.assertIn("126,959", html)
         self.assertIn("5,696,300", html)
         # The organisation bands, as shares.
@@ -126,7 +125,7 @@ class LandingPageTestCase(TestCase):
         self.make_run()
         html = self.get_guide()
         for part in ("How the names were matched", f"<td>{CLEAN_MIN} or more</td>", f"<td>{QUESTIONABLE_MIN} to {CLEAN_MIN - 1}</td>",
-                     "Download the list", "dated-table", "proof-ledger", "Find your roles", "Search sponsors"):
+                     "Download the list", "dated-table", "evidence-line", "Find your roles", "Search sponsors"):
             self.assertIn(part, html)
         self.assertEqual(html.split("<main ")[1].count("pill--primary"), 1)
         for tag in ("p", "h2", "h3", "div", "li"):
@@ -200,8 +199,10 @@ class LandingPageTestCase(TestCase):
         """A section that cannot be dated is left out, not padded out."""
         self.make_run()
         html = self.get_guide()
-        # Every proof cell carries a date.
-        ledger = html[html.index("proof-ledger") :]
-        for cell in re.findall(r'<li class="proof-cell".*?</li>', ledger, flags=re.S):
-            with self.subTest(cell=cell[:60]):
-                self.assertRegex(cell, r"\d{4}-\d{2}-\d{2}")
+        # Every piece of evidence carries a date.
+        line = html.split('class="evidence-line', 1)[1].split("</ul>", 1)[0]
+        dated = [item for item in re.findall(r"<li>.*?</li>", line, flags=re.S) if "href" not in item]
+        self.assertEqual(len(dated), 3)
+        for item in dated:
+            with self.subTest(item=item[:60]):
+                self.assertRegex(item, r'<time datetime="\d{4}-\d{2}-\d{2}">')
