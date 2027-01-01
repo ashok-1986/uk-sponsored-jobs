@@ -16,7 +16,7 @@ class CleanCityTests(SimpleTestCase):
         cases = {
             ",London": "London", "reading": "Reading", "  LEEDS. ": "Leeds", "London, UK": "London",
             "160 LONDON ROAD": "", "High Street": "", "Acorn House": "", "": "", ",": "",
-            "BROADWAY": "Broadway", "KING'S LYNN": "King's Lynn", "STOKE-ON-TRENT": "Stoke-on-Trent",
+            "BROADWAY": "Broadway", "CHESTER-LE-STREET": "Chester-le-Street", "KING'S LYNN": "King's Lynn", "STOKE-ON-TRENT": "Stoke-on-Trent",
             "newcastle upon tyne": "Newcastle upon Tyne",
         }
         for raw, city in cases.items():
