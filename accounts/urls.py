@@ -11,6 +11,7 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("account/", views.account, name="account"),
     path("account/profile/", views.profile, name="profile"),
+    path("account/unsubscribe/<str:token>/", views.unsubscribe, name="unsubscribe"),
     path("account/export/", views.export_data, name="export_data"),
     path("account/delete/", views.delete_account, name="delete_account"),
     path("feedback/<str:page>/", feedback.give, name="feedback"),

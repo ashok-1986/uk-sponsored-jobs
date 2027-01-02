@@ -107,7 +107,8 @@
       <div class="side-card">
         <h3 class="t-card-heading">Check your going rate before applying</h3>
         <p class="t-list-copy">A check by occupation code against gov.uk going rates.</p>
-        <p><span class="status-pill">Coming soon</span></p>
+        {% if pay_on %}<p><a class="pill pill--secondary" href="{% url 'jobs:pay_check' %}">Check pay</a></p>
+        {% else %}<p><span class="status-pill">Coming soon</span></p>{% endif %}
       </div>
     </div>
   </div>
