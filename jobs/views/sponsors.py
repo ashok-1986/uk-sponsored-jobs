@@ -147,10 +147,13 @@ def sponsor_detail(request, pk):
     match = getattr(sponsor, "ch_match", None)
     # The same rule as the shortlist: an A-rated Skilled Worker row, linked by industry code, reviewed roles only.
     roles = []
-    if match and match.sic_codes and Sponsor.objects.filter(
-            ingest_id=sponsor.ingest_id, normalised_name=sponsor.normalised_name, town__iexact=sponsor.town,
-            route="Skilled Worker", type_rating__startswith="Worker (A").exists():
-        codes = SocSicMap.objects.filter(sic_code__in=match.sic_codes).values_list("soc_id", flat=True)
+    # This page may be another route's row: take the industry codes from the row that qualifies.
+    worker = Sponsor.objects.filter(
+        ingest_id=sponsor.ingest_id, normalised_name=sponsor.normalised_name, town__iexact=sponsor.town,
+        route="Skilled Worker", type_rating__startswith="Worker (A", ch_match__isnull=False,
+    ).select_related("ch_match").first()
+    if worker and worker.ch_match.sic_codes:
+        codes = SocSicMap.objects.filter(sic_code__in=worker.ch_match.sic_codes).values_list("soc_id", flat=True)
         roles = [role for role in SocOccupation.objects.filter(code__in=codes).order_by("title")
                  if public_status(role.code) in SHOWS_EMPLOYERS]
     published = register_date()

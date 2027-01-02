@@ -16,6 +16,7 @@
         {% include "includes/page_head.html" with eyebrow="Step 1 of 3" title="Tell us your degree or skills. We show the roles that fit." lead="Tell us your degree and your skills. It takes about 2 minutes, and you can change it later." %}
       {% endif %}
       <form class="search-form filter-card" method="get" action="{% url 'jobs:role_discover' %}" data-finding>
+        <input type="hidden" name="mode" value="{{ mode }}">
         <div class="search-form__row">
           <label class="search-form__label" for="id_degree">Degree subject</label>
           <input type="text" class="search-form__input" id="id_degree" name="degree" value="{{ degree }}" placeholder="e.g. Computer Science" aria-label="Degree subject">
@@ -51,6 +52,7 @@
         {% csrf_token %}
         <input type="hidden" name="degree" value="{{ degree }}">
         <input type="hidden" name="skills" value="{{ skills }}">
+        <input type="hidden" name="mode" value="{{ mode }}">
         <button type="submit" class="pill pill--secondary">Save this degree to your profile</button>
       </form>
       {% endif %}
