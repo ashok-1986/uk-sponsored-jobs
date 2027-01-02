@@ -6,6 +6,7 @@ from django.views.decorators.http import require_GET
 from accounts.models import Profile
 from jobs import saved
 from jobs.models import Vacancy
+from reference.pay import minimums
 from reference.models import SocOccupation, SocSicMap
 from reference.role_status import SHOWS_EMPLOYERS, public_status
 from sponsors.cities import city_options
@@ -101,6 +102,7 @@ def job_search(request):
         "published": published,
         "chips": chips,
         "saved_on": settings.SAVED_EMPLOYERS_ENABLED,
+        "pay_on": settings.PAY_CHECK_ENABLED,
         "a_rated": a_rated,
         "roles": roles,
         "query": query,
@@ -159,6 +161,9 @@ def sponsor_detail(request, pk):
         codes = SocSicMap.objects.filter(sic_code__in=worker.ch_match.sic_codes).values_list("soc_id", flat=True)
         roles = [role for role in SocOccupation.objects.filter(code__in=codes).order_by("title")
                  if public_status(role.code) in SHOWS_EMPLOYERS]
+    pay = minimums([role.code for role in roles if public_status(role.code) == "sponsorable"])
+    for role in roles:
+        role.pay = pay.get(role.code)
     published = register_date()
     published = published and f"{published.day} {published:%b %Y}"
     city = sponsor.city or sponsor.town

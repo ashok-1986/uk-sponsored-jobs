@@ -49,6 +49,8 @@ HOURS_TRACKER_ENABLED = os.environ.get("HOURS_TRACKER_ENABLED", "1").strip() != 
 SAVED_EMPLOYERS_ENABLED = os.environ.get("SAVED_EMPLOYERS_ENABLED", "1").strip() != "0"
 # On unless set to "0": "why this fits", priority actions and the ticked preparation checklist.
 NEXT_ACTIONS_ENABLED = os.environ.get("NEXT_ACTIONS_ENABLED", "1").strip() != "0"
+# On unless set to "0": salary minimums from data/pay on role cards, employer pages and the pay check.
+PAY_CHECK_ENABLED = os.environ.get("PAY_CHECK_ENABLED", "1").strip() != "0"
 # On unless set to "0": university, cities to move to and graduation month on the profile.
 PROFILE_EXTRAS_ENABLED = os.environ.get("PROFILE_EXTRAS_ENABLED", "1").strip() != "0"
 # OFF unless set to "1": nothing runs send_alerts on a schedule yet, so students are not asked to opt in.
@@ -124,7 +126,7 @@ TEMPLATES = [
 # Without DATABASE_URL the DB_* variables below point at a local Postgres.
 _WORKER_COMMANDS = {
     "migrate", "makemigrations", "test", "createsuperuser",
-    "ingest_register", "match_companies_house", "load_soc", "load_roles",
+    "ingest_register", "match_companies_house", "load_soc", "load_roles", "load_pay",
 }
 _db_url = os.environ.get("DATABASE_URL")
 if sys.argv[1:2] and sys.argv[1] in _WORKER_COMMANDS and os.environ.get("DIRECT_DATABASE_URL"):
