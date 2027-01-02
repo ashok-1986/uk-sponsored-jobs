@@ -18,7 +18,7 @@
       <h2 class="t-card-heading">Roles of ours that match this employer</h2>
       {% if roles %}
       <ul class="ruled-list">
-        {% for role in roles %}<li><p><a class="text-link" href="{% url 'jobs:shortlist' %}?role_code={{ role.code }}">{{ role.title }} (SOC {{ role.code }})</a></p></li>{% endfor %}
+        {% for role in roles %}<li><p><a class="text-link" href="{% url 'jobs:shortlist' %}?role_code={{ role.code }}">{{ role.title }} (SOC {{ role.code }})</a></p>{% if role.pay %}{% include "includes/pay_line.html" with pay=role.pay code=role.code %}{% endif %}</li>{% endfor %}
       </ul>
       <p class="t-list-copy">Linked by the industry codes on the Companies House record. That link is our own draft, not a sign the employer is hiring.</p>
       {% else %}

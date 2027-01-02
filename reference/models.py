@@ -101,3 +101,28 @@ class LaunchRole(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class GoingRate(models.Model):
+    """The gov.uk standard going rate for a SOC code. `load_pay` replaces the table from data/pay."""
+
+    soc_code = models.CharField(max_length=4, primary_key=True)
+    general_rate = models.PositiveIntegerField()
+    new_entrant_rate = models.PositiveIntegerField()  # 70% of the going rate, before the threshold floor
+    source_url = models.URLField(max_length=500)
+    checked_on = models.DateField()
+
+    class Meta:
+        db_table = "going_rate"
+
+
+class SalaryThreshold(models.Model):
+    """The lowest salary whatever the going rate: "general" and "new_entrant"."""
+
+    key = models.CharField(max_length=20, primary_key=True)
+    amount = models.PositiveIntegerField()
+    source_url = models.URLField(max_length=500)
+    checked_on = models.DateField()
+
+    class Meta:
+        db_table = "salary_threshold"

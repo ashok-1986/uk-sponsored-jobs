@@ -78,6 +78,7 @@
           {% for subject, reason in family.degree_reasons %}<li>From your degree, {{ subject }}: {{ reason }}</li>{% endfor %}
           {% for skill, reason in family.skill_reasons %}<li>From your skills, {{ skill }}: {{ reason }}</li>{% endfor %}
         </ul>
+        {% if family.pay %}{% include "includes/pay_line.html" with pay=family.pay code=family.code %}{% endif %}
         {% if family.shows_employers %}
         <a class="pill pill--secondary" href="{% url 'jobs:shortlist' %}?role_code={{ family.code }}">View employers<span class="visually-hidden"> for {{ family.title }}</span></a>
         {% elif family.status == "not_sponsorable" %}
