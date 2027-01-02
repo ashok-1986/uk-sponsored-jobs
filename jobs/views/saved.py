@@ -33,6 +33,21 @@ def save_employer(request):
 
 
 @require_POST
+def save_prep(request, pk):
+    """Ticks for one register employer. Ticking also keeps the employer on the saved list."""
+    if not (settings.SAVED_EMPLOYERS_ENABLED and settings.NEXT_ACTIONS_ENABLED):
+        raise Http404
+    row = get_object_or_404(Sponsor, pk=pk, ingest__status="active")
+    if not saved.save(request.user, row.organisation_name, row.town):
+        return HttpResponseBadRequest("Nothing saved. Your list is full.")
+    employer = saved.find(request.user, row.organisation_name, row.town)
+    ticked = request.POST.getlist("step")
+    employer.prep_done = [key for key, _ in saved.PREP_STEPS if key in ticked]
+    employer.save(update_fields=["prep_done"])
+    return redirect("jobs:sponsor_detail", pk=row.pk)
+
+
+@require_POST
 def update_saved(request, pk):
     if not settings.SAVED_EMPLOYERS_ENABLED:
         raise Http404

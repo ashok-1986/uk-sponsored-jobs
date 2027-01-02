@@ -1,11 +1,13 @@
 """Shared pieces of the signed-in screens."""
+from datetime import timedelta
 from urllib.parse import parse_qs, urlsplit
 
 from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
-from accounts.models import User
+from accounts.models import Profile, User
 from accounts.tests import PASSWORD, make_user
 from billing.models import Order
 from jobs.models import SavedEmployer
@@ -127,6 +129,15 @@ class SavedEmployerTests(TestCase):
         response = self.client.post(reverse("jobs:update_saved", args=[theirs.pk]), {"remove": "1"})
         self.assertEqual(response.status_code, 404)
         self.assertTrue(SavedEmployer.objects.filter(pk=theirs.pk).exists())
+
+    def test_priority_actions_come_from_the_students_own_data(self):
+        Profile.objects.update_or_create(user=self.user, defaults={"visa_end_date": timezone.localdate()
+                                                                   + timedelta(days=30)})
+        SavedEmployer.objects.create(user=self.user, name="Acme", normalised_name="ACME")
+        response = self.client.get(reverse("account"))
+        self.assertContains(response, "Finish your profile")
+        self.assertContains(response, "Your visa has 30 days left")
+        self.assertContains(response, "not approached yet: 1")
 
     def test_back_never_leaves_the_site(self):
         response = self.client.post(reverse("jobs:save_employer"), {"name": "Acme", "back": "https://example.test/x"})

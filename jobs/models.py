@@ -101,6 +101,7 @@ class SavedEmployer(models.Model):
     town = models.CharField(max_length=200, blank=True, default="")
     status = models.CharField(max_length=12, choices=Status, default=Status.TO_APPROACH)
     next_step = models.CharField("next step", max_length=200, blank=True, default="")
+    prep_done = models.JSONField("preparation steps ticked", default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -9,6 +9,12 @@
       {% include "includes/breadcrumb.html" with section="Sponsors" section_url=crumb_url page=sponsor.organisation_name %}
       {% include "includes/page_head.html" with eyebrow="Licensed sponsor" title=sponsor.organisation_name lead="A licence is not a job offer." %}
       {% include "includes/stat_strip.html" %}
+      {% if actions_on %}
+      <h2 class="t-card-heading">{% if fits %}Why this employer fits{% else %}How this matches your roles{% endif %}</h2>
+      {% if fits %}<p class="t-body">You picked {{ fits|join:", " }}. This employer's industry code is linked to that work. This is not a vacancy.</p>
+      {% elif picked %}<p class="t-body">None of the roles you picked is linked to this employer. That does not mean it never hires for them.</p>
+      {% else %}<p class="t-body"><a class="text-link" href="{% url 'jobs:role_discover' %}">Pick your roles</a> to see how this employer matches them.</p>{% endif %}
+      {% endif %}
       <h2 class="t-card-heading">Roles of ours that match this employer</h2>
       {% if roles %}
       <ul class="ruled-list">
@@ -42,12 +48,21 @@
       </div>
       <div class="side-card">
         <h2 class="t-card-heading">Before you approach</h2>
+        {% if ticking %}
+        <form method="post" action="{% url 'jobs:save_prep' sponsor.pk %}">
+          {% csrf_token %}
+          {% for key, text in steps %}<label class="check-row"><input type="checkbox" name="step" value="{{ key }}"{% if key in done %} checked{% endif %}><span>{{ text }}</span></label>{% endfor %}
+          <button type="submit" class="pill pill--secondary">Save ticks</button>
+          <p class="t-list-copy">Saving ticks also adds this employer to your saved list.</p>
+        </form>
+        {% else %}
         <ul class="t-list-copy">
           <li>Read the employer's own careers page for open roles.</li>
           <li>Check the role is one that can be sponsored.</li>
           <li>Compare the pay with the gov.uk going rate for that role.</li>
           <li>Ask early if they sponsor for this role. A licence does not say they will.</li>
         </ul>
+        {% endif %}
       </div>
     </aside>
   </div>

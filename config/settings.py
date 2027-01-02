@@ -47,6 +47,8 @@ NUMEROLOGY_ENABLED = os.environ.get("NUMEROLOGY_ENABLED", "").strip().lower() in
 HOURS_TRACKER_ENABLED = os.environ.get("HOURS_TRACKER_ENABLED", "1").strip() != "0"
 # On unless set to "0": saved employers with a status and a next-step note.
 SAVED_EMPLOYERS_ENABLED = os.environ.get("SAVED_EMPLOYERS_ENABLED", "1").strip() != "0"
+# On unless set to "0": "why this fits", priority actions and the ticked preparation checklist.
+NEXT_ACTIONS_ENABLED = os.environ.get("NEXT_ACTIONS_ENABLED", "1").strip() != "0"
 ALLOWED_HOSTS = env("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 # Render sets this to the service's own *.onrender.com host, handy for a smoke test before DNS.
 if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):

@@ -5,6 +5,20 @@ from sponsors.normalise import normalise_name
 
 LIMIT = 200  # per student: enough for any job search, small enough that a script cannot fill the table
 
+# The same steps for every employer. Keys are stored, so the wording can change freely.
+PREP_STEPS = (
+    ("careers", "Read the employer's own careers page for open roles."),
+    ("sponsorable", "Check the role is one that can be sponsored."),
+    ("pay", "Compare the pay with the gov.uk going rate for that role."),
+    ("ask", "Ask early if they sponsor for this role. A licence does not say they will."),
+)
+
+
+def find(user, name, town):
+    """This student's saved copy of an employer, or None."""
+    return SavedEmployer.objects.filter(user=user, normalised_name=normalise_name(name)[:500],
+                                        town=" ".join(town.split())[:200].upper()).first()
+
 
 def save(user, name, town=""):
     """False when there is nothing to save or the list is full. Saving twice keeps one."""

@@ -160,7 +160,21 @@ def account(request):
     completeness = "Complete" if filled == 4 else "Started" if filled else "Not started"
     mine = request.user.saved_employers.all()
     saved_on = settings.SAVED_EMPLOYERS_ENABLED
+    # Only what the student's own data shows needs doing. No scores, no invented urgency.
+    actions = []
+    if settings.NEXT_ACTIONS_ENABLED:
+        if completeness != "Complete":
+            actions.append((reverse("profile"), "Finish your profile"))
+        if days_left is not None and 0 <= days_left < 90:
+            actions.append((reverse("free_tools:visa_runway"),
+                            f"Your visa has {days_left} days left. Check your dates"))
+        waiting = mine.filter(status="to_approach").count() if saved_on else 0
+        if waiting:
+            actions.append((reverse("jobs:shortlist"),
+                            f"Saved employers you have not approached yet: {waiting}"))
     return render(request, "accounts/account.html", {
+        "actions_on": settings.NEXT_ACTIONS_ENABLED,
+        "actions": actions,
         "saved_on": saved_on,
         "recent": with_register(mine[:3]) if saved_on else [],
         "stats": [
@@ -296,7 +310,7 @@ def export_data(request):
             "interest_scores", "interest_taken_at", "created_at", "updated_at")},
         "feedback": list(user.feedback.values("page", "answer", "text", "created_at")),
         "payments": list(user.orders.values("tier", "amount_pence", "status", "created_at")),
-        "saved_employers": list(user.saved_employers.values("name", "town", "status", "next_step", "created_at")),
+        "saved_employers": list(user.saved_employers.values("name", "town", "status", "next_step", "prep_done", "created_at")),
     }
     audit(request, "data_exported", user=user)
     response = JsonResponse(data, json_dumps_params={"indent": 2})
