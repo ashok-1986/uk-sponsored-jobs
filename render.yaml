@@ -53,7 +53,7 @@ services:
       - key: APP_ENV
         value: prod
       - key: SITE_URL            # for the unsubscribe link in each email
-        value: https://jobs.alchemetryx.com
+        value: https://uk-sponsorship-portal.onrender.com  # jobs.alchemetryx.com does not resolve yet
       - key: ALERTS_ENABLED
         fromService: {type: web, name: uk-sponsorship-portal, envVarKey: ALERTS_ENABLED}
       - key: SECRET_KEY
