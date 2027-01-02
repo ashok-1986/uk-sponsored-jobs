@@ -24,12 +24,14 @@
         <form method="post" class="form" id="profile-form">
           {% csrf_token %}
           {{ form.non_field_errors }}
-          {% for field in form %}{% if field.name != "visa_end_date" %}<div class="field">{{ field.label_tag }}{{ field.errors }}{{ field }}</div>{% endif %}{% endfor %}
+          {% for field in form %}{% if field.name != "visa_end_date" and field.name|slice:":6" != "alert_" %}<div class="field">{{ field.label_tag }}{{ field.errors }}{{ field }}</div>{% endif %}{% endfor %}
           <button class="pill pill--primary" type="submit">Save profile</button>
         </form>
+        {% if not extras_on %}
         <dl class="soon"><dt>University</dt><dd><span class="status-pill">Coming soon</span></dd>
           <dt>Open to relocating</dt><dd><span class="status-pill">Coming soon</span></dd>
           <dt>Expected graduation</dt><dd><span class="status-pill">Coming soon</span></dd></dl>
+        {% endif %}
       </div>
       <div class="side-card" id="work">
         <h2 class="t-card-heading">02 Work type and sponsorship</h2>
@@ -42,7 +44,16 @@
         <h2 class="t-card-heading">03 Account details and alerts</h2>
         <p class="t-list-copy">Email: {{ user.email }}</p>
         <p class="t-list-copy"><a class="text-link" href="{% url 'password_reset' %}">Change your password by email</a></p>
+        {% if alerts_on %}
+        <h3 class="t-lead">Email alerts</h3>
+        <label class="check-row">{{ form.alert_new_sponsors }}<span>{{ form.alert_new_sponsors.label }}</span></label>
+        <label class="check-row">{{ form.alert_threshold }}<span>{{ form.alert_threshold.label }}</span></label>
+        <button class="pill pill--secondary" type="submit" form="profile-form">Save profile</button>
+        <p class="t-list-copy">Off unless you tick. Every email has a link to stop them.</p>
+        <dl class="soon"><dt>Part-time job alerts</dt><dd><span class="status-pill">Coming soon</span></dd></dl>
+        {% else %}
         <dl class="soon"><dt>Email alerts</dt><dd><span class="status-pill">Coming soon</span></dd></dl>
+        {% endif %}
       </div>
       <div class="side-card" id="your-data">
         <h2 class="t-card-heading">04 Your data</h2>

@@ -25,9 +25,11 @@
       </div>
       <p class="t-list-copy">{{ legal.licence_only }}</p>
       {% include "includes/stat_strip.html" %}
-      <p class="t-list-copy">Saving single employers <span class="status-pill">Coming soon</span></p>
+      {% if not saved_on %}<p class="t-list-copy">Saving single employers <span class="status-pill">Coming soon</span></p>{% endif %}
   </div>
 </section>
+
+{% if saved_on %}{% include "includes/saved_employers.html" %}{% endif %}
 
 {% if unsponsorable_roles or unlinked_roles or shortage_roles %}
 <section class="chapter">
@@ -136,7 +138,7 @@
 
     {% if shortlist_items %}
     <table class="row-table">
-      <thead><tr><th scope="col">Organisation</th><th scope="col">City</th><th scope="col">Route</th><th scope="col">Companies House match</th></tr></thead>
+      <thead><tr><th scope="col">Organisation</th><th scope="col">City</th><th scope="col">Route</th><th scope="col">Companies House match</th>{% if saved_on %}<th scope="col">Save</th>{% endif %}</tr></thead>
       <tbody>
         {% for item in shortlist_items %}
         <tr>
@@ -145,6 +147,7 @@
           <td data-label="Route">{{ item.route }}</td>
           <td data-label="Match"><span class="status-pill">{{ item.match_band|title }}</span>
             {% if item.company_number %}<a href="{% url 'jobs:company_detail' item.company_number %}">{{ item.company_name }}</a>{% else %}No Companies House match{% endif %}</td>
+          {% if saved_on %}<td>{% include "includes/save_button.html" with sponsor_id=item.sponsor_id label=item.organisation_name %}</td>{% endif %}
         </tr>
         {% endfor %}
       </tbody>

@@ -2,6 +2,7 @@
 from urllib.parse import urlencode
 
 from django import forms
+from django.conf import settings
 from django.db.models import Q
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
@@ -10,7 +11,9 @@ from django.views.decorators.http import require_GET, require_POST
 from accounts import feedback
 from accounts.hours import hours_cell
 from accounts.models import Profile
-from jobs.models import Vacancy
+from jobs.models import SavedEmployer, Vacancy
+from jobs.saved import with_register
+from reference.pay import minimums
 from reference.models import LaunchRole, SocOccupation, SocSicMap
 from reference.role_status import NOT_CHECKED, SHOWS_EMPLOYERS, public_status
 from sponsors.models import CompaniesHouseMatch, Sponsor
@@ -48,6 +51,10 @@ def role_discover(request):
     for family in role_families:
         family.status = public_status(family.code)
         family.shows_employers = family.status in SHOWS_EMPLOYERS
+    # Figures only where a person has found the role sponsorable; shortage-list roles have other rules.
+    pay = minimums([family.code for family in role_families if family.status == "sponsorable"])
+    for family in role_families:
+        family.pay = pay.get(family.code)
 
     open_codes = [family.code for family in role_families if family.shows_employers]
     city = clean_city(request.GET.get("city", "")) or (profile.city if profile else "")
@@ -181,6 +188,22 @@ def shortlist(request):
         "towns": [t for t in Sponsor.objects.filter(ingest__status="active").exclude(town="").values_list("town", flat=True).distinct().order_by("town")[:100] if t],
         "all_role_families": SocOccupation.objects.all().order_by("title"),
     }
+    if settings.SAVED_EMPLOYERS_ENABLED and signed_in:
+        mine = SavedEmployer.objects.filter(user=request.user)
+        status = request.GET.get("status", "")
+        status = status if status in SavedEmployer.Status.values else ""
+        context["saved_on"] = True
+        # Where Save, Update and Remove return to. Built here, so other URL text is never echoed.
+        context["back"] = request.path + (f"?status={status}" if status else "")
+        context["saved"] = with_register(mine.filter(status=status) if status else mine)
+        context["saved_status"] = status
+        context["statuses"] = SavedEmployer.Status.choices
+        total_saved = mine.count()
+        context["stats"] += [
+            ("Saved employers", total_saved, "On your list"),
+            ("Approached", mine.filter(status=SavedEmployer.Status.APPROACHED).count() if total_saved else None,
+             "Marked by you"),
+        ]
     if shortlist_items:  # only someone who has seen employers has used the shortlist
         context["card"] = feedback.card(request, "shortlist", "Was this useful?")
     return render(request, "jobs/shortlist.html", context)

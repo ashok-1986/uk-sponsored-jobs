@@ -1,11 +1,14 @@
 """Sponsor search, company pages and the employer name check."""
+from django.conf import settings
 from django.db.models import Count, Q, Case, When, IntegerField
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
+from accounts.models import Profile
+from jobs import saved
 from jobs.models import Vacancy
+from reference.pay import minimums
 from reference.models import SocOccupation, SocSicMap
 from reference.role_status import SHOWS_EMPLOYERS, public_status
-from accounts.models import Profile
 from sponsors.cities import city_options
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 from sponsors.normalise import clean_city
@@ -98,6 +101,8 @@ def job_search(request):
         "stats": stats if published or total else [],
         "published": published,
         "chips": chips,
+        "saved_on": settings.SAVED_EMPLOYERS_ENABLED,
+        "pay_on": settings.PAY_CHECK_ENABLED,
         "a_rated": a_rated,
         "roles": roles,
         "query": query,
@@ -156,6 +161,9 @@ def sponsor_detail(request, pk):
         codes = SocSicMap.objects.filter(sic_code__in=worker.ch_match.sic_codes).values_list("soc_id", flat=True)
         roles = [role for role in SocOccupation.objects.filter(code__in=codes).order_by("title")
                  if public_status(role.code) in SHOWS_EMPLOYERS]
+    pay = minimums([role.code for role in roles if public_status(role.code) == "sponsorable"])
+    for role in roles:
+        role.pay = pay.get(role.code)
     published = register_date()
     published = published and f"{published.day} {published:%b %Y}"
     city = sponsor.city or sponsor.town
@@ -165,9 +173,19 @@ def sponsor_detail(request, pk):
         ("Routes", len(routes) or None, "Licensed routes for this employer"),
         ("Matched SOC codes", ", ".join(role.code for role in roles), "From our role data"),
     ]
+    actions_on = settings.NEXT_ACTIONS_ENABLED
+    picked = []
+    if actions_on:
+        picked = (Profile.objects.filter(user=request.user).values_list("role_codes", flat=True).first()
+                  or request.session.get("selected_roles", []))
+    ticking = actions_on and settings.SAVED_EMPLOYERS_ENABLED
+    kept = saved.find(request.user, sponsor.organisation_name, sponsor.town) if ticking else None
     return render(request, "jobs/sponsor_detail.html", {
+        "actions_on": actions_on, "ticking": ticking, "picked": bool(picked),
+        "fits": [role.title for role in roles if role.code in picked],
+        "steps": saved.PREP_STEPS, "done": kept.prep_done if kept else [],
         "sponsor": sponsor, "match": match, "routes": routes, "roles": roles,
-        "city": city, "published": published, "stats": stats,
+        "city": city, "published": published, "stats": stats, "saved_on": settings.SAVED_EMPLOYERS_ENABLED,
     })
 
 

@@ -35,11 +35,21 @@
       </div>
       <div class="side-card">
         <h2 class="t-card-heading">Priority actions</h2>
-        <p><span class="status-pill">Coming soon</span></p>
+        {% if not actions_on %}<p><span class="status-pill">Coming soon</span></p>{% else %}
+        <ul class="t-list-copy">
+          {% for url, text in actions %}<li><a class="text-link" href="{{ url }}">{{ text }}</a></li>
+          {% empty %}<li>Nothing urgent right now.</li>{% endfor %}
+        </ul>
+        {% endif %}
       </div>
       <div class="side-card">
         <h2 class="t-card-heading">Recently saved employers</h2>
-        <p><span class="status-pill">Coming soon</span></p>
+        {% if not saved_on %}<p><span class="status-pill">Coming soon</span></p>{% else %}
+        <ul class="t-list-copy">
+          {% for employer in recent %}<li>{% if employer.sponsor %}<a href="{% url 'jobs:sponsor_detail' employer.sponsor.pk %}">{{ employer.name }}</a>{% else %}{{ employer.name }}{% endif %}, {{ employer.get_status_display }}</li>
+          {% empty %}<li>None yet. Save one from the <a href="{% url 'jobs:search' %}">directory</a>.</li>{% endfor %}
+        </ul>
+        {% endif %}
       </div>
     </div>
     <aside>
