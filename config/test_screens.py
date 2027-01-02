@@ -99,7 +99,7 @@ class HoursTests(TestCase):
         self.client.post(reverse("save_hours"), {"course_level": "below_degree", "term_hours_per_week": "12"})
         response = self.client.get(reverse("account"))
         self.assertContains(response, "12 / 10")
-        self.assertContains(response, "You entered this. That is over your limit.")
+        self.assertContains(response, "your visa may allow less, or none. That is over this limit.")
 
     @override_settings(HOURS_TRACKER_ENABLED=False)
     def test_switched_off_there_is_no_picker_and_no_save(self):

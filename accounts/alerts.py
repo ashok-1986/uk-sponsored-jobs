@@ -27,16 +27,16 @@ def read_unsubscribe(token):
 
 
 def new_sponsors(profile):
-    """"Name, Town" for each sponsor in the student's cities that the last covered version did not have."""
+    """("Name, Town" for each new sponsor in the student's cities, the register version compared with)."""
     cities = [city.strip() for city in [profile.city, *profile.relocate_cities.split(",")] if city.strip()]
     active = active_ingest_id()
     if not cities or not active:
-        return []
+        return [], active
     kept = SponsorIngest.objects.filter(status="superseded").order_by("pk").values_list("pk", flat=True)
     # shortcut: register versions are pruned, so after a long gap this compares with the oldest one kept.
     before = profile.alerted_ingest_id if profile.alerted_ingest_id in [*kept, active] else kept.first()
     if before is None or before == active:
-        return []
+        return [], active
     here = Q()
     for city in cities:
         here |= Q(town__iexact=city) | Q(city__iexact=city)
@@ -47,4 +47,4 @@ def new_sponsors(profile):
                 .values_list("normalised_name", "town", "organisation_name")}
 
     old, new = rows(before), rows(active)
-    return sorted(text for key, text in new.items() if key not in old)
+    return sorted(text for key, text in new.items() if key not in old), active
