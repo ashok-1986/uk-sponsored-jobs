@@ -3,24 +3,17 @@
 {% block title %}Open roles · Bridgenauts{% endblock %}
 {% block content %}
 
-<section class="hero-screen" id="top">
+<section class="chapter page-top">
   <div class="container">
-    <div class="hero">
-      <p class="eyebrow">Browse vacancies</p>
-      <h1 class="t-display">Open roles from employer job boards.</h1>
-      <p class="t-lead hero-lead">Roles that some employers publish on their own public job boards. Each one shows what we can confirm about the employer’s licence.</p>
-      <div class="hero-actions">
-        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Search sponsors</a>
-        <a class="text-link t-list-copy" href="{% url 'jobs:role_discover' %}">Discover roles</a>
-      </div>
-    </div>
+    {% include "includes/page_head.html" with eyebrow="Sponsored jobs" title="Open roles from employer job boards" lead="Roles that some employers publish on their own job boards, with what we can confirm about each licence." %}
+    {% include "includes/sponsor_tabs.html" with tab="jobs" %}
   </div>
 </section>
 
 {% if any_live %}
 <section class="chapter">
   <div class="container">
-    <form class="search-form" method="get" action="{% url 'jobs:vacancy_list' %}">
+    <form class="search-form filter-card" method="get" action="{% url 'jobs:vacancy_list' %}">
       <div class="search-form__row">
         <label class="search-form__label" for="id_q">Keyword</label>
         <input type="search" class="search-form__input" id="id_q" name="q" value="{{ query }}" placeholder="e.g. Python, London, NHS" aria-label="Search vacancies">
@@ -70,8 +63,8 @@
 {% if not any_live %}
 <section class="chapter chapter--closing">
   <div class="container">
-    {% url 'jobs:role_discover' as roles_url %}
-    {% include "includes/empty.html" with line="No open roles yet. We are adding employers." href=roles_url button="Your roles" %}
+    {% url 'jobs:search' as search_url %}
+    {% include "includes/empty.html" with line="No live vacancies yet. Use the directory to find employers to approach." href=search_url button="Sponsor directory" %}
   </div>
 </section>
 {% elif page_obj %}

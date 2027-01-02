@@ -519,7 +519,7 @@ def make_vacancy(n, **fields):
 class VacancyListTests(TestCase):
     client_class = MemberClient
 
-    EMPTY = "No open roles yet. We are adding employers."
+    EMPTY = "No live vacancies yet. Use the directory to find employers to approach."
 
     def test_no_rows_shows_the_empty_state_and_no_links_in(self):
         self.assertContains(self.client.get(reverse("jobs:vacancy_list")), self.EMPTY)

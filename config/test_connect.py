@@ -133,12 +133,12 @@ class HiddenPageTests(TestCase):
         self.assertIn(reverse("free_tools:visa_runway"), html.split('<main id="main"')[1].split("</main>")[0])
 
     def test_nothing_links_to_vacancies_while_there_are_none(self):
-        for name in ("home", "jobs:shortlist", "jobs:role_discover", "jobs:search"):
+        for name in ("home", "jobs:shortlist", "jobs:role_discover"):
             self.assertNotContains(self.client.get(reverse(name)), reverse("jobs:vacancy_list"))
 
-    def test_the_empty_vacancy_page_says_why_and_points_to_your_roles(self):
+    def test_the_empty_vacancy_page_says_why_and_points_to_the_directory(self):
         response = self.client.get(reverse("jobs:vacancy_list"), {"q": "python"})
-        self.assertContains(response, "No open roles yet. We are adding employers.")
+        self.assertContains(response, "No live vacancies yet. Use the directory to find employers to approach.")
         main = response.content.decode().split('<main id="main"')[1].split("</main>")[0]
-        self.assertIn(f'<a class="pill pill--primary" href="{reverse("jobs:role_discover")}">Your roles</a>', main)
+        self.assertIn(f'<a class="pill pill--primary" href="{reverse("jobs:search")}">Sponsor directory</a>', main)
         self.assertNotContains(response, 'name="employment_type"')

@@ -1,0 +1,11 @@
+{# stats: (label, value, note). A cell with no value is not drawn. #}
+{% if stats %}
+<dl class="stat-strip">
+  {% for label, value, note in stats %}{% if value or value == 0 %}
+  <div class="stat-strip__cell">
+    <dt>{{ label }}</dt>
+    <dd><span class="stat-strip__value">{% if value.isdigit %}{{ value }}{% else %}{{ value|floatformat:"g"|default:value }}{% endif %}</span> <span class="stat-strip__note">{{ note }}</span></dd>
+  </div>
+  {% endif %}{% endfor %}
+</dl>
+{% endif %}
