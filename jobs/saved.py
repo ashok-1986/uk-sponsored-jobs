@@ -29,6 +29,7 @@ def with_register(employers):
     found = {}
     for row in rows:
         found.setdefault((row.normalised_name, row.town.upper()), row)
+        found.setdefault((row.normalised_name, row.city.upper()), row)  # the town as the directory shows it
         found.setdefault((row.normalised_name, ""), row)  # added by hand with no town
     for employer in employers:
         employer.sponsor = found.get((employer.normalised_name, employer.town))
