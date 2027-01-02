@@ -3,6 +3,7 @@ from django.db.models import Count, Q, Case, When, IntegerField
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 from jobs.models import Vacancy
+from reference.models import SocOccupation
 from accounts.models import Profile
 from sponsors.cities import city_options
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
@@ -10,6 +11,11 @@ from sponsors.normalise import clean_city
 from sponsors.verdict import MAX_BATCH, MIN_KEY, batch_summary, check_employer, register_date, search_key
 from accounts.security import client_ip, over_limit, rate_limited
 
+
+# Quick-pick chips. One is shown only if the active register has that route.
+ROUTE_CHIPS = ("Skilled Worker", "Health and Care", "Scale-up", "Global Business Mobility")
+ROUTE_FAMILY = "Global Business Mobility"  # the register lists its routes as "Global Business Mobility: ..."
+A_RATED = "(A "  # "Worker (A rating)", "Worker (A (Premium))"
 
 CHECKS_PER_10_MIN = 60  # per IP; generous because students can share one campus address
 
@@ -20,6 +26,7 @@ def job_search(request):
     query = request.GET.get("q", "").strip()
     route = request.GET.get("route", "").strip()
     band = request.GET.get("band", "").strip()
+    a_rated = request.GET.get("rating") == "a"
     # Old links carry ?town=; it means the same city.
     town = request.GET.get("town", "").strip()
     city = request.GET.get("city", "").strip() or clean_city(town)
@@ -32,9 +39,8 @@ def job_search(request):
         town, city = city, ""
 
     # Base queryset: sponsors with their match data
-    sponsors = Sponsor.objects.select_related("ch_match").filter(
-        ingest__status="active"
-    )
+    register = Sponsor.objects.filter(ingest__status="active")
+    sponsors = register.select_related("ch_match")
 
     if query:
         name = Q(organisation_name__icontains=query) | Q(normalised_name__icontains=query)
@@ -42,8 +48,12 @@ def job_search(request):
         sponsors = sponsors.filter(name | Q(town__iexact=query) | Q(city__iexact=query)).order_by(
             Case(When(name, then=0), default=1, output_field=IntegerField()), "organisation_name", "pk"
         )
-    if route:
+    if route == ROUTE_FAMILY:
+        sponsors = sponsors.filter(route__istartswith=route)
+    elif route:
         sponsors = sponsors.filter(route__iexact=route)
+    if a_rated:
+        sponsors = sponsors.filter(type_rating__icontains=A_RATED)
     if band:
         sponsors = sponsors.filter(ch_match__band=band)
     if city:
@@ -55,15 +65,40 @@ def job_search(request):
     routes = Sponsor.objects.filter(ingest__status="active").values_list(
         "route", flat=True
     ).distinct().order_by("route")
-    bands = CompaniesHouseMatch.Band.choices
     cities = city_options()
     selected = city or town
     if selected and selected not in cities:  # keep the choice selected, so changing another filter keeps it
         cities.append(selected)
 
+    routes = [r for r in routes if r]
+    chips = [c for c in ROUTE_CHIPS if any(r.startswith(c) for r in routes)]
+    if selected_route := route:
+        if selected_route not in routes:
+            routes.append(selected_route)
+    # Role words and codes go to the shortlist, which applies the review gate and the free employer cap.
+    # Filtering the directory by role here would get round both.
+    roles = []
+    if len(query) >= 3:
+        match = Q(code=query) if query.isdigit() else Q(title__icontains=query)
+        roles = SocOccupation.objects.filter(match).order_by("title")[:3]
+
+    total = sponsors.count()
+    published = register_date()
+    stats = [
+        ("Register entries", register.count(), "One row for each organisation and route"),
+        ("A-rated entries", register.filter(type_rating__icontains=A_RATED).count(), "Rows with an A rating"),
+        ("Matching your search", total, "Rows matching the filters now"),
+        ("Register published", published and f"{published.day} {published:%b %Y}", "Latest gov.uk file we loaded"),
+    ]
+
     context = {
         "results": sponsors[:50],
-        "total": sponsors.count(),
+        "total": total,
+        "stats": stats if published or total else [],
+        "published": published,
+        "chips": chips,
+        "a_rated": a_rated,
+        "roles": roles,
         "query": query,
         "selected_route": route,
         "selected_band": band,
@@ -71,7 +106,7 @@ def job_search(request):
         "any_companies": CHCompany.objects.filter(
             company_number__in=CompaniesHouseMatch.objects.values("company_number")
         ).exists(),
-        "routes": [r for r in routes if r],
+        "routes": routes,
         "bands": CompaniesHouseMatch.Band.choices,
         "cities": cities,
         "prefilled": prefilled,

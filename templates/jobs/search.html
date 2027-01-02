@@ -1,125 +1,116 @@
 {% extends "base.html" %}
 {% block title %}Find sponsors · Bridgenauts{% endblock %}
-{% load static %}
 {% block content %}
 
-<section class="hero-screen" id="top">
+<section class="chapter page-top" id="top">
   <div class="container">
-    <div class="hero">
-      <p class="eyebrow"><span>Search the sponsor register<span class="eyebrow__dot"> · </span><a class="eyebrow__more" href="{% url 'free_tools:how_it_works' %}">What is this?</a></span></p>
-      <h1 class="t-display">Find employers who can sponsor <span class="marker">your role</span>.</h1>
-      <p class="t-lead hero-lead">Search by name, route, match quality, or city. Every result shows how well we matched the sponsor to a live Companies House record.</p>
-    </div>
-  </div>
-</section>
+    {% url 'free_tools:how_it_works' as how_url %}
+    {% include "includes/page_head.html" with eyebrow="Home Office sponsor register" title="Find employers with a sponsor licence" lead="Search the register by name or town. A licence is not a job offer." action_url=how_url action_label="What is this?" %}
 
-<section class="chapter">
-  <div class="container">
-    <form class="search-form" method="get" action="{% url 'jobs:search' %}">
-      <div class="search-form__row">
-        <label class="search-form__label" for="id_q">Name or keyword</label>
-        <input type="search" class="search-form__input" id="id_q" name="q" value="{{ query }}" placeholder="e.g. Google, NHS, Manchester" aria-label="Sponsor name or keyword">
+    <form class="search-bar filter-card" id="sponsor-filters" method="get" action="{% url 'jobs:search' %}">
+      <div class="field">
+        <label for="id_q">Company, job title or SOC code</label>
+        <input type="search" id="id_q" name="q" value="{{ query }}">
       </div>
-      <div class="search-form__row">
-        <label class="search-form__label" for="id_route">Immigration route</label>
-        <select class="search-form__select" id="id_route" name="route" aria-label="Immigration route">
-          <option value="">All routes</option>
-          {% for r in routes %}
-          <option value="{{ r }}" {% if r == selected_route %}selected{% endif %}>{{ r }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="search-form__row">
-        <label class="search-form__label" for="id_band">Match quality</label>
-        <select class="search-form__select" id="id_band" name="band" aria-label="Match quality">
-          <option value="">All</option>
-          {% for value, label in bands %}
-          <option value="{{ value }}" {% if value == selected_band %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="search-form__row">
-        <label class="search-form__label" for="id_city">City</label>
-        <select class="search-form__select" id="id_city" name="city">
+      <div class="field">
+        <label for="id_city">City</label>
+        <select id="id_city" name="city">
           <option value="">All cities</option>
-          {% for c in cities %}
-          <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>
-          {% endfor %}
+          {% for c in cities %}<option value="{{ c }}"{% if c == selected_city %} selected{% endif %}>{{ c }}</option>{% endfor %}
         </select>
       </div>
-      <div class="search-form__actions">
-        <button type="submit" class="pill pill--primary">Search</button>
-        {% if query or selected_route or selected_band or selected_city %}
-        <a href="{% url 'jobs:search' %}?city=" class="text-link t-list-copy">Clear filters</a>
-        {% endif %}
-      </div>
+      <button type="submit" class="pill pill--primary">Search sponsors</button>
     </form>
-    {% if prefilled %}<p class="t-list-copy hero-note">City filled from your profile</p>{% endif %}
-  </div>
-</section>
+    {% if prefilled %}<p class="t-list-copy">City filled from your profile</p>{% endif %}
+    {% for role in roles %}
+    <p class="t-list-copy">Looking for a role? <a class="text-link" href="{% url 'jobs:shortlist' %}?role_code={{ role.code }}">See employers for {{ role.title }} ({{ role.code }})</a></p>
+    {% endfor %}
 
-{% if total > 0 or query or selected_route or selected_band or selected_city %}
-<section class="chapter">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">Results</p>
-      <h2 class="t-heading section-head__title">{{ total|floatformat:"g" }} sponsor{{ total|pluralize }} found</h2>
-      {% if query %}<p class="section-head__support">Search: &ldquo;{{ query }}&rdquo;{% endif %}
-      {% if selected_route %}{% if query %} · {% endif %}Route: {{ selected_route }}{% endif %}
-      {% if selected_band %}{% if query or selected_route %} · {% endif %}Band: {{ selected_band|title }}{% endif %}
-      {% if selected_city %}{% if query or selected_route or selected_band %} · {% endif %}City: {{ selected_city }}{% endif %}
-    </div>
-
-    <ul class="results-list">
-      {% for sponsor in results %}
-      <li class="result-item">
-        <div class="result-item__main">
-          <h3 class="result-item__name"><a href="{% url 'jobs:sponsor_detail' sponsor.pk %}">{{ sponsor.organisation_name }}</a></h3>
-          <div class="result-item__meta">
-            <span class="result-item__route t-eyebrow">{{ sponsor.route }}</span>
-            {% if sponsor.city or sponsor.town %}
-            <span class="result-item__town t-eyebrow">{{ sponsor.city|default:sponsor.town }}</span>
-            {% endif %}
-            {% if sponsor.county %}
-            <span class="result-item__county t-eyebrow">{{ sponsor.county }}</span>
-            {% endif %}
-          </div>
-        </div>
-        {% with match=sponsor.ch_match %}
-        {% if match %}
-        <div class="result-item__band">
-          <span class="band-badge band-badge--{{ match.band }} t-eyebrow">{{ match.band|title }}</span>
-          {% if match.company_number and any_companies %}
-          <a href="{% url 'jobs:company_detail' match.company_number %}" class="result-item__company t-body">
-            {{ match.company_name }}
-          </a>
-          {% else %}
-          <span class="result-item__company t-body">{% if match.company_number %}{{ match.company_name }}{% else %}No Companies House match{% endif %}</span>
-          {% endif %}
-        </div>
-        {% else %}
-        <div class="result-item__band">
-          <span class="band-badge band-badge--unmatched t-eyebrow">Unmatched</span>
-          <span class="result-item__company t-body">No Companies House match</span>
-        </div>
-        {% endif %}
-        {% endwith %}
-      </li>
-      {% empty %}
-      <li class="result-item result-item--empty">
-        {% url 'jobs:employer_check' as check_url %}
-        {% include "includes/empty.html" with line="No results. A missing name is not a no." href=check_url button="Check by name" %}
-      </li>
-      {% endfor %}
-    </ul>
-
-    {% if total > 50 %}
-    <p class="t-list-copy results-note">Showing first 50 of {{ total|floatformat:"g" }} results. Pagination coming in next iteration.</p>
+    {% if chips %}
+    <nav class="chips" aria-label="Visa route">
+      <a href="{% querystring route=None city=selected_city %}"{% if not selected_route %} aria-current="true"{% endif %}>All routes</a>
+      {% for chip in chips %}<a href="{% querystring route=chip city=selected_city %}"{% if chip == selected_route %} aria-current="true"{% endif %}>{{ chip }}</a>{% endfor %}
+    </nav>
     {% endif %}
+
+    {% include "includes/stat_strip.html" %}
   </div>
 </section>
-{% endif %}
+
+<section class="chapter">
+  <div class="container two-col two-col--side-left">
+    <aside class="side-card" aria-labelledby="refine-title">
+      <div class="side-card__head">
+        <h2 id="refine-title" class="t-card-heading">Refine results</h2>
+        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}?city=">Reset all</a>
+      </div>
+      <ul class="check-list">
+        <li><label><input type="checkbox" name="rating" value="a" form="sponsor-filters"{% if a_rated %} checked{% endif %}> A-rated licences only</label></li>
+      </ul>
+      <div class="field">
+        <label for="id_route">Visa route</label>
+        <select id="id_route" name="route" form="sponsor-filters">
+          <option value="">All routes</option>
+          {% for r in routes %}<option value="{{ r }}"{% if r == selected_route %} selected{% endif %}>{{ r }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="id_band">Match quality</label>
+        <select id="id_band" name="band" form="sponsor-filters">
+          <option value="">All</option>
+          {% for value, label in bands %}<option value="{{ value }}"{% if value == selected_band %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="pill pill--secondary" form="sponsor-filters">Apply filters</button>
+      <form class="field" method="get" action="{% url 'jobs:shortlist' %}">
+        <label for="id_role_code">SOC code (opens your shortlist)</label>
+        <input type="text" id="id_role_code" name="role_code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+        <button type="submit" class="pill pill--secondary">See employers</button>
+      </form>
+      <dl class="soon">
+        <dt>Industry sector</dt><dd><span class="status-pill">Coming soon</span></dd>
+        <dt>Minimum salary</dt><dd><span class="status-pill">Coming soon</span></dd>
+      </dl>
+    </aside>
+
+    <div>
+      {% include "includes/sponsor_tabs.html" with tab="directory" %}
+      <h2 class="t-card-heading">{{ total|floatformat:"g" }} register entr{{ total|pluralize:"y,ies" }} found</h2>
+      {% if results %}
+      <table class="row-table">
+        <thead><tr><th scope="col">Organisation</th><th scope="col">City</th><th scope="col">Route</th><th scope="col">Rating</th><th scope="col">Companies House match</th></tr></thead>
+        <tbody>
+          {% for sponsor in results %}
+          <tr>
+            <th scope="row"><a href="{% url 'jobs:sponsor_detail' sponsor.pk %}">{{ sponsor.organisation_name }}</a></th>
+            <td data-label="City">{{ sponsor.city|default:sponsor.town|default:"Not listed" }}</td>
+            <td data-label="Route">{{ sponsor.route }}</td>
+            <td data-label="Rating">{% if sponsor.type_rating %}<span class="status-pill">{{ sponsor.type_rating }}</span>{% else %}Not listed{% endif %}</td>
+            <td data-label="Match">
+              {% with match=sponsor.ch_match %}
+              <span class="status-pill">{{ match.band|default:"unmatched"|title }}</span>
+              {% if match.company_number and any_companies %}<a href="{% url 'jobs:company_detail' match.company_number %}">{{ match.company_name }}</a>
+              {% elif match.company_number %}{{ match.company_name }}{% else %}No Companies House match{% endif %}
+              {% endwith %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if total > 50 %}<p class="t-list-copy">Showing the first 50 of {{ total|floatformat:"g" }}. Add a filter to narrow the list.</p>{% endif %}
+      {% else %}
+      {% url 'jobs:employer_check' as check_url %}
+      {% include "includes/empty.html" with line="No results. A missing name is not a no." href=check_url button="Check by name" %}
+      {% endif %}
+
+      <div class="side-card">
+        <h3 class="t-card-heading">Check your going rate before applying</h3>
+        <p class="t-list-copy">A check by occupation code against gov.uk going rates.</p>
+        <p><span class="status-pill">Coming soon</span></p>
+      </div>
+    </div>
+  </div>
+</section>
 
 {% include "includes/licence_note.html" %}
-
 {% endblock %}

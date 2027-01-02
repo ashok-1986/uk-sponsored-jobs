@@ -1,0 +1,4 @@
+<nav class="segmented" aria-label="Sponsor search">
+  <a href="{% url 'jobs:search' %}"{% if tab == "directory" %} aria-current="page"{% endif %}>Sponsor directory</a>
+  <a href="{% url 'jobs:vacancy_list' %}"{% if tab == "jobs" %} aria-current="page"{% endif %}>Sponsored jobs</a>
+</nav>
