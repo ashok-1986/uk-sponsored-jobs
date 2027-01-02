@@ -5,15 +5,27 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from config.member_client import MemberClient
-from reference.models import GoingRate, SocOccupation
+from reference.models import GoingRate, SalaryThreshold, SocOccupation
 from reference.pay import minimums
+
+
+class LoadPayTests(TestCase):
+    def test_the_real_files_load(self):
+        call_command("load_pay", stdout=StringIO())
+        self.assertTrue(GoingRate.objects.exists())
+        self.assertEqual(SalaryThreshold.objects.count(), 2)
 
 
 class PayTests(TestCase):
     client_class = MemberClient
 
     def setUp(self):
-        call_command("load_pay", stdout=StringIO())
+        # Made-up rows, so correcting a real figure in data/pay never breaks these.
+        source = {"source_url": "https://example.test/rates", "checked_on": "2027-01-02"}
+        for key, amount in (("general", 41700), ("new_entrant", 33400)):
+            SalaryThreshold.objects.create(key=key, amount=amount, **source)
+        for code in ("2431", "4122"):
+            GoingRate.objects.create(soc_code=code, general_rate=1, new_entrant_rate=1, **source)
 
     def test_each_minimum_is_the_higher_of_the_going_rate_and_the_threshold(self):
         GoingRate.objects.filter(pk="2431").update(general_rate=60000, new_entrant_rate=42000)
