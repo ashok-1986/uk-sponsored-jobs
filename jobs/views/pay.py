@@ -1,4 +1,4 @@
-"""Look up the salary minimum for an occupation code or job title."""
+"""Look up the salary minimum for an occupation code or official occupation name."""
 from django.conf import settings
 from django.db.models import Q
 from django.http import Http404

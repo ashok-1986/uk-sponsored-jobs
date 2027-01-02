@@ -3,9 +3,9 @@
 {% block content %}
 <section class="chapter page-top" id="top">
   <div class="container">
-    {% include "includes/page_head.html" with eyebrow="Salary check" title="What pay does a Skilled Worker visa need?" lead="Enter a job title or a SOC code." %}
+    {% include "includes/page_head.html" with eyebrow="Salary check" title="What pay does a Skilled Worker visa need?" lead="Enter an occupation name or a SOC code." %}
     <form method="get" class="search-bar filter-card">
-      <div class="field"><label for="id_q">Job title or SOC code</label><input type="search" id="id_q" name="q" value="{{ query }}" maxlength="100" required></div>
+      <div class="field"><label for="id_q">Occupation name or SOC code</label><input type="search" id="id_q" name="q" value="{{ query }}" maxlength="100" required></div>
       <button type="submit" class="pill pill--primary">Check pay</button>
     </form>
     {% if query %}
@@ -27,7 +27,7 @@
         {% else %}<p class="t-list-copy">We hold no single going rate for this role. Check gov.uk.</p>{% endif %}
       </li>
       {% empty %}
-      <li class="role-card"><p class="t-body">No role matches that. Try a shorter word or the four-digit code.</p></li>
+      <li class="role-card"><p class="t-body">Nothing matches. We search official occupation names, not every job title: try one word, such as software, or the four-digit code.</p></li>
       {% endfor %}
     </ul>
     {% endif %}
