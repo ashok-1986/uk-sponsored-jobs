@@ -1487,7 +1487,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 
 /* Pathway hero: a canvas scene behind the headline. Colours come from the tokens, text stays on top.
    Heights use svh so a phone's address bar does not push the buttons off screen. */
-.pathway { position: relative; isolation: isolate; overflow: clip; display: flex; min-height: clamp(34rem, 100svh - var(--masthead-offset, 0px), 60rem); }
+.pathway { position: relative; isolation: isolate; overflow: clip; display: flex; min-height: max(34rem, 100svh); }
 .pathway__layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pathway__veil {
   position: absolute; inset: 0; pointer-events: none;
@@ -1522,7 +1522,6 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
   .pathway__veil { display: none; }
   .pathway__band { display: block; flex: none; height: clamp(6rem, 20svh, 14rem); }
   .pathway__inner { gap: var(--space-16); padding-block: var(--space-32) var(--space-32); }
-  .pathway { min-height: 0; }
   .pathway .hero-lead { font-size: 1.0625rem; }
 }
 /* Short phones (about 667px high): tighten everything above the buttons. */
@@ -1543,9 +1542,9 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 :root h1.pathway__title { font-size: var(--h1-size-home); }
 :root h2 { font-size: clamp(1.5rem, 2.223vw, 2rem); line-height: 1.15; overflow-wrap: break-word; }
 :root h3 { font-size: clamp(1.25rem, 1.667vw, 1.5rem); line-height: 1.2; overflow-wrap: break-word; }
-:root h2.t-hero { font-size: clamp(2rem, 4.375vw, 3.5rem); line-height: 1.1; }
+:root h2.t-hero { font-size: clamp(2rem, 5vw, 4.5rem); line-height: 1.1; }
 :root h2.t-chapter { font-size: clamp(1.5rem, 3.334vw, 3rem); line-height: 1.1; } /* How it works: chapters that hold their own under the large headline */
-:root h3.t-hero { font-size: clamp(1.5rem, 2.5vw, 2rem); }
+:root h3.t-hero { font-size: clamp(1.5rem, 2.8vw, 2.5rem); }
 
 /* One field above its button. */
 .search-form.search-form--stack { grid-template-columns: 1fr; width: 100%; max-width: 560px; }
