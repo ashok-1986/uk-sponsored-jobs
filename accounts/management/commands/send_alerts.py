@@ -1,4 +1,4 @@
-"""Send the opt-in alerts. Nothing is sent without --send. No scheduler runs this yet."""
+"""Send the opt-in alerts. Nothing is sent without --send. render.yaml runs it weekly."""
 from pathlib import Path
 
 from django.conf import settings
@@ -19,7 +19,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if not settings.ALERTS_ENABLED:
-            raise CommandError("Alerts are switched off (ALERTS_ENABLED).")
+            # Not an error: the cron job runs while alerts are still off.
+            self.stdout.write("Alerts are switched off (ALERTS_ENABLED). Nothing sent.")
+            return
         if options["send"] and not settings.SITE_URL:
             raise CommandError("Set SITE_URL first: every email needs a working unsubscribe link.")
         note = Path(options["threshold_text"]).read_text(encoding="utf-8").strip() if options["threshold_text"] else ""
