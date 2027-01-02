@@ -13,6 +13,7 @@ from billing.models import Entitlement
 from billing.tiers import Tier
 from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
 from accounts.forms import HoursForm, LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
+from accounts.alerts import active_ingest_id, read_unsubscribe
 from accounts.hours import hours_cell
 from jobs.saved import with_register
 from accounts.models import Profile, User
@@ -132,13 +133,29 @@ def profile(request):
     details = own_profile(request.user)
     form = ProfileForm(request.POST if request.method == "POST" else None, instance=details)
     if request.method == "POST" and form.is_valid():
+        if "alert_new_sponsors" in form.changed_data and form.cleaned_data["alert_new_sponsors"]:
+            details.alerted_ingest_id = active_ingest_id()  # the first email covers only what is added from now
         form.save()
         return redirect("account")
     part_time = details.mode == Profile.Mode.PART_TIME
     return render(request, "accounts/profile.html", {
         "form": form, "mode_label": details.get_mode_display(),
         "switch_to": Profile.Mode.FULL_TIME if part_time else Profile.Mode.PART_TIME,
+        "extras_on": settings.PROFILE_EXTRAS_ENABLED, "alerts_on": settings.ALERTS_ENABLED,
     })
+
+
+@login_not_required
+@require_http_methods(["GET", "POST"])
+def unsubscribe(request, token):
+    """From the link in an alert email. Works signed out. Only the button changes anything: scanners open links."""
+    pk = read_unsubscribe(token)
+    if pk is None:
+        raise Http404
+    done = request.method == "POST"
+    if done:
+        Profile.objects.filter(user_id=pk).update(alert_new_sponsors=False, alert_threshold=False)
+    return render(request, "accounts/unsubscribe.html", {"done": done})
 
 
 @login_required
@@ -160,7 +177,21 @@ def account(request):
     completeness = "Complete" if filled == 4 else "Started" if filled else "Not started"
     mine = request.user.saved_employers.all()
     saved_on = settings.SAVED_EMPLOYERS_ENABLED
+    # Only what the student's own data shows needs doing. No scores, no invented urgency.
+    actions = []
+    if settings.NEXT_ACTIONS_ENABLED:
+        if completeness != "Complete":
+            actions.append((reverse("profile"), "Finish your profile"))
+        if days_left is not None and 0 <= days_left < 90:
+            actions.append((reverse("free_tools:visa_runway"),
+                            f"Your visa has {days_left} days left. Check your dates"))
+        waiting = mine.filter(status="to_approach").count() if saved_on else 0
+        if waiting:
+            actions.append((reverse("jobs:shortlist"),
+                            f"Saved employers you have not approached yet: {waiting}"))
     return render(request, "accounts/account.html", {
+        "actions_on": settings.NEXT_ACTIONS_ENABLED,
+        "actions": actions,
         "saved_on": saved_on,
         "recent": with_register(mine[:3]) if saved_on else [],
         "stats": [
@@ -292,12 +323,13 @@ def export_data(request):
         "email": user.email,
         "profile": {name: getattr(details, name) for name in (
             "mode", "degree", "skills", "city", "experience", "visa_end_date", "role_codes",
-            "course_level", "term_hours_per_week",
+            "course_level", "term_hours_per_week", "university", "relocate_cities", "graduation_month",
+            "alert_new_sponsors", "alert_threshold",
             "interest_scores", "interest_taken_at", "created_at", "updated_at")},
         "feedback": list(user.feedback.values("page", "answer", "text", "created_at")),
         "security_events": list(user.auditlog_set.values("event", "ip", "created_at")),
         "payments": list(user.orders.values("tier", "amount_pence", "status", "created_at")),
-        "saved_employers": list(user.saved_employers.values("name", "town", "status", "next_step", "created_at")),
+        "saved_employers": list(user.saved_employers.values("name", "town", "status", "next_step", "prep_done", "created_at")),
     }
     audit(request, "data_exported", user=user)
     response = JsonResponse(data, json_dumps_params={"indent": 2})

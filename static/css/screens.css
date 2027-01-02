@@ -94,3 +94,5 @@
 .saved-row__form .field { flex: 1 1 180px; }
 @media (min-width: 900px) { .saved-row { grid-template-columns: 1fr 1.6fr; } }
 #saved-title + .segmented { margin-top: var(--space-16); }
+.check-row { display: flex; gap: var(--space-12); align-items: flex-start; padding-block: var(--space-12); min-height: 44px; }
+.check-row input { flex: none; margin-top: 4px; }

@@ -13,6 +13,7 @@ from accounts.hours import hours_cell
 from accounts.models import Profile
 from jobs.models import SavedEmployer, Vacancy
 from jobs.saved import with_register
+from reference.pay import minimums
 from reference.models import LaunchRole, SocOccupation, SocSicMap
 from reference.role_status import NOT_CHECKED, SHOWS_EMPLOYERS, public_status
 from sponsors.models import CompaniesHouseMatch, Sponsor
@@ -50,6 +51,10 @@ def role_discover(request):
     for family in role_families:
         family.status = public_status(family.code)
         family.shows_employers = family.status in SHOWS_EMPLOYERS
+    # Figures only where a person has found the role sponsorable; shortage-list roles have other rules.
+    pay = minimums([family.code for family in role_families if family.status == "sponsorable"])
+    for family in role_families:
+        family.pay = pay.get(family.code)
 
     open_codes = [family.code for family in role_families if family.shows_employers]
     city = clean_city(request.GET.get("city", "")) or (profile.city if profile else "")
