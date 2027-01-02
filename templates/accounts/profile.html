@@ -6,7 +6,7 @@
     {% url 'account' as crumb_url %}
     {% include "includes/breadcrumb.html" with section="Account" section_url=crumb_url page="Profile" %}
     <p class="eyebrow">Your account</p>
-    <h1 class="t-heading">Your profile</h1>
+    <h1 class="t-display">Your profile</h1>
     <p class="t-body">All optional. We use it to fill in your searches. <a href="{% url 'legal:privacy' %}">What we keep and why</a></p>
     <form method="post" class="form">
       {% csrf_token %}

@@ -28,10 +28,13 @@
       <p class="eyebrow">Company profile</p>
       <h1 class="t-display">Company not found <span class="marker">in Companies House snapshot</span></h1>
       <p class="t-lead hero-lead">This company number does not exist in our current snapshot.</p>
-      <div class="hero-actions">
-        <a class="text-link t-list-copy" href="{% url 'jobs:search' %}">Search sponsors</a>
-      </div>
     </div>
+  </div>
+</section>
+<section class="chapter">
+  <div class="container">
+    {% url 'jobs:search' as search_url %}
+    {% include "includes/empty.html" with line="A missing record is not a no. Search the sponsor register by name." href=search_url button="Search sponsors" %}
   </div>
 </section>
 {% endif %}

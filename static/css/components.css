@@ -1320,6 +1320,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 /* Pre block */
 .pre-block {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: inherit;
   line-height: 1.7;
 }
@@ -1556,7 +1557,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 .ruled-list { margin: 0; padding: 0; list-style: none; }
 .ruled-list li { display: grid; gap: var(--space-8); padding-block: var(--space-16); border-top: 1px solid var(--color-ink); }
 .ruled-list h3, .ruled-list p { margin: 0; }
-.ruled-list p { color: var(--color-copy); }
+.ruled-list p { color: var(--color-copy); overflow-wrap: anywhere; }
 /* About 70 characters a line. */
 .hero-screen .hero-lead.measure, .measure, .ruled-list p, .results-note { max-width: 50ch; }
 .evidence-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-24); margin: 0 0 var(--space-8); padding: var(--space-16) 0 0; list-style: none; border-top: 1px solid var(--color-ink); }
