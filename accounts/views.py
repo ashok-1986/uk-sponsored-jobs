@@ -295,6 +295,7 @@ def export_data(request):
             "course_level", "term_hours_per_week",
             "interest_scores", "interest_taken_at", "created_at", "updated_at")},
         "feedback": list(user.feedback.values("page", "answer", "text", "created_at")),
+        "security_events": list(user.auditlog_set.values("event", "ip", "created_at")),
         "payments": list(user.orders.values("tier", "amount_pence", "status", "created_at")),
         "saved_employers": list(user.saved_employers.values("name", "town", "status", "next_step", "created_at")),
     }
