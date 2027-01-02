@@ -69,4 +69,3 @@
 .role-card > * { margin: 0; }
 .role-card__label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); width: 100%; font: 500 0.75rem/1.4 var(--font-mono); letter-spacing: 0.04em; }
 .role-card__why { flex: 1; padding: 0; list-style: none; font: var(--type-list-copy); }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

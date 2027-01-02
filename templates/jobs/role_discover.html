@@ -79,7 +79,7 @@
           {% for skill, reason in family.skill_reasons %}<li>From your skills, {{ skill }}: {{ reason }}</li>{% endfor %}
         </ul>
         {% if family.shows_employers %}
-        <a class="pill pill--secondary" href="{% url 'jobs:shortlist' %}?role_code={{ family.code }}">View employers<span class="sr-only"> for {{ family.title }}</span></a>
+        <a class="pill pill--secondary" href="{% url 'jobs:shortlist' %}?role_code={{ family.code }}">View employers<span class="visually-hidden"> for {{ family.title }}</span></a>
         {% elif family.status == "not_sponsorable" %}
         <p class="t-list-copy">This role cannot be sponsored as an entry role. <a class="text-link" href="{% url 'jobs:part_time' %}">Find part-time work</a></p>
         {% endif %}
