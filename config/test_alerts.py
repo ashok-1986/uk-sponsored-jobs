@@ -29,6 +29,11 @@ class AlertTests(TestCase):
     def run_command(self, *args):
         call_command("send_alerts", *args, stdout=StringIO())
 
+    @override_settings(ALERTS_ENABLED=False)
+    def test_switched_off_sends_nothing_and_does_not_fail(self):
+        self.run_command("--send")
+        self.assertEqual(mail.outbox, [])
+
     def test_nothing_goes_without_send(self):
         self.run_command()
         self.assertEqual(mail.outbox, [])
