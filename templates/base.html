@@ -25,6 +25,14 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
+  
+  {/* Page transition: logo cover effect */}
+  <div class="page-transition" aria-hidden="true">
+    <div class="page-transition__logo">
+      <img src="{% static 'images/logo.webp' %}" alt="Bridgenauts" width="178" height="40">
+    </div>
+  </div>
+  
   <header class="masthead-bar">
     <div class="masthead container">
       <a class="wordmark" href="{% url 'home' %}" aria-label="Bridgenauts home"><img src="{% static 'images/logo.webp' %}" alt="Bridgenauts" width="178" height="40"></a>
@@ -64,5 +72,36 @@
       </div>
     </div>
   </footer>
+
+  {/* Page transition script: logo cover on navigation */}
+  <script>
+  // Logo cover page transition
+  const transition = document.querySelector('.page-transition');
+  if (!transition) return;
+
+  // Trigger on link clicks (same-domain, not external)
+  document.addEventListener('click', function(e) {
+    const link = e.target.closest('a[href]');
+    if (!link) return;
+
+    // Skip if it's an external link, empty href, #anchor, or has download attribute
+    if (link.hostname && link.hostname !== window.location.hostname) return;
+    if (!link.href || link.href === '#') return;
+    if (link.getAttribute('download')) return;
+
+    // Don't trigger on form buttons or buttons inside forms
+    if (link.closest('form')) return;
+
+    e.preventDefault();
+    
+    // Add transition classes
+    transition.classList.add('transition-out');
+    
+    // Wait for transition, then navigate
+    setTimeout(() => {
+      window.location.href = link.href;
+    }, 600);
+  });
+  </script>
 </body>
 </html>

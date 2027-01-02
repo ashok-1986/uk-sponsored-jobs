@@ -1639,6 +1639,112 @@ p { text-wrap: pretty; }
 .plan-points li + li { margin-top: var(--space-8); }
 .dashboard + .dashboard { margin-top: var(--space-16); }
 
+/*=== Page Transition: Logo Cover Effect ===*/
+
+/* Page transition wrapper - covers full viewport */
+.page-transition {
+  position: fixed;
+  inset: 0;
+  background: var(--color-ink);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Logo inside the transition cover */
+.page-transition__logo {
+  width: min(180px, 20vw);
+  height: min(40px, 4.5vw);
+  transform: scale(1);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* State: transitioning out (opacity fades, logo shrinks) */
+.page-transition.transition-out {
+  opacity: 0;
+}
+
+.page-transition.transition-out .page-transition__logo {
+  transform: scale(0.5);
+}
+
+/* Content transition: fade in as transition covers leave */
+body .page-transition ~ main,
+body .page-transition ~ footer {
+  opacity: 0;
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) 400ms both;
+}
+
+/* When transition is complete, reveal content */
+body .page-transition.hide + main,
+body .page-transition.hide + footer {
+  opacity: 1;
+}
+
+/* Text reveal animations */
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-in {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Staggered reveal for index cards - appears in rows */
+.index-card {
+  opacity: 0;
+  animation: fade-in-up 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Staggered delay based on position - applied by the template */
+.index-card:nth-child(1) { animation-delay: 0ms; }
+.index-card:nth-child(2) { animation-delay: 100ms; }
+.index-card:nth-child(3) { animation-delay: 200ms; }
+.index-card:nth-child(4) { animation-delay: 300ms; }
+.index-card:nth-child(5) { animation-delay: 400ms; }
+.index-card:nth-child(6) { animation-delay: 500ms; }
+.index-card:nth-child(7) { animation-delay: 600ms; }
+.index-card:nth-child(8) { animation-delay: 700ms; }
+
+/* Proof cells - fade in with slight delay */
+.proof-cell {
+  opacity: 0;
+  animation: fade-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Capability row items */
+.capability-row__title {
+  animation: slide-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.capability-row__copy {
+  animation: fade-in 300ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+
+/* Hero reveal enhancement - add reduced-motion cross-fade */
+@media (prefers-reduced-motion: reduce) {
+  .hero--reveal h1,
+  .hero--reveal .hero-lead {
+    animation: none;
+    transition: opacity 200ms ease;
+    opacity: 1;
+  }
+  .hero--reveal .hero-lead {
+    animation-delay: 0;
+  }
+}
+
 /* Breadcrumbs: one wrapping line, 44px tap targets. */
 .breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
 .breadcrumb li { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; overflow-wrap: anywhere; }
