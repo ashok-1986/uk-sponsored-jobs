@@ -1,4 +1,5 @@
 """Sponsor search, company pages and the employer name check."""
+from django.conf import settings
 from django.db.models import Count, Q, Case, When, IntegerField
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
@@ -98,6 +99,7 @@ def job_search(request):
         "stats": stats if published or total else [],
         "published": published,
         "chips": chips,
+        "saved_on": settings.SAVED_EMPLOYERS_ENABLED,
         "a_rated": a_rated,
         "roles": roles,
         "query": query,
@@ -164,7 +166,7 @@ def sponsor_detail(request, pk):
     ]
     return render(request, "jobs/sponsor_detail.html", {
         "sponsor": sponsor, "match": match, "routes": routes, "roles": roles,
-        "city": city, "published": published, "stats": stats,
+        "city": city, "published": published, "stats": stats, "saved_on": settings.SAVED_EMPLOYERS_ENABLED,
     })
 
 

@@ -8,6 +8,7 @@ from django.urls import reverse
 from accounts.models import User
 from accounts.tests import PASSWORD, make_user
 from billing.models import Order
+from jobs.models import SavedEmployer
 from config.member_client import MemberClient
 
 
@@ -58,7 +59,8 @@ class QuickFitTests(TestCase):
 class ShortlistScreenTests(TestCase):
     client_class = MemberClient
 
-    def test_there_is_no_status_or_remove_control_before_saved_employers_exist(self):
+    @override_settings(SAVED_EMPLOYERS_ENABLED=False)
+    def test_switched_off_there_is_no_status_or_remove_control(self):
         html = self.client.get(reverse("jobs:shortlist"), {"role_code": "2134"}).content.decode()
         main = html.split('<main id="main"')[1].split("</main>")[0]
         self.assertNotIn('name="status"', main)
@@ -101,3 +103,31 @@ class HoursTests(TestCase):
     def test_switched_off_there_is_no_picker_and_no_save(self):
         self.assertNotContains(self.client.get(reverse("jobs:part_time")), "Save my hours")
         self.assertEqual(self.client.post(reverse("save_hours"), {}).status_code, 404)
+
+
+class SavedEmployerTests(TestCase):
+    def setUp(self):
+        self.user = make_user(email="saved@example.test")
+        self.client.force_login(self.user)
+
+    def test_a_typed_employer_is_kept_once_updated_and_removed(self):
+        for _ in range(2):
+            self.client.post(reverse("jobs:save_employer"), {"name": "Made Up Ltd", "town": "Leeds"})
+        employer = SavedEmployer.objects.get(user=self.user)
+        self.assertContains(self.client.get(reverse("jobs:shortlist")), "Not found on the current register")
+        url = reverse("jobs:update_saved", args=[employer.pk])
+        self.client.post(url, {"status": "approached", "next_step": "Email them"})
+        self.assertContains(self.client.get(reverse("account")), "Made Up Ltd, Approached")
+        self.client.post(url, {"remove": "1"})
+        self.assertFalse(SavedEmployer.objects.exists())
+
+    def test_another_students_employer_cannot_be_changed(self):
+        other = make_user(email="other@example.test")
+        theirs = SavedEmployer.objects.create(user=other, name="Theirs", normalised_name="THEIRS")
+        response = self.client.post(reverse("jobs:update_saved", args=[theirs.pk]), {"remove": "1"})
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(SavedEmployer.objects.filter(pk=theirs.pk).exists())
+
+    def test_back_never_leaves_the_site(self):
+        response = self.client.post(reverse("jobs:save_employer"), {"name": "Acme", "back": "https://example.test/x"})
+        self.assertEqual(response["Location"], reverse("jobs:shortlist"))

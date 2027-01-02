@@ -3,6 +3,7 @@ Jobs models: vacancies.
 """
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -84,3 +85,25 @@ class Vacancy(models.Model):
         """Salaries are stored in pence; empty when the feed gave none."""
         pounds = [f"£{value // 100:,}" for value in (self.salary_min, self.salary_max) if value]
         return "–".join(pounds) + " per year" if pounds else ""
+
+
+class SavedEmployer(models.Model):
+    """An employer a student keeps. Keyed on name and town: register ids change at each load."""
+
+    class Status(models.TextChoices):
+        TO_APPROACH = "to_approach", "To approach"
+        APPROACHED = "approached", "Approached"
+        INTERVIEWING = "interviewing", "Interviewing"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_employers")
+    name = models.CharField(max_length=500)
+    normalised_name = models.CharField(max_length=500)
+    town = models.CharField(max_length=200, blank=True, default="")
+    status = models.CharField(max_length=12, choices=Status, default=Status.TO_APPROACH)
+    next_step = models.CharField("next step", max_length=200, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "saved_employers"
+        ordering = ["-created_at", "-pk"]
+        constraints = [models.UniqueConstraint(fields=["user", "normalised_name", "town"], name="saved_employer_once")]

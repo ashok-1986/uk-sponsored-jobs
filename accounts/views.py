@@ -14,6 +14,7 @@ from billing.tiers import Tier
 from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
 from accounts.forms import HoursForm, LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
 from accounts.hours import hours_cell
+from jobs.saved import with_register
 from accounts.models import Profile, User
 from accounts.security import audit, client_ip, over_limit, private_hash, rate_limited
 from free_tools.views import SOON_DAYS, days_until
@@ -157,8 +158,13 @@ def account(request):
     # Completeness in words, never a percentage: the four details our searches use.
     filled = sum(bool(value) for value in (profile.degree, profile.skills, profile.city, profile.experience))
     completeness = "Complete" if filled == 4 else "Started" if filled else "Not started"
+    mine = request.user.saved_employers.all()
+    saved_on = settings.SAVED_EMPLOYERS_ENABLED
     return render(request, "accounts/account.html", {
+        "saved_on": saved_on,
+        "recent": with_register(mine[:3]) if saved_on else [],
         "stats": [
+            ("Saved employers", mine.count() if saved_on else None, "On your list"),
             ("Visa days left", days_left if days_left is not None and days_left >= 0 else None, "From the date you entered"),
             ("Profile", completeness, "Degree, skills, city and experience"),
             *filter(None, [hours_cell(profile)]),
@@ -290,6 +296,7 @@ def export_data(request):
             "interest_scores", "interest_taken_at", "created_at", "updated_at")},
         "feedback": list(user.feedback.values("page", "answer", "text", "created_at")),
         "payments": list(user.orders.values("tier", "amount_pence", "status", "created_at")),
+        "saved_employers": list(user.saved_employers.values("name", "town", "status", "next_step", "created_at")),
     }
     audit(request, "data_exported", user=user)
     response = JsonResponse(data, json_dumps_params={"indent": 2})

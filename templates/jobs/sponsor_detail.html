@@ -19,6 +19,7 @@
       <p class="t-body">We cannot link any of our reviewed roles to this employer. That does not mean they never sponsor.</p>
       {% endif %}
       <div class="hero-actions">
+        {% if saved_on %}{% include "includes/save_button.html" with sponsor_id=sponsor.pk label=sponsor.organisation_name %}{% endif %}
         <a class="pill pill--primary" href="{% url 'jobs:employer_check' %}?q={{ sponsor.organisation_name|urlencode }}">Check this employer</a>
         <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Back to sponsors</a>
       </div>
