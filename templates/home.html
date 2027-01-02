@@ -58,8 +58,7 @@
       <div class="search-bar fit-check__fields">
         <div class="field"><label for="id_degree">Your degree</label><input type="text" id="id_degree" name="degree" maxlength="200" required></div>
         <div class="field"><label for="id_skills">Key strength</label><input type="text" id="id_skills" name="skills" maxlength="200"></div>
-        <div class="field"><label for="id_city">UK city</label>
-          <select id="id_city" name="city"><option value="">Choose a city</option>{% for c in cities %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="id_city">UK city</label><input type="text" id="id_city" name="city" maxlength="60"></div>
         <button type="submit" class="pill pill--primary">See my roles</button>
       </div>
       {% if not user.is_authenticated %}<p class="t-list-copy">You will log in first, then see your results.</p>{% endif %}

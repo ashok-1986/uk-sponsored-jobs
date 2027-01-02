@@ -8,7 +8,6 @@ from django.views.decorators.http import require_GET
 from billing.tiers import Tier, display_price
 from jobs.views.roles import FREE_EMPLOYERS, PAID_EMPLOYERS
 from reference.models import SocOccupation
-from sponsors.cities import city_options
 from sponsors.stats import index_facts
 
 
@@ -25,7 +24,6 @@ def home(request):
     return render(request, "home.html", {
         "facts": facts,
         "stats": stats,
-        "cities": city_options(),
         "quiz_enabled": settings.QUIZ_ENABLED,
         "invite_gate": bool(settings.INVITE_CODE),
         "entry_price": display_price(Tier.ENTRY),

@@ -5,6 +5,7 @@ from django.template.loader import render_to_string
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.tests import PASSWORD, make_user
 from config.member_client import MemberClient
 
 
@@ -43,3 +44,10 @@ class QuickFitTests(TestCase):
         url = urlsplit(response["Location"])
         self.assertEqual(url.path, reverse("login"))
         self.assertEqual(parse_qs(url.query)["next"], [f"{reverse('jobs:role_discover')}?degree=Data&city=Leeds"])
+
+    def test_logging_in_from_the_quick_fit_check_lands_on_the_role_results(self):
+        make_user(email="fit@example.test")
+        gate = self.client.get(reverse("jobs:role_discover"), {"degree": "Data", "city": "Leeds"})["Location"]
+        response = self.client.post(gate, {"username": "fit@example.test", "password": PASSWORD})
+        self.assertRedirects(response, f"{reverse('jobs:role_discover')}?degree=Data&city=Leeds",
+                             fetch_redirect_response=False)
