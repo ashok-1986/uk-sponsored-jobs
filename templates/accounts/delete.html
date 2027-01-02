@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Delete account · Bridgenauts{% endblock %}
+{% block content %}
+<section class="chapter page-top">
+  <div class="container">
+    {% include "includes/page_head.html" with eyebrow="Your data" title="Delete your account" lead="This removes your account and profile. It cannot be undone." %}
+    {% if kept %}
+    <p class="t-body">You have a checkout or payment record that we must keep, so we cannot delete this account here. Email <a href="mailto:privacy@alchemetryx.com">privacy@alchemetryx.com</a> and we will sort it out.</p>
+    {% else %}
+    <form method="post" class="form filter-card">
+      {% csrf_token %}
+      {% if wrong %}<p class="t-body" role="alert">That password is not right. Nothing was deleted.</p>{% endif %}
+      <div class="field"><label for="id_password">Your password</label><input type="password" id="id_password" name="password" autocomplete="current-password" required></div>
+      <button type="submit" class="pill pill--primary">Delete my account</button>
+    </form>
+    {% endif %}
+    <p><a class="text-link" href="{% url 'profile' %}">Keep my account</a></p>
+  </div>
+</section>
+{% endblock %}

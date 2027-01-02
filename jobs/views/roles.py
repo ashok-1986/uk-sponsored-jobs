@@ -2,17 +2,23 @@
 from urllib.parse import urlencode
 
 from django import forms
+from django.conf import settings
 from django.db.models import Q
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 from accounts import feedback
+from accounts.hours import hours_cell
 from accounts.models import Profile
-from jobs.models import Vacancy
+from jobs.models import SavedEmployer, Vacancy
+from jobs.saved import with_register
+from reference.pay import minimums
 from reference.models import LaunchRole, SocOccupation, SocSicMap
 from reference.role_status import NOT_CHECKED, SHOWS_EMPLOYERS, public_status
 from sponsors.models import CompaniesHouseMatch, Sponsor
+from sponsors.normalise import clean_city
+from sponsors.verdict import register_date
 from billing.tiers import EntitlementService, Tier, display_price
 from jobs.services import RoleDiscoveryService, ShortlistService
 
@@ -26,7 +32,10 @@ def role_discover(request):
     """Role discovery: degree + skills → 3–5 role families with SOC codes + reasoning."""
     degree = request.GET.get("degree", "").strip()
     skills = request.GET.get("skills", "").strip()
-    mode = request.GET.get("mode", "full_time")  # full_time or part_time
+    mode = "part_time" if request.GET.get("mode") == "part_time" else "full_time"
+    # Part-time matching needs a skill. With a degree only, send them to the part-time searches.
+    if mode == "part_time" and request.GET.get("degree", "").strip() and not skills:
+        return redirect("jobs:part_time")
 
     profile = Profile.objects.filter(user=request.user).first() if request.user.is_authenticated else None
     prefilled = False
@@ -42,9 +51,27 @@ def role_discover(request):
     for family in role_families:
         family.status = public_status(family.code)
         family.shows_employers = family.status in SHOWS_EMPLOYERS
+    # Figures only where a person has found the role sponsorable; shortage-list roles have other rules.
+    pay = minimums([family.code for family in role_families if family.status == "sponsorable"])
+    for family in role_families:
+        family.pay = pay.get(family.code)
+
+    open_codes = [family.code for family in role_families if family.shows_employers]
+    city = clean_city(request.GET.get("city", "")) or (profile.city if profile else "")
+    stats = []
+    if role_families:
+        published = register_date()
+        nearby = ShortlistService().count_employers(open_codes, city, "") if city and open_codes else None
+        stats = [
+            ("Roles matched", len(role_families), "From your degree and skills"),
+            ("Sponsors near you", nearby, f"In {city}, for these roles"),
+            ("Register published", published and f"{published.day} {published:%b %Y}", "Latest gov.uk file we loaded"),
+        ]
 
     context = {
-        "open_codes": [family.code for family in role_families if family.shows_employers],
+        "stats": stats,
+        "city": city,
+        "open_codes": open_codes,
         "searched": searched,
         "prefilled": prefilled,
         "offer_save": bool(profile and degree and degree != profile.degree and len(degree) <= 200),
@@ -70,6 +97,8 @@ def save_degree(request):
         return HttpResponseBadRequest()
     form.save()
     again = {"degree": form.cleaned_data["degree"], "skills": request.POST.get("skills", "")}
+    if request.POST.get("mode") == "part_time":
+        again["mode"] = "part_time"
     return redirect(f"{reverse('jobs:role_discover')}?{urlencode(again)}")
 
 
@@ -128,7 +157,15 @@ def shortlist(request):
         town=""
     ).values_list("town", flat=True).distinct().order_by("town")[:100]
 
+    published = register_date()
     context = {
+        "stats": [
+            ("Roles selected", len(selected_roles) or None, "Change them any time"),
+            ("Matching employers", service.count_employers(open_codes, location, band) if open_codes else None,
+             "One for each name and town"),
+            ("Register published", published and f"{published.day} {published:%b %Y}", "Latest gov.uk file we loaded"),
+            *filter(None, [hours_cell(profiles.first())]),
+        ],
         "shortlist_items": shortlist_items,
         "total": service.count_employers(open_codes, location, band),
         "paid": paid,
@@ -151,6 +188,22 @@ def shortlist(request):
         "towns": [t for t in Sponsor.objects.filter(ingest__status="active").exclude(town="").values_list("town", flat=True).distinct().order_by("town")[:100] if t],
         "all_role_families": SocOccupation.objects.all().order_by("title"),
     }
+    if settings.SAVED_EMPLOYERS_ENABLED and signed_in:
+        mine = SavedEmployer.objects.filter(user=request.user)
+        status = request.GET.get("status", "")
+        status = status if status in SavedEmployer.Status.values else ""
+        context["saved_on"] = True
+        # Where Save, Update and Remove return to. Built here, so other URL text is never echoed.
+        context["back"] = request.path + (f"?status={status}" if status else "")
+        context["saved"] = with_register(mine.filter(status=status) if status else mine)
+        context["saved_status"] = status
+        context["statuses"] = SavedEmployer.Status.choices
+        total_saved = mine.count()
+        context["stats"] += [
+            ("Saved employers", total_saved, "On your list"),
+            ("Approached", mine.filter(status=SavedEmployer.Status.APPROACHED).count() if total_saved else None,
+             "Marked by you"),
+        ]
     if shortlist_items:  # only someone who has seen employers has used the shortlist
         context["card"] = feedback.card(request, "shortlist", "Was this useful?")
     return render(request, "jobs/shortlist.html", context)

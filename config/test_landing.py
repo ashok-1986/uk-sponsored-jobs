@@ -96,7 +96,7 @@ class LandingPageTestCase(TestCase):
 
     def test_the_home_page_dates_the_register_and_the_guide_links_to_it(self):
         self.make_run()
-        self.assertIn("Register published: 2026-12-04", self.get_landing().content.decode())
+        self.assertIn("4 December 2026", self.get_landing().content.decode())
         self.assertIn("assets.publishing.service.gov.uk", self.get_guide())
 
     def test_every_legal_key_is_surfaced(self):
