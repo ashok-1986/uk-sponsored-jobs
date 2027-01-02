@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Email alerts · Bridgenauts{% endblock %}
+{% block content %}
+<section class="chapter page-top" id="top">
+  <div class="container">
+    {% include "includes/page_head.html" with eyebrow="Email alerts" title="Stop alert emails" %}
+    {% if done %}
+    <p class="t-body">Done. We will not send you alert emails. Account emails, such as password resets, still work.</p>
+    {% else %}
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="pill pill--primary">Stop all alert emails</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
