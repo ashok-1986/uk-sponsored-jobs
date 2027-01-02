@@ -1,0 +1,6 @@
+<form method="post" action="{% url 'jobs:save_employer' %}">
+  {% csrf_token %}
+  <input type="hidden" name="sponsor" value="{{ sponsor_id }}">
+  <input type="hidden" name="back" value="{{ back|default:request.get_full_path }}">
+  <button type="submit" class="pill pill--secondary">Save<span class="visually-hidden"> {{ label }}</span></button>
+</form>

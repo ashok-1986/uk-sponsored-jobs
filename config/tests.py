@@ -31,6 +31,7 @@ class DenyByDefaultTests(SimpleTestCase):
         "password_reset", "password_reset_done", "password_reset_confirm", "password_reset_complete",
         "free_tools:how_it_works", "free_tools:cv_check", "pricing", "numerology", "legal:privacy", "legal:terms",
         "billing:sumup_webhook",  # SumUp calls it with no session
+        "unsubscribe",  # the signed link in an alert email must work signed out
         "admin:login",  # never reached: config.urls answers that address first (reference.test_role_status)
     }
 

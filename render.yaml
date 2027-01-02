@@ -1,4 +1,4 @@
-# Render Blueprint: one free web service. Neon hosts the database and GitHub Actions run the
+# Render Blueprint: one free web service and one paid cron job for the alert emails. Neon hosts the database and GitHub Actions run the
 # data jobs, so nothing here depends on a desktop Docker install.
 # Secrets are marked sync: false; Render asks for them on first deploy. Never put values in this file.
 services:
@@ -39,3 +39,34 @@ services:
         sync: false
       - key: BETA_GRANTS            # 0 ends free access for invited students
         sync: false
+      - key: ALERTS_ENABLED         # the one switch for alert emails: "1" shows the opt-in and lets the cron send
+        value: "0"
+  # Weekly opt-in alerts. Paid (Render bills cron jobs, minimum $1 a month). Suspend it to stop all sending.
+  - type: cron
+    name: uk-sponsorship-portal-alerts
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    schedule: "0 8 * * 1"       # Mondays 08:00 UTC, after the register refresh (data-refresh.yml)
+    dockerCommand: python manage.py send_alerts --send
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: SITE_URL            # for the unsubscribe link in each email
+        value: https://jobs.alchemetryx.com
+      - key: ALERTS_ENABLED
+        fromService: {type: web, name: uk-sponsorship-portal, envVarKey: ALERTS_ENABLED}
+      - key: SECRET_KEY
+        fromService: {type: web, name: uk-sponsorship-portal, envVarKey: SECRET_KEY}
+      - key: ALLOWED_HOSTS
+        fromService: {type: web, name: uk-sponsorship-portal, envVarKey: ALLOWED_HOSTS}
+      - key: DATABASE_URL
+        fromService: {type: web, name: uk-sponsorship-portal, envVarKey: DATABASE_URL}
+      - key: DEFAULT_FROM_EMAIL
+        fromService: {type: web, name: uk-sponsorship-portal, envVarKey: DEFAULT_FROM_EMAIL}
+      - key: RESEND_API_KEY
+        fromService: {type: web, name: uk-sponsorship-portal, envVarKey: RESEND_API_KEY}
+      - key: SUMUP_API_KEY
+        fromService: {type: web, name: uk-sponsorship-portal, envVarKey: SUMUP_API_KEY}
+      - key: SUMUP_MERCHANT_CODE
+        fromService: {type: web, name: uk-sponsorship-portal, envVarKey: SUMUP_MERCHANT_CODE}

@@ -1,18 +1,21 @@
 from django.conf import settings
-from django.contrib.auth import login, views as auth_views
+from django.contrib.auth import login, logout, views as auth_views
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.core import signing
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.http import HttpResponseBadRequest
+from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from billing.models import Entitlement
 from billing.tiers import Tier
 from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
-from accounts.forms import LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
+from accounts.forms import HoursForm, LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
+from accounts.alerts import active_ingest_id, read_unsubscribe
+from accounts.hours import hours_cell
+from jobs.saved import with_register
 from accounts.models import Profile, User
 from accounts.security import audit, client_ip, over_limit, private_hash, rate_limited
 from free_tools.views import SOON_DAYS, days_until
@@ -130,9 +133,29 @@ def profile(request):
     details = own_profile(request.user)
     form = ProfileForm(request.POST if request.method == "POST" else None, instance=details)
     if request.method == "POST" and form.is_valid():
+        if "alert_new_sponsors" in form.changed_data and form.cleaned_data["alert_new_sponsors"]:
+            details.alerted_ingest_id = active_ingest_id()  # the first email covers only what is added from now
         form.save()
         return redirect("account")
-    return render(request, "accounts/profile.html", {"form": form})
+    part_time = details.mode == Profile.Mode.PART_TIME
+    return render(request, "accounts/profile.html", {
+        "form": form, "mode_label": details.get_mode_display(),
+        "switch_to": Profile.Mode.FULL_TIME if part_time else Profile.Mode.PART_TIME,
+        "extras_on": settings.PROFILE_EXTRAS_ENABLED, "alerts_on": settings.ALERTS_ENABLED,
+    })
+
+
+@login_not_required
+@require_http_methods(["GET", "POST"])
+def unsubscribe(request, token):
+    """From the link in an alert email. Works signed out. Only the button changes anything: scanners open links."""
+    pk = read_unsubscribe(token)
+    if pk is None:
+        raise Http404
+    done = request.method == "POST"
+    if done:
+        Profile.objects.filter(user_id=pk).update(alert_new_sponsors=False, alert_threshold=False)
+    return render(request, "accounts/unsubscribe.html", {"done": done})
 
 
 @login_required
@@ -149,7 +172,34 @@ def account(request):
     else:
         next_step = (reverse("jobs:role_discover"), "Find your roles")
     days_left = days_until(visa_end) if visa_end else None
+    # Completeness in words, never a percentage: the four details our searches use.
+    filled = sum(bool(value) for value in (profile.degree, profile.skills, profile.city, profile.experience))
+    completeness = "Complete" if filled == 4 else "Started" if filled else "Not started"
+    mine = request.user.saved_employers.all()
+    saved_on = settings.SAVED_EMPLOYERS_ENABLED
+    # Only what the student's own data shows needs doing. No scores, no invented urgency.
+    actions = []
+    if settings.NEXT_ACTIONS_ENABLED:
+        if completeness != "Complete":
+            actions.append((reverse("profile"), "Finish your profile"))
+        if days_left is not None and 0 <= days_left < 90:
+            actions.append((reverse("free_tools:visa_runway"),
+                            f"Your visa has {days_left} days left. Check your dates"))
+        waiting = mine.filter(status="to_approach").count() if saved_on else 0
+        if waiting:
+            actions.append((reverse("jobs:shortlist"),
+                            f"Saved employers you have not approached yet: {waiting}"))
     return render(request, "accounts/account.html", {
+        "actions_on": settings.NEXT_ACTIONS_ENABLED,
+        "actions": actions,
+        "saved_on": saved_on,
+        "recent": with_register(mine[:3]) if saved_on else [],
+        "stats": [
+            ("Saved employers", mine.count() if saved_on else None, "On your list"),
+            ("Visa days left", days_left if days_left is not None and days_left >= 0 else None, "From the date you entered"),
+            ("Profile", completeness, "Degree, skills, city and experience"),
+            *filter(None, [hours_cell(profile)]),
+        ],
         "profile": profile,
         "complete": bool(profile.city and profile.degree),
         "next_step": next_step,
@@ -158,6 +208,18 @@ def account(request):
         "saved_roles": SocOccupation.objects.filter(code__in=profile.role_codes).order_by("title"),
         "switch_to": Profile.Mode.FULL_TIME if part_time else Profile.Mode.PART_TIME,
     })
+
+
+@login_required
+@require_POST
+def save_hours(request):
+    if not settings.HOURS_TRACKER_ENABLED:
+        raise Http404
+    form = HoursForm(request.POST, instance=own_profile(request.user))
+    if not form.is_valid():
+        return HttpResponseBadRequest()
+    form.save()
+    return redirect("jobs:part_time")
 
 
 @login_required
@@ -249,3 +311,45 @@ def password_reset_complete(request):
         request, "Password changed", "You can now log in with your new password.", eyebrow="Password",
         action=(reverse("login"), "Log in"),
     )
+
+
+@login_required
+@require_GET
+def export_data(request):
+    """The student's own details as a file. CV text is never stored, so there is none to give."""
+    user = request.user
+    details = own_profile(user)
+    data = {
+        "email": user.email,
+        "profile": {name: getattr(details, name) for name in (
+            "mode", "degree", "skills", "city", "experience", "visa_end_date", "role_codes",
+            "course_level", "term_hours_per_week", "university", "relocate_cities", "graduation_month",
+            "alert_new_sponsors", "alert_threshold",
+            "interest_scores", "interest_taken_at", "created_at", "updated_at")},
+        "feedback": list(user.feedback.values("page", "answer", "text", "created_at")),
+        "security_events": list(user.auditlog_set.values("event", "ip", "created_at")),
+        "payments": list(user.orders.values("tier", "amount_pence", "status", "created_at")),
+        "saved_employers": list(user.saved_employers.values("name", "town", "status", "next_step", "prep_done", "created_at")),
+    }
+    audit(request, "data_exported", user=user)
+    response = JsonResponse(data, json_dumps_params={"indent": 2})
+    response["Content-Disposition"] = 'attachment; filename="bridgenauts-my-data.json"'
+    return response
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def delete_account(request):
+    user = request.user
+    kept = user.orders.exists()  # payment records are PROTECTed: they outlive accounts
+    wrong = False
+    if request.method == "POST" and not kept:
+        if over_limit(("delete:user", str(user.pk), 5, HOUR)):
+            return rate_limited(request)
+        if user.check_password(request.POST.get("password", "")):
+            audit(request, "account_deleted", user=user)
+            logout(request)
+            user.delete()
+            return message(request, "Account deleted", "Your account and profile have been removed.", eyebrow="Your data")
+        wrong = True
+    return render(request, "accounts/delete.html", {"kept": kept, "wrong": wrong})

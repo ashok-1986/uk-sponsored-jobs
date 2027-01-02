@@ -42,6 +42,20 @@ BETA_GRANTS = os.environ.get("BETA_GRANTS", "").strip().lower() not in {"0", "fa
 QUIZ_ENABLED = os.environ.get("QUIZ_ENABLED", "").strip().lower() in {"1", "true", "yes"}
 # For fun only, and off unless switched on.
 NUMEROLOGY_ENABLED = os.environ.get("NUMEROLOGY_ENABLED", "").strip().lower() in {"1", "true", "yes"}
+
+# On unless set to "0": the self-entered term-time hours on the dashboard, shortlist and part-time page.
+HOURS_TRACKER_ENABLED = os.environ.get("HOURS_TRACKER_ENABLED", "1").strip() != "0"
+# On unless set to "0": saved employers with a status and a next-step note.
+SAVED_EMPLOYERS_ENABLED = os.environ.get("SAVED_EMPLOYERS_ENABLED", "1").strip() != "0"
+# On unless set to "0": "why this fits", priority actions and the ticked preparation checklist.
+NEXT_ACTIONS_ENABLED = os.environ.get("NEXT_ACTIONS_ENABLED", "1").strip() != "0"
+# On unless set to "0": salary minimums from data/pay on role cards, employer pages and the pay check.
+PAY_CHECK_ENABLED = os.environ.get("PAY_CHECK_ENABLED", "1").strip() != "0"
+# On unless set to "0": university, cities to move to and graduation month on the profile.
+PROFILE_EXTRAS_ENABLED = os.environ.get("PROFILE_EXTRAS_ENABLED", "1").strip() != "0"
+# OFF unless set to "1": nothing runs send_alerts on a schedule yet, so students are not asked to opt in.
+ALERTS_ENABLED = os.environ.get("ALERTS_ENABLED", "0").strip() == "1"
+SITE_URL = os.environ.get("SITE_URL", "").strip().rstrip("/")  # for links in emails sent from a command
 ALLOWED_HOSTS = env("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 # Render sets this to the service's own *.onrender.com host, handy for a smoke test before DNS.
 if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
@@ -112,7 +126,7 @@ TEMPLATES = [
 # Without DATABASE_URL the DB_* variables below point at a local Postgres.
 _WORKER_COMMANDS = {
     "migrate", "makemigrations", "test", "createsuperuser",
-    "ingest_register", "match_companies_house", "load_soc", "load_roles",
+    "ingest_register", "match_companies_house", "load_soc", "load_roles", "load_pay",
 }
 _db_url = os.environ.get("DATABASE_URL")
 if sys.argv[1:2] and sys.argv[1] in _WORKER_COMMANDS and os.environ.get("DIRECT_DATABASE_URL"):

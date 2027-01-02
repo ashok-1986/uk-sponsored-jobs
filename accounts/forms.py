@@ -61,8 +61,11 @@ class ProfileForm(NoColon, forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ["degree", "skills", "city", "experience", "visa_end_date"]
-        widgets = {"visa_end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+        fields = ["degree", "skills", "city", "experience", "visa_end_date",
+                  "university", "relocate_cities", "graduation_month", "alert_new_sponsors", "alert_threshold"]
+        widgets = {"visa_end_date": forms.DateInput(attrs={"type": "date", "form": "profile-form"}, format="%Y-%m-%d"),
+                   "alert_new_sponsors": forms.CheckboxInput(attrs={"form": "profile-form"}),
+                   "alert_threshold": forms.CheckboxInput(attrs={"form": "profile-form"})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -72,6 +75,24 @@ class ProfileForm(NoColon, forms.ModelForm):
             cities = [saved, *cities]
         self.fields["experience"].choices = [("", "Not set"), *Profile.Experience.choices]
         self.fields["city"].choices = [("", "Not set"), *((city, city) for city in cities)]
+        if settings.PROFILE_EXTRAS_ENABLED:
+            self.fields["graduation_month"] = forms.DateField(
+                required=False, label="Expected graduation month", input_formats=["%Y-%m"],
+                widget=forms.DateInput(attrs={"type": "month"}, format="%Y-%m"))
+        else:
+            for name in ("university", "relocate_cities", "graduation_month"):
+                del self.fields[name]
+        if not settings.ALERTS_ENABLED:
+            del self.fields["alert_new_sponsors"], self.fields["alert_threshold"]
+
+
+class HoursForm(NoColon, forms.ModelForm):
+    term_hours_per_week = forms.IntegerField(required=False, min_value=0, max_value=80,
+                                             label="Hours you work a week in term time")
+
+    class Meta:
+        model = Profile
+        fields = ["course_level", "term_hours_per_week"]
 
 
 class LoginForm(NoColon, AuthenticationForm):
