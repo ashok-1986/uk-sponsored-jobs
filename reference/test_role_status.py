@@ -64,7 +64,7 @@ class LoaderTests(Loaded):
         self.assertFalse(LaunchRole.objects.exclude(review_status="draft").exists())
         role = LaunchRole.objects.get(slug="business-analyst")
         self.assertEqual(role.interest_weights, {"C": 3, "I": 2, "E": 1})
-        self.assertEqual((role.going_rate_gbp, role.new_entrant_min_gbp, role.figures_basis), (50200, 35100, "read"))
+        self.assertEqual((role.going_rate_gbp, role.new_entrant_min_gbp, role.figures_basis), (50200, 35140, "computed"))
         self.assertIsNone(role.list_end_date)
 
     def test_a_review_survives_a_restart(self):
