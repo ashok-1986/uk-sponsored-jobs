@@ -49,7 +49,20 @@
       </ul>
       <p class="t-body">Campus jobs, vacation work and hourly roles are often on your university's own jobs board, so check yours too.</p>
     </div>
-    <aside class="side-card" aria-labelledby="rules-title">
+    <aside>
+      {% if hours_form %}
+      <div class="side-card">
+        <h2 class="t-card-heading">Your term-time hours</h2>
+        {% if hours %}<p class="t-body">{{ hours.1 }} hours a week. {{ hours.2 }}</p>{% endif %}
+        <form method="post" action="{% url 'save_hours' %}" class="form">
+          {% csrf_token %}
+          {% for field in hours_form %}<div class="field">{{ field.label_tag }}{{ field }}</div>{% endfor %}
+          <button type="submit" class="pill pill--secondary">Save my hours</button>
+        </form>
+        <p class="t-list-copy">The limit is 20 hours a week at degree level and 10 below it. We do not track your real hours.</p>
+      </div>
+      {% endif %}
+    <div class="side-card" aria-labelledby="rules-title" role="group">
       <h2 id="rules-title" class="t-card-heading">Student visa work rules</h2>
       <p class="t-list-copy">Checked against GOV.UK on 2 January 2027. Rules change, so confirm with your university.</p>
       <ul class="t-list-copy">
@@ -61,6 +74,7 @@
         <li>Be wary of any advert that asks you to pay for training or a fee before you can start.</li>
       </ul>
       <p class="t-list-copy">Sources: <a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student" target="_blank" rel="noopener noreferrer">Immigration Rules: Appendix Student</a> and <a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener noreferrer">Student visa on GOV.UK</a>.</p>
+    </div>
     </aside>
   </div>
 </section>
