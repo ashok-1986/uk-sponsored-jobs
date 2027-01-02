@@ -1320,6 +1320,7 @@ button.footer-link { border: 0; background: none; cursor: pointer; }
 /* Pre block */
 .pre-block {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: inherit;
   line-height: 1.7;
 }
@@ -1486,7 +1487,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 
 /* Pathway hero: a canvas scene behind the headline. Colours come from the tokens, text stays on top.
    Heights use svh so a phone's address bar does not push the buttons off screen. */
-.pathway { position: relative; isolation: isolate; overflow: clip; display: flex; min-height: clamp(34rem, 100svh - var(--masthead-offset, 0px), 60rem); }
+.pathway { position: relative; isolation: isolate; overflow: clip; display: flex; min-height: max(34rem, 100svh); }
 .pathway__layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pathway__veil {
   position: absolute; inset: 0; pointer-events: none;
@@ -1521,7 +1522,6 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
   .pathway__veil { display: none; }
   .pathway__band { display: block; flex: none; height: clamp(6rem, 20svh, 14rem); }
   .pathway__inner { gap: var(--space-16); padding-block: var(--space-32) var(--space-32); }
-  .pathway { min-height: 0; }
   .pathway .hero-lead { font-size: 1.0625rem; }
 }
 /* Short phones (about 667px high): tighten everything above the buttons. */
@@ -1542,9 +1542,9 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 :root h1.pathway__title { font-size: var(--h1-size-home); }
 :root h2 { font-size: clamp(1.5rem, 2.223vw, 2rem); line-height: 1.15; overflow-wrap: break-word; }
 :root h3 { font-size: clamp(1.25rem, 1.667vw, 1.5rem); line-height: 1.2; overflow-wrap: break-word; }
-:root h2.t-hero { font-size: clamp(2rem, 4.375vw, 3.5rem); line-height: 1.1; }
+:root h2.t-hero { font-size: clamp(2rem, 5vw, 4.5rem); line-height: 1.1; }
 :root h2.t-chapter { font-size: clamp(1.5rem, 3.334vw, 3rem); line-height: 1.1; } /* How it works: chapters that hold their own under the large headline */
-:root h3.t-hero { font-size: clamp(1.5rem, 2.5vw, 2rem); }
+:root h3.t-hero { font-size: clamp(1.5rem, 2.8vw, 2.5rem); }
 
 /* One field above its button. */
 .search-form.search-form--stack { grid-template-columns: 1fr; width: 100%; max-width: 560px; }
@@ -1556,7 +1556,7 @@ code, pre, kbd, samp, .t-eyebrow, .t-utility, .t-proof-date { font-variant-numer
 .ruled-list { margin: 0; padding: 0; list-style: none; }
 .ruled-list li { display: grid; gap: var(--space-8); padding-block: var(--space-16); border-top: 1px solid var(--color-ink); }
 .ruled-list h3, .ruled-list p { margin: 0; }
-.ruled-list p { color: var(--color-copy); }
+.ruled-list p { color: var(--color-copy); overflow-wrap: anywhere; }
 /* About 70 characters a line. */
 .hero-screen .hero-lead.measure, .measure, .ruled-list p, .results-note { max-width: 50ch; }
 .evidence-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-24); margin: 0 0 var(--space-8); padding: var(--space-16) 0 0; list-style: none; border-top: 1px solid var(--color-ink); }
@@ -1633,3 +1633,14 @@ p { text-wrap: pretty; }
 /* Account dashboard cards: one gap between a card's heading, line and action. */
 .dashboard .pillar { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); }
 .dashboard .pillar p { margin: 0; }
+
+/* Pricing: the lines on a plan card, and a gap between the Free card and the paid ones. */
+.plan-points { margin: 0; padding-inline-start: var(--space-20); }
+.plan-points li + li { margin-top: var(--space-8); }
+.dashboard + .dashboard { margin-top: var(--space-16); }
+
+/* Breadcrumbs: one wrapping line, 44px tap targets. */
+.breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.breadcrumb li { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; overflow-wrap: anywhere; }
+.breadcrumb li + li::before { content: ">"; margin-inline-end: var(--space-8); color: var(--color-copy); }
+.breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -108,4 +108,4 @@ class PartTimeFeedbackTests(TestCase):
         self.assertIn('href="#main"', html)
         self.assertIn('<main id="main"', html)
         self.assertIn("within 20 miles of Leeds", html)
-        self.assertLess(html.index('class="results-list"'), html.index('class="street container"'))
+        self.assertLess(html.index('class="results-list role-cards"'), html.index('class="street container"'))

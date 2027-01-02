@@ -1,15 +1,25 @@
 """Sponsor search, company pages and the employer name check."""
+from django.conf import settings
 from django.db.models import Count, Q, Case, When, IntegerField
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
-from jobs.models import Vacancy
 from accounts.models import Profile
+from jobs import saved
+from jobs.models import Vacancy
+from reference.pay import minimums
+from reference.models import SocOccupation, SocSicMap
+from reference.role_status import SHOWS_EMPLOYERS, public_status
 from sponsors.cities import city_options
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 from sponsors.normalise import clean_city
 from sponsors.verdict import MAX_BATCH, MIN_KEY, batch_summary, check_employer, register_date, search_key
 from accounts.security import client_ip, over_limit, rate_limited
 
+
+# Quick-pick chips. One is shown only if the active register has that route.
+ROUTE_CHIPS = ("Skilled Worker", "Health and Care", "Scale-up", "Global Business Mobility")
+ROUTE_FAMILY = "Global Business Mobility"  # the register lists its routes as "Global Business Mobility: ..."
+A_RATED = "(A "  # "Worker (A rating)", "Worker (A (Premium))"
 
 CHECKS_PER_10_MIN = 60  # per IP; generous because students can share one campus address
 
@@ -20,6 +30,7 @@ def job_search(request):
     query = request.GET.get("q", "").strip()
     route = request.GET.get("route", "").strip()
     band = request.GET.get("band", "").strip()
+    a_rated = request.GET.get("rating") == "a"
     # Old links carry ?town=; it means the same city.
     town = request.GET.get("town", "").strip()
     city = request.GET.get("city", "").strip() or clean_city(town)
@@ -32,9 +43,8 @@ def job_search(request):
         town, city = city, ""
 
     # Base queryset: sponsors with their match data
-    sponsors = Sponsor.objects.select_related("ch_match").filter(
-        ingest__status="active"
-    )
+    register = Sponsor.objects.filter(ingest__status="active")
+    sponsors = register.select_related("ch_match")
 
     if query:
         name = Q(organisation_name__icontains=query) | Q(normalised_name__icontains=query)
@@ -42,8 +52,12 @@ def job_search(request):
         sponsors = sponsors.filter(name | Q(town__iexact=query) | Q(city__iexact=query)).order_by(
             Case(When(name, then=0), default=1, output_field=IntegerField()), "organisation_name", "pk"
         )
-    if route:
+    if route == ROUTE_FAMILY:
+        sponsors = sponsors.filter(route__istartswith=route)
+    elif route:
         sponsors = sponsors.filter(route__iexact=route)
+    if a_rated:
+        sponsors = sponsors.filter(type_rating__icontains=A_RATED)
     if band:
         sponsors = sponsors.filter(ch_match__band=band)
     if city:
@@ -55,15 +69,42 @@ def job_search(request):
     routes = Sponsor.objects.filter(ingest__status="active").values_list(
         "route", flat=True
     ).distinct().order_by("route")
-    bands = CompaniesHouseMatch.Band.choices
     cities = city_options()
     selected = city or town
     if selected and selected not in cities:  # keep the choice selected, so changing another filter keeps it
         cities.append(selected)
 
+    routes = [r for r in routes if r]
+    chips = [c for c in ROUTE_CHIPS if any(r.startswith(c) for r in routes)]
+    if selected_route := route:
+        if selected_route not in routes:
+            routes.append(selected_route)
+    # Role words and codes go to the shortlist, which applies the review gate and the free employer cap.
+    # Filtering the directory by role here would get round both.
+    roles = []
+    if len(query) >= 3:
+        match = Q(code=query) if query.isdigit() else Q(title__icontains=query)
+        roles = SocOccupation.objects.filter(match).order_by("title")[:3]
+
+    total = sponsors.count()
+    published = register_date()
+    stats = [
+        ("Register entries", register.count(), "One row for each organisation and route"),
+        ("A-rated entries", register.filter(type_rating__icontains=A_RATED).count(), "Rows with an A rating"),
+        ("Matching your search", total, "Rows matching the filters now"),
+        ("Register published", published and f"{published.day} {published:%b %Y}", "Latest gov.uk file we loaded"),
+    ]
+
     context = {
         "results": sponsors[:50],
-        "total": sponsors.count(),
+        "total": total,
+        "stats": stats if published or total else [],
+        "published": published,
+        "chips": chips,
+        "saved_on": settings.SAVED_EMPLOYERS_ENABLED,
+        "pay_on": settings.PAY_CHECK_ENABLED,
+        "a_rated": a_rated,
+        "roles": roles,
         "query": query,
         "selected_route": route,
         "selected_band": band,
@@ -71,7 +112,7 @@ def job_search(request):
         "any_companies": CHCompany.objects.filter(
             company_number__in=CompaniesHouseMatch.objects.values("company_number")
         ).exists(),
-        "routes": [r for r in routes if r],
+        "routes": routes,
         "bands": CompaniesHouseMatch.Band.choices,
         "cities": cities,
         "prefilled": prefilled,
@@ -108,8 +149,43 @@ def sponsor_detail(request, pk):
     routes = (Sponsor.objects.filter(ingest_id=sponsor.ingest_id, normalised_name=sponsor.normalised_name,
                                      town__iexact=sponsor.town)
               .exclude(route="").values_list("route", flat=True).distinct().order_by("route"))
+    match = getattr(sponsor, "ch_match", None)
+    # The same rule as the shortlist: an A-rated Skilled Worker row, linked by industry code, reviewed roles only.
+    roles = []
+    # This page may be another route's row: take the industry codes from the row that qualifies.
+    worker = Sponsor.objects.filter(
+        ingest_id=sponsor.ingest_id, normalised_name=sponsor.normalised_name, town__iexact=sponsor.town,
+        route="Skilled Worker", type_rating__startswith="Worker (A", ch_match__isnull=False,
+    ).select_related("ch_match").first()
+    if worker and worker.ch_match.sic_codes:
+        codes = SocSicMap.objects.filter(sic_code__in=worker.ch_match.sic_codes).values_list("soc_id", flat=True)
+        roles = [role for role in SocOccupation.objects.filter(code__in=codes).order_by("title")
+                 if public_status(role.code) in SHOWS_EMPLOYERS]
+    pay = minimums([role.code for role in roles if public_status(role.code) == "sponsorable"])
+    for role in roles:
+        role.pay = pay.get(role.code)
+    published = register_date()
+    published = published and f"{published.day} {published:%b %Y}"
+    city = sponsor.city or sponsor.town
+    stats = [
+        ("Rating", sponsor.type_rating, "As written on the register"),
+        ("City", city, "From the register address"),
+        ("Routes", len(routes) or None, "Licensed routes for this employer"),
+        ("Matched SOC codes", ", ".join(role.code for role in roles), "From our role data"),
+    ]
+    actions_on = settings.NEXT_ACTIONS_ENABLED
+    picked = []
+    if actions_on:
+        picked = (Profile.objects.filter(user=request.user).values_list("role_codes", flat=True).first()
+                  or request.session.get("selected_roles", []))
+    ticking = actions_on and settings.SAVED_EMPLOYERS_ENABLED
+    kept = saved.find(request.user, sponsor.organisation_name, sponsor.town) if ticking else None
     return render(request, "jobs/sponsor_detail.html", {
-        "sponsor": sponsor, "match": getattr(sponsor, "ch_match", None), "routes": routes,
+        "actions_on": actions_on, "ticking": ticking, "picked": bool(picked),
+        "fits": [role.title for role in roles if role.code in picked],
+        "steps": saved.PREP_STEPS, "done": kept.prep_done if kept else [],
+        "sponsor": sponsor, "match": match, "routes": routes, "roles": roles,
+        "city": city, "published": published, "stats": stats, "saved_on": settings.SAVED_EMPLOYERS_ENABLED,
     })
 
 

@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("jobs", "0003_alter_vacancy_apply_url"),
+        ("jobs", "0005_savedemployer_prep_done"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

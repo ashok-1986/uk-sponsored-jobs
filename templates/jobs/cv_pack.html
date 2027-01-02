@@ -9,14 +9,11 @@
       <p class="eyebrow">CV Pack</p>
       <h1 class="t-display">Upload your CV and a job description.</h1>
       <p class="t-lead hero-lead">Compare your CV with a job description and see which skills are missing.</p>
-      <div class="sketch-aside">
-        {% include "includes/sketch.html" with name="cv-sheet" eager=True alt="" %}
-        <ul class="sketch-aside__lines t-body">
-          <li>You give: CV and job description.</li>
-          <li>You get: match score, missing skills, draft.</li>
-          <li>You review: the draft.</li>
-        </ul>
-      </div>
+      <ul class="sketch-aside__lines t-body">
+        <li>You give: CV and job description.</li>
+        <li>You get: match score, missing skills, draft.</li>
+        <li>You review: the draft.</li>
+      </ul>
       {% if coming_soon %}
       {% if user.profile.mode == "part_time" %}
       <p class="t-list-copy">CV Pack is not available to buy yet. Your part-time search links are unaffected.</p>
@@ -48,6 +45,7 @@
       </form>
       {% endif %}
       <p class="t-list-copy hero-note">We do not store your CV. {% if ai_on %}For AI tips, the text is sent to Together AI in the US. {% endif %}The draft is for you to check. We never send it anywhere for you. <a href="{% url 'legal:privacy' %}">Privacy</a></p>
+      {% include "includes/sketch.html" with name="cv-sheet" alt="" %}
     </div>
   </div>
 </section>

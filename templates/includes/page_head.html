@@ -1,0 +1,9 @@
+{# eyebrow, title, lead; optional action_url + action_label #}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <h1 class="t-display">{{ title }}</h1>
+    {% if lead %}<p class="page-head__lead">{{ lead }}</p>{% endif %}
+  </div>
+  {% if action_url %}<a class="pill pill--secondary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</header>

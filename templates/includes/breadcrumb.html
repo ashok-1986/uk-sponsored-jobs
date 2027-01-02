@@ -1,0 +1,8 @@
+{# Home > Section > Page. `section` and `section_url` are optional; the current page is never a link. #}
+<nav class="breadcrumb t-list-copy" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="{% url 'home' %}">Home</a></li>
+    {% if section %}<li><a href="{{ section_url }}">{{ section }}</a></li>{% endif %}
+    <li aria-current="page">{{ page }}</li>
+  </ol>
+</nav>

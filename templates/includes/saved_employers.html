@@ -1,0 +1,39 @@
+<section class="chapter" aria-labelledby="saved-title">
+  <div class="container">
+    <h2 class="t-card-heading" id="saved-title">Your saved employers</h2>
+    <nav class="segmented" aria-label="Filter saved employers by status">
+      <a href="{{ request.path }}"{% if not saved_status %} aria-current="true"{% endif %}>All</a>
+      {% for value, label in statuses %}<a href="?status={{ value }}"{% if value == saved_status %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    <ul class="saved-list">
+      {% for employer in saved %}
+      <li class="saved-row">
+        <div>
+          <h3 class="t-lead">{% if employer.sponsor %}<a href="{% url 'jobs:sponsor_detail' employer.sponsor.pk %}">{{ employer.name }}</a>{% else %}{{ employer.name }}{% endif %}</h3>
+          <p class="t-list-copy">{% if employer.sponsor %}{{ employer.sponsor.city|default:employer.sponsor.town|default:"Town not listed" }}. {{ employer.sponsor.route }}{% else %}Not found on the current register{% endif %}</p>
+          <p class="t-list-copy">Next step: {{ employer.next_step|default:"none yet" }}</p>
+        </div>
+        <form method="post" action="{% url 'jobs:update_saved' employer.pk %}" class="saved-row__form">
+          {% csrf_token %}
+          <input type="hidden" name="back" value="{{ back }}">
+          <div class="field"><label for="status-{{ employer.pk }}">Status</label>
+            <select id="status-{{ employer.pk }}" name="status">{% for value, label in statuses %}<option value="{{ value }}"{% if value == employer.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="next-{{ employer.pk }}">Next step</label>
+            <input type="text" id="next-{{ employer.pk }}" name="next_step" value="{{ employer.next_step }}" maxlength="200"></div>
+          <button type="submit" class="pill pill--secondary">Update</button>
+          <button type="submit" class="pill pill--secondary" name="remove" value="1">Remove<span class="visually-hidden"> {{ employer.name }}</span></button>
+        </form>
+      </li>
+      {% empty %}
+      <li class="saved-row"><p class="t-body">Nothing here yet. Save an employer from the list below or the directory.</p></li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{% url 'jobs:save_employer' %}" class="search-bar filter-card">
+      {% csrf_token %}
+      <input type="hidden" name="back" value="{{ back }}">
+      <div class="field"><label for="id_add_name">Add an employer that is not in the list</label><input type="text" id="id_add_name" name="name" maxlength="200" required></div>
+      <div class="field"><label for="id_add_town">Town (optional)</label><input type="text" id="id_add_town" name="town" maxlength="100"></div>
+      <button type="submit" class="pill pill--primary">Add employer</button>
+    </form>
+  </div>
+</section>

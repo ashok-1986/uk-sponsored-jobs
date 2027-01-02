@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Salary check · Bridgenauts{% endblock %}
+{% block content %}
+<section class="chapter page-top" id="top">
+  <div class="container">
+    {% include "includes/page_head.html" with eyebrow="Salary check" title="What pay does a Skilled Worker visa need?" lead="Enter an occupation name or a SOC code." %}
+    <form method="get" class="search-bar filter-card">
+      <div class="field"><label for="id_q">Occupation name or SOC code</label><input type="search" id="id_q" name="q" value="{{ query }}" maxlength="100" required></div>
+      <button type="submit" class="pill pill--primary">Check pay</button>
+    </form>
+    {% if query %}
+    <ul class="role-cards">
+      {% for role in roles %}
+      <li class="role-card">
+        <p class="role-card__label">SOC {{ role.code }}</p>
+        <h2 class="t-card-heading">{{ role.title }}</h2>
+        {% if role.status == "not_sponsorable" %}<p class="t-list-copy">This role cannot be sponsored as an entry role.</p>
+        {% elif role.status == "shortage_list_only" %}<p class="t-list-copy">This role can be sponsored only through a shortage list, which has its own rules. Check gov.uk.</p>
+        {% elif role.pay %}
+        <dl class="record">
+          <dt>Going rate for this role</dt><dd>&pound;{{ role.pay.going|floatformat:"0g" }}</dd>
+          <dt>Usual minimum</dt><dd>&pound;{{ role.pay.usual|floatformat:"0g" }}</dd>
+          <dt>New entrant minimum</dt><dd>&pound;{{ role.pay.new|floatformat:"0g" }}</dd>
+        </dl>
+        <p class="t-list-copy">Checked {{ role.pay.checked_on|date:"j F Y" }}. <a class="text-link" href="{{ role.pay.source_url }}" rel="noopener">gov.uk going rates</a></p>
+        {% if role.status == "not_checked" %}<p class="t-list-copy">We have not checked whether this role can be sponsored.</p>{% endif %}
+        {% else %}<p class="t-list-copy">We hold no single going rate for this role. Check gov.uk.</p>{% endif %}
+      </li>
+      {% empty %}
+      <li class="role-card"><p class="t-body">Nothing matches. We search official occupation names, not every job title: try one word, such as software, or the four-digit code.</p></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <div class="side-card mt-48">
+      <h2 class="t-card-heading">Read this before you rely on it</h2>
+      <ul class="t-list-copy">
+        <li>A going rate does not mean a role can be sponsored, or that an employer will pay it.</li>
+        <li>Figures are for a 37.5 hour week. New entrant means, for example, under 26 or a recent graduate.</li>
+        <li>Some healthcare and teaching jobs use national pay scales, and some people qualify for other lower rates.</li>
+        {% for floor in floors %}<li><a class="text-link" href="{{ floor.source_url }}" rel="noopener">{% if floor.key == "general" %}General{% else %}New entrant{% endif %} threshold &pound;{{ floor.amount|floatformat:"0g" }}</a>, checked {{ floor.checked_on|date:"j F Y" }}.</li>{% endfor %}
+        <li>Contains public sector information licensed under the Open Government Licence v3.0.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% include "includes/licence_note.html" %}
+{% endblock %}

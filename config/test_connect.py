@@ -24,19 +24,19 @@ class MenuTests(TestCase):
         return re.findall(r">([^<>]+)</a>", nav)
 
     def test_a_visitor_sees_both_doors(self):
-        self.assertEqual(self.menu(), ["Your roles", "Part-time", "Sponsors", "Check an employer", "CV check"])
+        self.assertEqual(self.menu(), ["Your roles", "Part-time", "Sponsors", "Check an employer", "How it works", "CV check"])
 
     def test_the_full_time_door(self):
         self.client.force_login(student())
-        self.assertEqual(self.menu(), ["Your roles", "Check an employer", "Sponsors", "CV check"])
+        self.assertEqual(self.menu(), ["Your roles", "Check an employer", "Sponsors", "How it works", "CV check"])
 
     def test_the_part_time_door(self):
         self.client.force_login(student("part_time"))
-        self.assertEqual(self.menu(), ["Part-time", "Your roles", "CV check"])
+        self.assertEqual(self.menu(), ["Part-time", "Your roles", "How it works", "CV check"])
 
     def test_an_account_with_no_profile_sees_everything(self):
         self.client.force_login(User.objects.create_user("staff@example.test", "a-long-password-123"))
-        self.assertEqual(len(self.menu()), 5)
+        self.assertEqual(len(self.menu()), 6)
 
     def test_the_employer_check_marks_itself_current(self):
         self.assertContains(self.client.get(reverse("jobs:employer_check")), 'aria-current="page">Check an employer</a>')
@@ -133,12 +133,12 @@ class HiddenPageTests(TestCase):
         self.assertIn(reverse("free_tools:visa_runway"), html.split('<main id="main"')[1].split("</main>")[0])
 
     def test_nothing_links_to_vacancies_while_there_are_none(self):
-        for name in ("home", "jobs:shortlist", "jobs:role_discover", "jobs:search"):
+        for name in ("home", "jobs:shortlist", "jobs:role_discover"):
             self.assertNotContains(self.client.get(reverse(name)), reverse("jobs:vacancy_list"))
 
-    def test_the_empty_vacancy_page_says_why_and_points_to_your_roles(self):
+    def test_the_empty_vacancy_page_says_why_and_points_to_the_directory(self):
         response = self.client.get(reverse("jobs:vacancy_list"), {"q": "python"})
-        self.assertContains(response, "No open roles yet. We are adding employers.")
+        self.assertContains(response, "No live vacancies yet. Use the directory to find employers to approach.")
         main = response.content.decode().split('<main id="main"')[1].split("</main>")[0]
-        self.assertIn(f'<a class="pill pill--primary" href="{reverse("jobs:role_discover")}">Your roles</a>', main)
+        self.assertIn(f'<a class="pill pill--primary" href="{reverse("jobs:search")}">Sponsor directory</a>', main)
         self.assertNotContains(response, 'name="employment_type"')

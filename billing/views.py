@@ -41,10 +41,17 @@ def get_sumup_client():
 @login_not_required
 @require_GET
 def pricing(request):
+    def plan(tier):
+        spec = TIERS[tier]
+        return {"tier": tier, "name": tier.label, "price": display_price(tier), "buyable": spec.buyable,
+                "points": [line.format(free=FREE_EMPLOYERS, paid=PAID_EMPLOYERS) for line in spec.points]}
+
     return render(request, "billing/pricing.html", {
+        "free": plan(Tier.FREE),
+        "plans": [plan(tier) for tier in (Tier.ENTRY, Tier.DIRECTION, Tier.CONVERSION)],
+        "has_entry": EntitlementService.can_access(EntitlementService.tier_for(request.user), "shortlist"),
+        "beta": settings.BETA_GRANTS,
         "entry_price": display_price(Tier.ENTRY),
-        "free_employers": FREE_EMPLOYERS,
-        "paid_employers": PAID_EMPLOYERS,
         "card": feedback.card(request, "pricing", f"Would you pay {display_price(Tier.ENTRY)} for this?"),
     })
 

@@ -93,7 +93,7 @@ class SketchStateTests(TestCase):
         self.assert_one_sketch(html, lazy=True)
         html = self.client.get(reverse("jobs:cv_pack")).content.decode()
         self.assertIn("We do not store your CV.", html)
-        self.assert_one_sketch(html, lazy=False)
+        self.assert_one_sketch(html, lazy=True)  # below the form, so below the first screen on a phone
 
     def test_the_404_page_has_one_button(self):
         response = self.client.get("/no-such-page/")

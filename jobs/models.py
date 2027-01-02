@@ -97,3 +97,26 @@ class AiUsage(models.Model):
     class Meta:
         db_table = "ai_usage"
         unique_together = ["user", "day"]
+
+
+class SavedEmployer(models.Model):
+    """An employer a student keeps. Keyed on name and town: register ids change at each load."""
+
+    class Status(models.TextChoices):
+        TO_APPROACH = "to_approach", "To approach"
+        APPROACHED = "approached", "Approached"
+        INTERVIEWING = "interviewing", "Interviewing"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_employers")
+    name = models.CharField(max_length=500)
+    normalised_name = models.CharField(max_length=500)
+    town = models.CharField(max_length=200, blank=True, default="")
+    status = models.CharField(max_length=12, choices=Status, default=Status.TO_APPROACH)
+    next_step = models.CharField("next step", max_length=200, blank=True, default="")
+    prep_done = models.JSONField("preparation steps ticked", default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "saved_employers"
+        ordering = ["-created_at", "-pk"]
+        constraints = [models.UniqueConstraint(fields=["user", "normalised_name", "town"], name="saved_employer_once")]
