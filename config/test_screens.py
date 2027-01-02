@@ -1,4 +1,6 @@
 """Shared pieces of the signed-in screens."""
+from urllib.parse import parse_qs, urlsplit
+
 from django.template.loader import render_to_string
 from django.test import TestCase
 from django.urls import reverse
@@ -32,3 +34,12 @@ class ScreenPieceTests(TestCase):
         self.assertEqual(cards.count("<li"), 1)
         self.assertIn("https://www.jobs.nhs.uk/candidate/search/results?keyword=barista", cards)
         self.assertNotIn("\u00a3", cards)
+
+
+class QuickFitTests(TestCase):
+    def test_a_signed_out_visitor_keeps_the_typed_values_through_the_login_gate(self):
+        self.assertContains(self.client.get(reverse("home")), f'action="{reverse("jobs:role_discover")}"')
+        response = self.client.get(reverse("jobs:role_discover"), {"degree": "Data", "city": "Leeds"})
+        url = urlsplit(response["Location"])
+        self.assertEqual(url.path, reverse("login"))
+        self.assertEqual(parse_qs(url.query)["next"], [f"{reverse('jobs:role_discover')}?degree=Data&city=Leeds"])

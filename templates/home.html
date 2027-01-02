@@ -45,6 +45,28 @@
   </div>
 </section>
 
+{# Quick fit check: a form only. Signed out, the login gate keeps the typed values in ?next=. #}
+<section class="task-section" aria-labelledby="fit-title">
+  <div class="container">
+    <form class="filter-card fit-check" method="get" action="{% url 'jobs:role_discover' %}">
+      <h2 class="t-card-heading" id="fit-title">Quick fit check</h2>
+      <fieldset class="chips">
+        <legend class="sr-only">Kind of work</legend>
+        <label><input type="radio" name="mode" value="full_time" checked> Full-time with sponsorship</label>
+        <label><input type="radio" name="mode" value="part_time"> Part-time while studying</label>
+      </fieldset>
+      <div class="search-bar fit-check__fields">
+        <div class="field"><label for="id_degree">Your degree</label><input type="text" id="id_degree" name="degree" maxlength="200" required></div>
+        <div class="field"><label for="id_skills">Key strength</label><input type="text" id="id_skills" name="skills" maxlength="200"></div>
+        <div class="field"><label for="id_city">UK city</label>
+          <select id="id_city" name="city"><option value="">Choose a city</option>{% for c in cities %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></div>
+        <button type="submit" class="pill pill--primary">See my roles</button>
+      </div>
+      {% if not user.is_authenticated %}<p class="t-list-copy">You will log in first, then see your results.</p>{% endif %}
+    </form>
+  </div>
+</section>
+
 {# 2. The problem, in the words students use. #}
 <section class="task-section" aria-labelledby="problem-title">
   <div class="container landing-block">
@@ -62,7 +84,8 @@
 {# 3. Trust: where the data comes from, said plainly. #}
 <section class="task-section" aria-labelledby="source-title">
   <div class="container">
-    <h2 class="visually-hidden" id="source-title">Where the list comes from</h2>
+    <h2 class="t-card-heading" id="source-title">Grounded in official data</h2>
+    {% include "includes/stat_strip.html" %}
     <ul class="trust-strip t-card-copy">
       <li>Employer data comes from the gov.uk Register of Licensed Sponsors.</li>
       {% if facts %}<li>Register published: {{ facts.register_published_on_label }}. {{ facts.unique_entries_label }} organisations on it.</li>{% endif %}

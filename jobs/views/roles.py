@@ -13,6 +13,7 @@ from jobs.models import Vacancy
 from reference.models import LaunchRole, SocOccupation, SocSicMap
 from reference.role_status import NOT_CHECKED, SHOWS_EMPLOYERS, public_status
 from sponsors.models import CompaniesHouseMatch, Sponsor
+from sponsors.normalise import clean_city
 from sponsors.verdict import register_date
 from billing.tiers import EntitlementService, Tier, display_price
 from jobs.services import RoleDiscoveryService, ShortlistService
@@ -45,7 +46,7 @@ def role_discover(request):
         family.shows_employers = family.status in SHOWS_EMPLOYERS
 
     open_codes = [family.code for family in role_families if family.shows_employers]
-    city = profile.city if profile else ""
+    city = clean_city(request.GET.get("city", "")) or (profile.city if profile else "")
     stats = []
     if role_families:
         published = register_date()
