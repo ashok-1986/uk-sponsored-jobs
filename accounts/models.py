@@ -62,6 +62,15 @@ class Profile(models.Model):
     # Both self-entered. We do not track real hours.
     course_level = models.CharField("course level", max_length=12, choices=CourseLevel, blank=True, default="", db_default="")
     term_hours_per_week = models.PositiveSmallIntegerField("hours you work a week in term time", null=True, blank=True)
+    university = models.CharField(max_length=200, blank=True, default="", db_default="")
+    relocate_cities = models.CharField("cities you would move to (comma-separated)", max_length=200,
+                                       blank=True, default="", db_default="")
+    graduation_month = models.DateField("expected graduation month", null=True, blank=True)
+    # Email alerts: opt in, off until ticked.
+    alert_new_sponsors = models.BooleanField("weekly email of new licensed sponsors in my cities",
+                                             default=False, db_default=False)
+    alert_threshold = models.BooleanField("notes when visa salary thresholds change", default=False, db_default=False)
+    alerted_ingest_id = models.PositiveIntegerField(null=True, blank=True)  # last register version covered
     role_codes = models.JSONField(default=list, blank=True)  # SOC 2020 codes the student chose
     # The work-style quiz: six scores and when it was taken. The answers themselves are never stored.
     interest_scores = models.JSONField(null=True, blank=True)

@@ -13,6 +13,7 @@ from billing.models import Entitlement
 from billing.tiers import Tier
 from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
 from accounts.forms import HoursForm, LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
+from accounts.alerts import active_ingest_id, read_unsubscribe
 from accounts.hours import hours_cell
 from jobs.saved import with_register
 from accounts.models import Profile, User
@@ -132,13 +133,29 @@ def profile(request):
     details = own_profile(request.user)
     form = ProfileForm(request.POST if request.method == "POST" else None, instance=details)
     if request.method == "POST" and form.is_valid():
+        if "alert_new_sponsors" in form.changed_data and form.cleaned_data["alert_new_sponsors"]:
+            details.alerted_ingest_id = active_ingest_id()  # the first email covers only what is added from now
         form.save()
         return redirect("account")
     part_time = details.mode == Profile.Mode.PART_TIME
     return render(request, "accounts/profile.html", {
         "form": form, "mode_label": details.get_mode_display(),
         "switch_to": Profile.Mode.FULL_TIME if part_time else Profile.Mode.PART_TIME,
+        "extras_on": settings.PROFILE_EXTRAS_ENABLED, "alerts_on": settings.ALERTS_ENABLED,
     })
+
+
+@login_not_required
+@require_http_methods(["GET", "POST"])
+def unsubscribe(request, token):
+    """From the link in an alert email. Works signed out. Only the button changes anything: scanners open links."""
+    pk = read_unsubscribe(token)
+    if pk is None:
+        raise Http404
+    done = request.method == "POST"
+    if done:
+        Profile.objects.filter(user_id=pk).update(alert_new_sponsors=False, alert_threshold=False)
+    return render(request, "accounts/unsubscribe.html", {"done": done})
 
 
 @login_required
@@ -306,7 +323,8 @@ def export_data(request):
         "email": user.email,
         "profile": {name: getattr(details, name) for name in (
             "mode", "degree", "skills", "city", "experience", "visa_end_date", "role_codes",
-            "course_level", "term_hours_per_week",
+            "course_level", "term_hours_per_week", "university", "relocate_cities", "graduation_month",
+            "alert_new_sponsors", "alert_threshold",
             "interest_scores", "interest_taken_at", "created_at", "updated_at")},
         "feedback": list(user.feedback.values("page", "answer", "text", "created_at")),
         "payments": list(user.orders.values("tier", "amount_pence", "status", "created_at")),
