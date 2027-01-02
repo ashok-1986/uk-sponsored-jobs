@@ -3,59 +3,65 @@
 {% block title %}Part-time roles while you study · Bridgenauts{% endblock %}
 {% block content %}
 
-<section class="hero-screen hero-screen--short" id="top">
+<section class="chapter page-top" id="top">
   <div class="container">
-      {% url 'jobs:role_discover' as crumb_url %}
-      {% include "includes/breadcrumb.html" with section="Your roles" section_url=crumb_url page="Part-time roles" %}
-    <div class="hero">
-      <p class="eyebrow">Part-time while you study</p>
-      <h1 class="t-display">Find part-time roles that fit your degree.</h1>
-      <p class="t-lead hero-lead">Pick a role, and add your town if you like, to open a part-time search on NHS Jobs. These are NHS roles only, so also check your university's jobs board. The employer does not need a sponsor licence for part-time work within your visa hours.</p>
-      <p class="t-body">Part-time work that does not need a sponsor includes campus jobs, vacation work and hourly roles. Your visa limits your hours, and the limit can differ between term time and vacations. Check your visa conditions and your university. We do not list or check jobs.</p>
-      <form class="search-form search-form--single" method="get" action="{% url 'jobs:part_time' %}">
-        {% if role %}<input type="hidden" name="role" value="{{ role.slug }}">{% endif %}
-        <div class="search-form__row">
-          <label class="search-form__label" for="id_town">Town or city (optional)</label>
-          <input type="text" class="search-form__input" id="id_town" name="town" value="{{ town }}" maxlength="60" placeholder="e.g. Milton Keynes" autocomplete="off">
-        </div>
-        <div class="search-form__actions">
-          <button type="submit" class="pill pill--primary">Update my searches</button>
-          {% if town %}
-          <a href="{% url 'jobs:part_time' %}" class="text-link t-list-copy">Clear</a>
-          {% endif %}
-        </div>
-      </form>
-      {% if user.is_authenticated %}
-      {% if user.profile.mode == "part_time" %}
-      {% include "partials/door_links.html" with switch_to="full_time" %}
-      {% else %}
-      {% include "partials/door_links.html" %}
-      {% endif %}
-      {% endif %}
-    </div>
+    {% url 'jobs:role_discover' as crumb_url %}
+    {% include "includes/breadcrumb.html" with section="Your roles" section_url=crumb_url page="Part-time roles" %}
+    {% include "includes/page_head.html" with eyebrow="Part-time while you study" title="Find part-time roles that fit your degree." lead="Open a part-time search on NHS Jobs. Most part-time student jobs do not need the employer to hold a sponsor licence." %}
+    <form class="search-bar filter-card" method="get" action="{% url 'jobs:part_time' %}">
+      {% if role %}<input type="hidden" name="role" value="{{ role.slug }}">{% endif %}
+      <div class="field">
+        <label for="id_q">Keyword (optional)</label>
+        <input type="search" id="id_q" name="q" value="{{ keyword }}" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="id_town">Town or city (optional)</label>
+        <input type="text" id="id_town" name="town" value="{{ town }}" maxlength="60" autocomplete="off">
+      </div>
+      <button type="submit" class="pill pill--primary">Update my searches</button>
+    </form>
+    {% if town or keyword %}<a href="{% url 'jobs:part_time' %}" class="text-link t-list-copy">Clear</a>{% endif %}
+    {% if user.is_authenticated %}
+    {% if user.profile.mode == "part_time" %}
+    {% include "partials/door_links.html" with switch_to="full_time" %}
+    {% else %}
+    {% include "partials/door_links.html" %}
+    {% endif %}
+    {% endif %}
   </div>
 </section>
 
 <section class="chapter">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">{% if role %}Linked to {{ role.title }}{% else %}Roles students ask for{% endif %}</p>
-      <h2 class="t-heading section-head__title">{{ searches|length }} roles, one search each.</h2>
-      <p class="section-head__support">Each link opens a part-time search{% if town %} within 20 miles of {{ town }}{% endif %} in a new tab. We do not run the search, list the jobs or check the employer.</p>
-    </div>
-    <ul class="results-list">
-      {% for s in searches %}
-      <li class="result-item result-item--search">
-        <div class="result-item__main">
-          <h3 class="result-item__name">{{ s.role }}</h3>
-        </div>
-        <div class="form-actions">
+  <div class="container two-col">
+    <div>
+      <div class="section-head">
+        <p class="eyebrow">{% if keyword %}Your keyword{% elif role %}Linked to {{ role.title }}{% else %}Roles students ask for{% endif %}</p>
+        <h2 class="t-heading section-head__title">{{ searches|length }} role{{ searches|length|pluralize }}, one search each.</h2>
+        <p class="section-head__support">Each link opens a part-time search{% if town %} within 20 miles of {{ town }}{% endif %} in a new tab. We do not run the search, list the jobs or check the employer. These are NHS roles only.</p>
+      </div>
+      <ul class="results-list role-cards">
+        {% for s in searches %}
+        <li class="role-card">
+          <h3 class="t-card-heading">{{ s.role }}</h3>
           <a class="pill pill--secondary" href="{{ s.nhs }}" target="_blank" rel="noopener noreferrer" aria-label="Part-time {{ s.role }} jobs on NHS Jobs, opens in a new tab">NHS Jobs <span aria-hidden="true">&nbsp;↗</span></a>
-        </div>
-      </li>
-      {% endfor %}
-    </ul>
-    <p class="t-body">Many universities also advertise student part-time roles on their own jobs board, so check yours too.</p>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="t-body">Campus jobs, vacation work and hourly roles are often on your university's own jobs board, so check yours too.</p>
+    </div>
+    <aside class="side-card" aria-labelledby="rules-title">
+      <h2 id="rules-title" class="t-card-heading">Student visa work rules</h2>
+      <p class="t-list-copy">Checked against GOV.UK on 2 January 2027. Rules change, so confirm with your university.</p>
+      <ul class="t-list-copy">
+        <li>On a full-time degree-level course at a university with a track record of compliance, the Immigration Rules allow up to 20 hours a week in term time, and full-time work in vacations.</li>
+        <li>Your own visa lists what you can and cannot do. Check it, and ask your university's international student office, before you start.</li>
+        <li>Your university sets the term and vacation dates. Ask which dates apply to your course, including any dissertation period.</li>
+        <li>You cannot be self-employed, and some jobs, such as professional sportsperson or sports coach, are not allowed.</li>
+        <li>Most part-time student jobs do not need the employer to hold a sponsor licence. They will still check your right to work.</li>
+        <li>Be wary of any advert that asks you to pay for training or a fee before you can start.</li>
+      </ul>
+      <p class="t-list-copy">Sources: <a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student" target="_blank" rel="noopener noreferrer">Immigration Rules: Appendix Student</a> and <a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener noreferrer">Student visa on GOV.UK</a>.</p>
+    </aside>
   </div>
 </section>
 
@@ -70,25 +76,6 @@
        srcset="{% static 'images/sketches/street-front-800.webp' %} 800w, {% static 'images/sketches/street-front-1600.webp' %} 1600w"
        sizes="(min-width: 1280px) 1200px, 100vw" width="1600" height="846" loading="lazy" decoding="async" alt="">
 </figure>
-
-<section class="chapter">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">Before you accept a job</p>
-      <h2 class="t-heading section-head__title">Your Student visa sets your hours.</h2>
-      <p class="section-head__support">Checked against GOV.UK on 10 December 2026. Rules change, so confirm with your university.</p>
-    </div>
-    <ul class="t-list-copy">
-      <li>On a full-time degree-level course at a university with a track record of compliance, the Immigration Rules allow up to 20 hours a week in term time, and full-time work in vacations.</li>
-      <li>Your own visa lists what you can and cannot do. Check it, and ask your university's international student office, before you start.</li>
-      <li>Your university sets the term and vacation dates. Ask which dates apply to your course, including any dissertation period.</li>
-      <li>You cannot be self-employed, and some jobs, such as professional sportsperson or sports coach, are not allowed.</li>
-      <li>A part-time employer does not need a sponsor licence to hire you within these limits. They will still check your right to work.</li>
-      <li>Be wary of any advert that asks you to pay for training or a fee before you can start.</li>
-    </ul>
-    <p class="t-body">Sources: <a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student" target="_blank" rel="noopener noreferrer">Immigration Rules: Appendix Student</a> and <a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener noreferrer">Student visa on GOV.UK</a>.</p>
-  </div>
-</section>
 
 <section class="chapter chapter--closing">
   <div class="container">

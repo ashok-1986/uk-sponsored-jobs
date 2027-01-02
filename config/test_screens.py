@@ -25,3 +25,10 @@ class ScreenPieceTests(TestCase):
 
     def test_a_role_code_in_search_goes_to_the_shortlist_not_the_directory(self):
         self.assertContains(self.client.get(reverse("jobs:search")), f'action="{reverse("jobs:shortlist")}"')
+
+    def test_the_part_time_page_offers_only_real_search_links(self):
+        response = self.client.get(reverse("jobs:part_time"), {"q": "Barista", "town": "Leeds"})
+        cards = response.content.decode().split('class="results-list role-cards"')[1].split("</ul>")[0]
+        self.assertEqual(cards.count("<li"), 1)
+        self.assertIn("https://www.jobs.nhs.uk/candidate/search/results?keyword=barista", cards)
+        self.assertNotIn("\u00a3", cards)
