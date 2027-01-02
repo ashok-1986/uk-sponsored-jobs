@@ -87,6 +87,18 @@ class Vacancy(models.Model):
         return "–".join(pounds) + " per year" if pounds else ""
 
 
+class AiUsage(models.Model):
+    """AI calls per user per day. Counts only: no CV text is stored."""
+    # The count outlives the account, without the link, so deleting a user cannot free up the daily cap.
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="ai_usage")
+    day = models.DateField()
+    calls = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "ai_usage"
+        unique_together = ["user", "day"]
+
+
 class SavedEmployer(models.Model):
     """An employer a student keeps. Keyed on name and town: register ids change at each load."""
 
