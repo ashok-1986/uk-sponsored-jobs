@@ -28,7 +28,10 @@ def role_discover(request):
     """Role discovery: degree + skills → 3–5 role families with SOC codes + reasoning."""
     degree = request.GET.get("degree", "").strip()
     skills = request.GET.get("skills", "").strip()
-    mode = request.GET.get("mode", "full_time")  # full_time or part_time
+    mode = "part_time" if request.GET.get("mode") == "part_time" else "full_time"
+    # Part-time matching needs a skill. With a degree only, send them to the part-time searches.
+    if mode == "part_time" and request.GET.get("degree", "").strip() and not skills:
+        return redirect("jobs:part_time")
 
     profile = Profile.objects.filter(user=request.user).first() if request.user.is_authenticated else None
     prefilled = False
@@ -86,6 +89,8 @@ def save_degree(request):
         return HttpResponseBadRequest()
     form.save()
     again = {"degree": form.cleaned_data["degree"], "skills": request.POST.get("skills", "")}
+    if request.POST.get("mode") == "part_time":
+        again["mode"] = "part_time"
     return redirect(f"{reverse('jobs:role_discover')}?{urlencode(again)}")
 
 
