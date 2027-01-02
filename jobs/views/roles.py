@@ -13,6 +13,7 @@ from jobs.models import Vacancy
 from reference.models import LaunchRole, SocOccupation, SocSicMap
 from reference.role_status import NOT_CHECKED, SHOWS_EMPLOYERS, public_status
 from sponsors.models import CompaniesHouseMatch, Sponsor
+from sponsors.verdict import register_date
 from billing.tiers import EntitlementService, Tier, display_price
 from jobs.services import RoleDiscoveryService, ShortlistService
 
@@ -43,8 +44,22 @@ def role_discover(request):
         family.status = public_status(family.code)
         family.shows_employers = family.status in SHOWS_EMPLOYERS
 
+    open_codes = [family.code for family in role_families if family.shows_employers]
+    city = profile.city if profile else ""
+    stats = []
+    if role_families:
+        published = register_date()
+        nearby = ShortlistService().count_employers(open_codes, city, "") if city and open_codes else None
+        stats = [
+            ("Roles matched", len(role_families), "From your degree and skills"),
+            ("Sponsors near you", nearby, f"In {city}, for these roles"),
+            ("Register published", published and f"{published.day} {published:%b %Y}", "Latest gov.uk file we loaded"),
+        ]
+
     context = {
-        "open_codes": [family.code for family in role_families if family.shows_employers],
+        "stats": stats,
+        "city": city,
+        "open_codes": open_codes,
         "searched": searched,
         "prefilled": prefilled,
         "offer_save": bool(profile and degree and degree != profile.degree and len(degree) <= 200),
