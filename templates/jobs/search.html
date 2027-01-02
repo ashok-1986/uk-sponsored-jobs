@@ -78,7 +78,7 @@
       <h2 class="t-card-heading">{{ total|floatformat:"g" }} register entr{{ total|pluralize:"y,ies" }} found</h2>
       {% if results %}
       <table class="row-table">
-        <thead><tr><th scope="col">Organisation</th><th scope="col">City</th><th scope="col">Route</th><th scope="col">Rating</th><th scope="col">Companies House match</th></tr></thead>
+        <thead><tr><th scope="col">Organisation</th><th scope="col">City</th><th scope="col">Route</th><th scope="col">Rating</th><th scope="col">Companies House match</th>{% if saved_on %}<th scope="col">Save</th>{% endif %}</tr></thead>
         <tbody>
           {% for sponsor in results %}
           <tr>
@@ -93,6 +93,7 @@
               {% elif match.company_number %}{{ match.company_name }}{% else %}No Companies House match{% endif %}
               {% endwith %}
             </td>
+            {% if saved_on %}<td>{% include "includes/save_button.html" with sponsor_id=sponsor.pk label=sponsor.organisation_name %}</td>{% endif %}
           </tr>
           {% endfor %}
         </tbody>
@@ -106,7 +107,8 @@
       <div class="side-card">
         <h3 class="t-card-heading">Check your going rate before applying</h3>
         <p class="t-list-copy">A check by occupation code against gov.uk going rates.</p>
-        <p><span class="status-pill">Coming soon</span></p>
+        {% if pay_on %}<p><a class="pill pill--secondary" href="{% url 'jobs:pay_check' %}">Check pay</a></p>
+        {% else %}<p><span class="status-pill">Coming soon</span></p>{% endif %}
       </div>
     </div>
   </div>
