@@ -42,6 +42,9 @@ BETA_GRANTS = os.environ.get("BETA_GRANTS", "").strip().lower() not in {"0", "fa
 QUIZ_ENABLED = os.environ.get("QUIZ_ENABLED", "").strip().lower() in {"1", "true", "yes"}
 # For fun only, and off unless switched on.
 NUMEROLOGY_ENABLED = os.environ.get("NUMEROLOGY_ENABLED", "").strip().lower() in {"1", "true", "yes"}
+
+# On unless set to "0": the self-entered term-time hours on the dashboard, shortlist and part-time page.
+HOURS_TRACKER_ENABLED = os.environ.get("HOURS_TRACKER_ENABLED", "1").strip() != "0"
 ALLOWED_HOSTS = env("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 # Render sets this to the service's own *.onrender.com host, handy for a smoke test before DNS.
 if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):

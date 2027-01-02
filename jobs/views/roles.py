@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 from accounts import feedback
+from accounts.hours import hours_cell
 from accounts.models import Profile
 from jobs.models import Vacancy
 from reference.models import LaunchRole, SocOccupation, SocSicMap
@@ -151,6 +152,7 @@ def shortlist(request):
             ("Matching employers", service.count_employers(open_codes, location, band) if open_codes else None,
              "One for each name and town"),
             ("Register published", published and f"{published.day} {published:%b %Y}", "Latest gov.uk file we loaded"),
+            *filter(None, [hours_cell(profiles.first())]),
         ],
         "shortlist_items": shortlist_items,
         "total": service.count_employers(open_codes, location, band),

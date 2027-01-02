@@ -54,6 +54,14 @@ class Profile(models.Model):
 
     experience = models.CharField("experience level", max_length=12, choices=Experience, blank=True, default="", db_default="")
     visa_end_date = models.DateField(null=True, blank=True)
+
+    class CourseLevel(models.TextChoices):
+        DEGREE = "degree", "Degree level or above"
+        BELOW_DEGREE = "below_degree", "Below degree level"
+
+    # Both self-entered. We do not track real hours.
+    course_level = models.CharField("course level", max_length=12, choices=CourseLevel, blank=True, default="", db_default="")
+    term_hours_per_week = models.PositiveSmallIntegerField("hours you work a week in term time", null=True, blank=True)
     role_codes = models.JSONField(default=list, blank=True)  # SOC 2020 codes the student chose
     # The work-style quiz: six scores and when it was taken. The answers themselves are never stored.
     interest_scores = models.JSONField(null=True, blank=True)

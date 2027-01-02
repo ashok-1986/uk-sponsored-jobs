@@ -14,6 +14,7 @@ urlpatterns = [
     path("account/export/", views.export_data, name="export_data"),
     path("account/delete/", views.delete_account, name="delete_account"),
     path("feedback/<str:page>/", feedback.give, name="feedback"),
+    path("account/hours/", views.save_hours, name="save_hours"),
     path("account/door/", views.switch_door, name="switch_door"),
     path("password-reset/", views.PasswordResetView.as_view(), name="password_reset"),
     path("password-reset/sent/", views.password_reset_done, name="password_reset_done"),

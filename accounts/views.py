@@ -6,13 +6,14 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from billing.models import Entitlement
 from billing.tiers import Tier
 from accounts.emails import VERIFY_MAX_AGE, VERIFY_SALT, VERIFY_SESSION_KEY, send_already_registered, send_verification
-from accounts.forms import LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
+from accounts.forms import HoursForm, LoginForm, NewPasswordForm, ProfileForm, RegisterForm, ResetForm
+from accounts.hours import hours_cell
 from accounts.models import Profile, User
 from accounts.security import audit, client_ip, over_limit, private_hash, rate_limited
 from free_tools.views import SOON_DAYS, days_until
@@ -160,6 +161,7 @@ def account(request):
         "stats": [
             ("Visa days left", days_left if days_left is not None and days_left >= 0 else None, "From the date you entered"),
             ("Profile", completeness, "Degree, skills, city and experience"),
+            *filter(None, [hours_cell(profile)]),
         ],
         "profile": profile,
         "complete": bool(profile.city and profile.degree),
@@ -169,6 +171,18 @@ def account(request):
         "saved_roles": SocOccupation.objects.filter(code__in=profile.role_codes).order_by("title"),
         "switch_to": Profile.Mode.FULL_TIME if part_time else Profile.Mode.PART_TIME,
     })
+
+
+@login_required
+@require_POST
+def save_hours(request):
+    if not settings.HOURS_TRACKER_ENABLED:
+        raise Http404
+    form = HoursForm(request.POST, instance=own_profile(request.user))
+    if not form.is_valid():
+        return HttpResponseBadRequest()
+    form.save()
+    return redirect("jobs:part_time")
 
 
 @login_required
@@ -272,6 +286,7 @@ def export_data(request):
         "email": user.email,
         "profile": {name: getattr(details, name) for name in (
             "mode", "degree", "skills", "city", "experience", "visa_end_date", "role_codes",
+            "course_level", "term_hours_per_week",
             "interest_scores", "interest_taken_at", "created_at", "updated_at")},
         "feedback": list(user.feedback.values("page", "answer", "text", "created_at")),
         "payments": list(user.orders.values("tier", "amount_pence", "status", "created_at")),

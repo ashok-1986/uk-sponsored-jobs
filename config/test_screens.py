@@ -2,7 +2,7 @@
 from urllib.parse import parse_qs, urlsplit
 
 from django.template.loader import render_to_string
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import User
@@ -85,3 +85,19 @@ class YourDataTests(TestCase):
         Order.objects.create(user=self.user, tier="entry", amount_pence=999)
         self.assertContains(self.client.post(reverse("delete_account"), {"password": PASSWORD}), "payment record")
         self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+
+
+class HoursTests(TestCase):
+    def setUp(self):
+        self.client.force_login(make_user(email="hours@example.test"))
+
+    def test_hours_are_shown_against_the_cap_for_the_course_level(self):
+        self.client.post(reverse("save_hours"), {"course_level": "below_degree", "term_hours_per_week": "12"})
+        response = self.client.get(reverse("account"))
+        self.assertContains(response, "12 / 10")
+        self.assertContains(response, "You entered this. That is over your limit.")
+
+    @override_settings(HOURS_TRACKER_ENABLED=False)
+    def test_switched_off_there_is_no_picker_and_no_save(self):
+        self.assertNotContains(self.client.get(reverse("jobs:part_time")), "Save my hours")
+        self.assertEqual(self.client.post(reverse("save_hours"), {}).status_code, 404)

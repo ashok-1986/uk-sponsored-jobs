@@ -74,6 +74,15 @@ class ProfileForm(NoColon, forms.ModelForm):
         self.fields["city"].choices = [("", "Not set"), *((city, city) for city in cities)]
 
 
+class HoursForm(NoColon, forms.ModelForm):
+    term_hours_per_week = forms.IntegerField(required=False, min_value=0, max_value=80,
+                                             label="Hours you work a week in term time")
+
+    class Meta:
+        model = Profile
+        fields = ["course_level", "term_hours_per_week"]
+
+
 class LoginForm(NoColon, AuthenticationForm):
     # One message for an unknown email and a wrong password, so neither reveals which accounts exist.
     error_messages = {
