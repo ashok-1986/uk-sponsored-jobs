@@ -5,7 +5,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Q
 
-from accounts.alerts import LISTED, active_ingest_id, new_sponsors, unsubscribe_link
+from accounts.alerts import LISTED, new_sponsors, unsubscribe_link
 from accounts.emails import send
 from accounts.models import Profile
 
@@ -23,7 +23,6 @@ class Command(BaseCommand):
         if options["send"] and not settings.SITE_URL:
             raise CommandError("Set SITE_URL first: every email needs a working unsubscribe link.")
         note = Path(options["threshold_text"]).read_text(encoding="utf-8").strip() if options["threshold_text"] else ""
-        active = active_ingest_id()
         digests = notes = failed = 0
         people = Profile.objects.select_related("user").filter(
             Q(alert_new_sponsors=True) | Q(alert_threshold=True),
@@ -36,7 +35,7 @@ class Command(BaseCommand):
                 return not options["send"] or send(subject, body, profile.user.email)
 
             if profile.alert_new_sponsors:
-                names = new_sponsors(profile)
+                names, covered = new_sponsors(profile)
                 ok = True
                 if names:
                     more = f"\nand {len(names) - LISTED} more" if len(names) > LISTED else ""
@@ -47,7 +46,7 @@ class Command(BaseCommand):
                     digests += ok
                     failed += not ok
                 if ok and options["send"]:
-                    Profile.objects.filter(pk=profile.pk).update(alerted_ingest_id=active)
+                    Profile.objects.filter(pk=profile.pk).update(alerted_ingest_id=covered)
             if note and profile.alert_threshold:
                 ok = deliver("Visa salary threshold update", note)
                 notes += ok
