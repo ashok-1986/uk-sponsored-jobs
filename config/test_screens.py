@@ -51,3 +51,13 @@ class QuickFitTests(TestCase):
         response = self.client.post(gate, {"username": "fit@example.test", "password": PASSWORD})
         self.assertRedirects(response, f"{reverse('jobs:role_discover')}?degree=Data&city=Leeds",
                              fetch_redirect_response=False)
+
+
+class ShortlistScreenTests(TestCase):
+    client_class = MemberClient
+
+    def test_there_is_no_status_or_remove_control_before_saved_employers_exist(self):
+        html = self.client.get(reverse("jobs:shortlist"), {"role_code": "2134"}).content.decode()
+        main = html.split('<main id="main"')[1].split("</main>")[0]
+        self.assertNotIn('name="status"', main)
+        self.assertNotIn("Remove", main)

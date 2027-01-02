@@ -76,3 +76,8 @@
 .fit-check .chips label:has(input:checked) { border-color: var(--color-ink); }
 .fit-check input[type="radio"] { accent-color: var(--color-ink); }
 @media (min-width: 768px) { .fit-check__fields { grid-template-columns: 1fr 1fr 1fr auto; } }
+
+.two-col > aside > * + * { margin-top: var(--space-20); }
+.record { margin: var(--space-16) 0 0; overflow-wrap: anywhere; font: var(--type-list-copy); }
+.record dt { margin-top: var(--space-12); font: 500 0.75rem/1.4 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.record dd { margin: 0; }

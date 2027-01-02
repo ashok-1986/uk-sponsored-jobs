@@ -144,7 +144,14 @@ def shortlist(request):
         town=""
     ).values_list("town", flat=True).distinct().order_by("town")[:100]
 
+    published = register_date()
     context = {
+        "stats": [
+            ("Roles selected", len(selected_roles) or None, "Change them any time"),
+            ("Matching employers", service.count_employers(open_codes, location, band) if open_codes else None,
+             "One for each name and town"),
+            ("Register published", published and f"{published.day} {published:%b %Y}", "Latest gov.uk file we loaded"),
+        ],
         "shortlist_items": shortlist_items,
         "total": service.count_employers(open_codes, location, band),
         "paid": paid,

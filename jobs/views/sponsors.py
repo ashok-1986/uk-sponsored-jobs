@@ -3,7 +3,8 @@ from django.db.models import Count, Q, Case, When, IntegerField
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 from jobs.models import Vacancy
-from reference.models import SocOccupation
+from reference.models import SocOccupation, SocSicMap
+from reference.role_status import SHOWS_EMPLOYERS, public_status
 from accounts.models import Profile
 from sponsors.cities import city_options
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
@@ -143,8 +144,27 @@ def sponsor_detail(request, pk):
     routes = (Sponsor.objects.filter(ingest_id=sponsor.ingest_id, normalised_name=sponsor.normalised_name,
                                      town__iexact=sponsor.town)
               .exclude(route="").values_list("route", flat=True).distinct().order_by("route"))
+    match = getattr(sponsor, "ch_match", None)
+    # The same rule as the shortlist: an A-rated Skilled Worker row, linked by industry code, reviewed roles only.
+    roles = []
+    if match and match.sic_codes and Sponsor.objects.filter(
+            ingest_id=sponsor.ingest_id, normalised_name=sponsor.normalised_name, town__iexact=sponsor.town,
+            route="Skilled Worker", type_rating__startswith="Worker (A").exists():
+        codes = SocSicMap.objects.filter(sic_code__in=match.sic_codes).values_list("soc_id", flat=True)
+        roles = [role for role in SocOccupation.objects.filter(code__in=codes).order_by("title")
+                 if public_status(role.code) in SHOWS_EMPLOYERS]
+    published = register_date()
+    published = published and f"{published.day} {published:%b %Y}"
+    city = sponsor.city or sponsor.town
+    stats = [
+        ("Rating", sponsor.type_rating, "As written on the register"),
+        ("City", city, "From the register address"),
+        ("Routes", len(routes) or None, "Licensed routes for this employer"),
+        ("Matched SOC codes", ", ".join(role.code for role in roles), "From our role data"),
+    ]
     return render(request, "jobs/sponsor_detail.html", {
-        "sponsor": sponsor, "match": getattr(sponsor, "ch_match", None), "routes": routes,
+        "sponsor": sponsor, "match": match, "routes": routes, "roles": roles,
+        "city": city, "published": published, "stats": stats,
     })
 
 

@@ -3,14 +3,12 @@
 {% load static %}
 {% block content %}
 
-<section class="hero-screen" id="top">
+<section class="chapter page-top" id="top">
   <div class="container">
       {% url 'jobs:role_discover' as crumb_url %}
       {% include "includes/breadcrumb.html" with section="Your roles" section_url=crumb_url page="Shortlist" %}
-    <div class="hero">
-      <p class="eyebrow">Your shortlist</p>
-      <h1 class="t-display">Licensed employers for your roles.</h1>
-      <p class="t-lead hero-lead">All are A-rated Skilled Worker sponsors. Clean matches whose main business fits your role come first. The order does not show who is hiring. Questionable matches need checking, and a licence is not a job offer.</p>
+      {% include "includes/page_head.html" with eyebrow="Your shortlist" title="Licensed employers for your roles." lead="All are A-rated Skilled Worker sponsors. The order does not show who is hiring." %}
+      <p class="t-list-copy">Clean matches whose main business fits your role come first. Questionable matches need checking, and a licence is not a job offer.</p>
       <div class="hero-actions">
         {% if selected_roles %}
         <form method="get" action="{% url 'jobs:shortlist' %}" class="form-actions">
@@ -25,8 +23,9 @@
         <a class="pill pill--secondary" href="{% url 'jobs:role_discover' %}">Change roles</a>
         {% if has_vacancies %}<a class="pill pill--secondary" href="{% url 'jobs:vacancy_list' %}">Open roles</a>{% endif %}
       </div>
-      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
-    </div>
+      <p class="t-list-copy">{{ legal.licence_only }}</p>
+      {% include "includes/stat_strip.html" %}
+      <p class="t-list-copy">Saving single employers <span class="status-pill">Coming soon</span></p>
   </div>
 </section>
 
@@ -135,39 +134,25 @@
       {% endif %}
     </div>
 
-    <ul class="results-list">
-      {% for item in shortlist_items %}
-      <li class="result-item">
-        <div class="result-item__main">
-          <h3 class="result-item__name"><a href="{% url 'jobs:sponsor_detail' item.sponsor_id %}">{{ item.organisation_name }}</a></h3>
-          <div class="result-item__meta">
-            <span class="result-item__route t-eyebrow">{{ item.route }}</span>
-            {% if item.town %}
-            <span class="result-item__town t-eyebrow">{{ item.town }}</span>
-            {% endif %}
-            {% if item.county %}
-            <span class="result-item__county t-eyebrow">{{ item.county }}</span>
-            {% endif %}
-          </div>
-        </div>
-        <div class="result-item__band">
-          <span class="band-badge band-badge--{{ item.match_band }} t-eyebrow">{{ item.match_band|title }}</span>
-          {% if item.company_number %}
-          <a href="{% url 'jobs:company_detail' item.company_number %}" class="result-item__company t-body">
-            {{ item.company_name }}
-          </a>
-          {% else %}
-          <span class="result-item__company t-body">No Companies House match</span>
-          {% endif %}
-        </div>
-      </li>
-      {% empty %}
-      <li class="result-item result-item--empty">
-        {% url 'jobs:employer_check' as check_url %}
-        {% include "includes/empty.html" with line="No results. A missing name is not a no." href=check_url button="Check by name" %}
-      </li>
-      {% endfor %}
-    </ul>
+    {% if shortlist_items %}
+    <table class="row-table">
+      <thead><tr><th scope="col">Organisation</th><th scope="col">City</th><th scope="col">Route</th><th scope="col">Companies House match</th></tr></thead>
+      <tbody>
+        {% for item in shortlist_items %}
+        <tr>
+          <th scope="row"><a href="{% url 'jobs:sponsor_detail' item.sponsor_id %}">{{ item.organisation_name }}</a></th>
+          <td data-label="City">{{ item.town|default:item.county|default:"Not listed" }}</td>
+          <td data-label="Route">{{ item.route }}</td>
+          <td data-label="Match"><span class="status-pill">{{ item.match_band|title }}</span>
+            {% if item.company_number %}<a href="{% url 'jobs:company_detail' item.company_number %}">{{ item.company_name }}</a>{% else %}No Companies House match{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    {% url 'jobs:employer_check' as check_url %}
+    {% include "includes/empty.html" with line="No results. A missing name is not a no." href=check_url button="Check by name" %}
+    {% endif %}
 
     {% if total > shortlist_items|length %}
     <p class="t-list-copy results-note">{% if paid %}Showing the first {{ shortlist_items|length }}.{% else %}You are seeing {{ shortlist_items|length }} of {{ total|floatformat:"g" }} matching employers. The {{ entry_price }} plan shows up to {{ paid_employers }}. You can <a href="{% url 'jobs:employer_check' %}">check any employer by name</a> to see whether it holds a sponsor licence.{% endif %}</p>
