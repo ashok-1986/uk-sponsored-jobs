@@ -87,7 +87,6 @@
     {% include "includes/stat_strip.html" %}
     <ul class="trust-strip t-card-copy">
       <li>Employer data comes from the gov.uk Register of Licensed Sponsors.</li>
-      {% if facts %}<li>Register published: {{ facts.register_published_on_label }}. {{ facts.unique_entries_label }} organisations on it.</li>{% endif %}
       <li>Independent. Not linked to the UK government.</li>
       <li><a href="{% url 'free_tools:how_it_works' %}">How the sponsor list works</a></li>
     </ul>
