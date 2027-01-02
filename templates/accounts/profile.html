@@ -1,19 +1,59 @@
 {% extends "base.html" %}
 {% block title %}Your profile · Bridgenauts{% endblock %}
 {% block content %}
-<div class="container">
-  <section class="panel">
+<section class="chapter page-top">
+  <div class="container">
     {% url 'account' as crumb_url %}
     {% include "includes/breadcrumb.html" with section="Account" section_url=crumb_url page="Profile" %}
-    <p class="eyebrow">Your account</p>
-    <h1 class="t-display">Your profile</h1>
-    <p class="t-body">All optional. We use it to fill in your searches. <a href="{% url 'legal:privacy' %}">What we keep and why</a></p>
-    <form method="post" class="form">
-      {% csrf_token %}
-      {{ form }}
-      <button class="pill pill--primary" type="submit">Save profile</button>
-    </form>
-    <p class="t-list-copy"><a class="text-link" href="{% url 'account' %}">Back to your account</a></p>
-  </section>
-</div>
+    {% include "includes/page_head.html" with eyebrow="Your account" title="Your profile" lead="All optional. We use it to fill in your searches." %}
+    <p class="t-list-copy"><a class="text-link" href="{% url 'legal:privacy' %}">What we keep and why</a></p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="container two-col two-col--side-left">
+    <nav class="side-card anchor-list" aria-label="Profile sections">
+      <a href="#matching">01 Matching profile</a>
+      <a href="#work">02 Work type and sponsorship</a>
+      <a href="#account">03 Account details and alerts</a>
+      <a href="#your-data">04 Your data</a>
+    </nav>
+    <div>
+      <div class="side-card" id="matching">
+        <h2 class="t-card-heading">01 Matching profile</h2>
+        <form method="post" class="form" id="profile-form">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          {% for field in form %}{% if field.name != "visa_end_date" %}<div class="field">{{ field.label_tag }}{{ field.errors }}{{ field }}</div>{% endif %}{% endfor %}
+          <button class="pill pill--primary" type="submit">Save profile</button>
+        </form>
+        <dl class="soon"><dt>University</dt><dd><span class="status-pill">Coming soon</span></dd>
+          <dt>Open to relocating</dt><dd><span class="status-pill">Coming soon</span></dd>
+          <dt>Expected graduation</dt><dd><span class="status-pill">Coming soon</span></dd></dl>
+      </div>
+      <div class="side-card" id="work">
+        <h2 class="t-card-heading">02 Work type and sponsorship</h2>
+        <div class="field">{{ form.visa_end_date.label_tag }}{{ form.visa_end_date.errors }}{{ form.visa_end_date }}</div>
+        <button class="pill pill--secondary" type="submit" form="profile-form">Save profile</button>
+        <p class="t-list-copy">Looking for: {{ mode_label }}.</p>
+        {% include "partials/door_links.html" %}
+      </div>
+      <div class="side-card" id="account">
+        <h2 class="t-card-heading">03 Account details and alerts</h2>
+        <p class="t-list-copy">Email: {{ user.email }}</p>
+        <p class="t-list-copy"><a class="text-link" href="{% url 'password_reset' %}">Change your password by email</a></p>
+        <dl class="soon"><dt>Email alerts</dt><dd><span class="status-pill">Coming soon</span></dd></dl>
+      </div>
+      <div class="side-card" id="your-data">
+        <h2 class="t-card-heading">04 Your data</h2>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="pill pill--secondary">Log out</button>
+        </form>
+        <p><a class="pill pill--secondary" href="{% url 'export_data' %}">Export my data (JSON)</a></p>
+        <p><a class="pill pill--secondary" href="{% url 'delete_account' %}">Delete account</a></p>
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}

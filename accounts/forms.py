@@ -62,7 +62,7 @@ class ProfileForm(NoColon, forms.ModelForm):
     class Meta:
         model = Profile
         fields = ["degree", "skills", "city", "experience", "visa_end_date"]
-        widgets = {"visa_end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+        widgets = {"visa_end_date": forms.DateInput(attrs={"type": "date", "form": "profile-form"}, format="%Y-%m-%d")}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -81,3 +81,9 @@
 .record { margin: var(--space-16) 0 0; overflow-wrap: anywhere; font: var(--type-list-copy); }
 .record dt { margin-top: var(--space-12); font: 500 0.75rem/1.4 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
 .record dd { margin: 0; }
+
+.two-col > div > * + * { margin-top: var(--space-20); }
+.anchor-list { display: grid; }
+.anchor-list a { display: flex; align-items: center; min-height: 44px; color: var(--color-ink); font: var(--type-list-copy); }
+.side-card .form { max-width: none; margin: 0; }
+.side-card .field + .field, .side-card .form > * + * { margin-top: var(--space-16); }

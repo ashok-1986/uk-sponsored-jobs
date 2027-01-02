@@ -1,12 +1,12 @@
 from django.conf import settings
-from django.contrib.auth import login, views as auth_views
+from django.contrib.auth import login, logout, views as auth_views
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.core import signing
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from billing.models import Entitlement
@@ -132,7 +132,11 @@ def profile(request):
     if request.method == "POST" and form.is_valid():
         form.save()
         return redirect("account")
-    return render(request, "accounts/profile.html", {"form": form})
+    part_time = details.mode == Profile.Mode.PART_TIME
+    return render(request, "accounts/profile.html", {
+        "form": form, "mode_label": details.get_mode_display(),
+        "switch_to": Profile.Mode.FULL_TIME if part_time else Profile.Mode.PART_TIME,
+    })
 
 
 @login_required
@@ -149,7 +153,14 @@ def account(request):
     else:
         next_step = (reverse("jobs:role_discover"), "Find your roles")
     days_left = days_until(visa_end) if visa_end else None
+    # Completeness in words, never a percentage: the four details our searches use.
+    filled = sum(bool(value) for value in (profile.degree, profile.skills, profile.city, profile.experience))
+    completeness = "Complete" if filled == 4 else "Started" if filled else "Not started"
     return render(request, "accounts/account.html", {
+        "stats": [
+            ("Visa days left", days_left if days_left is not None and days_left >= 0 else None, "From the date you entered"),
+            ("Profile", completeness, "Degree, skills, city and experience"),
+        ],
         "profile": profile,
         "complete": bool(profile.city and profile.degree),
         "next_step": next_step,
@@ -249,3 +260,41 @@ def password_reset_complete(request):
         request, "Password changed", "You can now log in with your new password.", eyebrow="Password",
         action=(reverse("login"), "Log in"),
     )
+
+
+@login_required
+@require_GET
+def export_data(request):
+    """The student's own details as a file. CV text is never stored, so there is none to give."""
+    user = request.user
+    details = own_profile(user)
+    data = {
+        "email": user.email,
+        "profile": {name: getattr(details, name) for name in (
+            "mode", "degree", "skills", "city", "experience", "visa_end_date", "role_codes",
+            "interest_scores", "interest_taken_at", "created_at", "updated_at")},
+        "feedback": list(user.feedback.values("page", "answer", "text", "created_at")),
+        "payments": list(user.orders.values("tier", "amount_pence", "status", "created_at")),
+    }
+    audit(request, "data_exported", user=user)
+    response = JsonResponse(data, json_dumps_params={"indent": 2})
+    response["Content-Disposition"] = 'attachment; filename="bridgenauts-my-data.json"'
+    return response
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def delete_account(request):
+    user = request.user
+    kept = user.orders.exists()  # payment records are PROTECTed: they outlive accounts
+    wrong = False
+    if request.method == "POST" and not kept:
+        if over_limit(("delete:user", str(user.pk), 5, HOUR)):
+            return rate_limited(request)
+        if user.check_password(request.POST.get("password", "")):
+            audit(request, "account_deleted", user=user)
+            logout(request)
+            user.delete()
+            return message(request, "Account deleted", "Your account and profile have been removed.", eyebrow="Your data")
+        wrong = True
+    return render(request, "accounts/delete.html", {"kept": kept, "wrong": wrong})

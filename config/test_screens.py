@@ -5,7 +5,9 @@ from django.template.loader import render_to_string
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.models import User
 from accounts.tests import PASSWORD, make_user
+from billing.models import Order
 from config.member_client import MemberClient
 
 
@@ -61,3 +63,25 @@ class ShortlistScreenTests(TestCase):
         main = html.split('<main id="main"')[1].split("</main>")[0]
         self.assertNotIn('name="status"', main)
         self.assertNotIn("Remove", main)
+
+
+class YourDataTests(TestCase):
+    def setUp(self):
+        self.user = make_user(email="data@example.test")
+        self.client.force_login(self.user)
+
+    def test_the_export_is_the_students_own_details_as_a_file(self):
+        response = self.client.get(reverse("export_data"))
+        self.assertIn("attachment", response["Content-Disposition"])
+        self.assertEqual(response.json()["email"], "data@example.test")
+
+    def test_deleting_needs_the_password(self):
+        self.client.post(reverse("delete_account"), {"password": "wrong"})
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+        self.client.post(reverse("delete_account"), {"password": PASSWORD})
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+
+    def test_an_account_with_a_payment_record_is_not_deleted(self):
+        Order.objects.create(user=self.user, tier="entry", amount_pence=999)
+        self.assertContains(self.client.post(reverse("delete_account"), {"password": PASSWORD}), "payment record")
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
